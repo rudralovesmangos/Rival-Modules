@@ -1,0 +1,149 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CosmeticLibrary)
+local v_u_4 = require(v1.Modules.BountyLibrary)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.RewardSlot)
+local v_u_7 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.UILibrary)
+local v_u_8 = v_u_2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("NotificationSlot")
+local v_u_9 = {}
+v_u_9.__index = v_u_9
+function v_u_9.new(p10, p11, p12, p13, p14) -- name: new
+	-- upvalues: (copy) v_u_9, (copy) v_u_8
+	local v15 = v_u_9
+	local v16 = setmetatable({}, v15)
+	v16.Frame = v_u_8:Clone()
+	v16._creation_time = p14 or tick()
+	v16._title = p10 or ""
+	v16._description = p11 or ""
+	v16._first_icon = p12
+	v16._second_icon = p13
+	local v17 = v16._first_icon
+	local v18
+	if typeof(v17) == "table" then
+		v18 = v16._first_icon
+	else
+		v18 = false
+	end
+	v16._first_reward_info = v18
+	local v19 = v16._second_icon
+	local v20
+	if typeof(v19) == "table" then
+		v20 = v16._second_icon
+	else
+		v20 = false
+	end
+	v16._second_reward_info = v20
+	v16._cleanup = {}
+	v16:_Init()
+	return v16
+end
+function v_u_9.SetParent(p21, p22) -- name: SetParent
+	p21.Frame.Parent = p22
+end
+function v_u_9.PlaySound(p23, p24) -- name: PlaySound
+	-- upvalues: (copy) v_u_5, (copy) v_u_4, (copy) v_u_3
+	if p24 then
+		v_u_5:CreateSound(p24, 1.5, 1, script, true, 5)
+		return
+	elseif p23._second_reward_info and v_u_4.Rewards[p23._second_reward_info.Name] then
+		v_u_5:CreateSound("rbxassetid://17770244373", 1.5, 1, script, true, 5)
+		return
+	elseif p23._second_reward_info and (v_u_3.Rewards[p23._second_reward_info.Name] and v_u_3.Rewards[p23._second_reward_info.Name].Type == "Weapon") then
+		v_u_5:CreateSound("rbxassetid://17769583566", 1.5, 1, script, true, 5)
+		return
+	elseif p23._second_reward_info and v_u_3.Rewards[p23._second_reward_info.Name] then
+		v_u_5:CreateSound("rbxassetid://17769583339", 1.5, 1, script, true, 5)
+		return
+	elseif p23._second_reward_info and p23._second_reward_info.Weapon == "IsUniversal" then
+		v_u_5:CreateSound("rbxassetid://17769583566", 1.5, 1, script, true, 5)
+		return
+	elseif p23._second_reward_info then
+		v_u_5:CreateSound("rbxassetid://17769583804", 1.5, 1, script, true, 5)
+	else
+		v_u_5:CreateSound("rbxassetid://17769893181", 1.5, 1, script, true, 5)
+	end
+end
+function v_u_9.PlayGlow(p_u_25) -- name: PlayGlow
+	-- upvalues: (copy) v_u_5
+	task.spawn(v_u_5.RenderstepForLoop, v_u_5, 0, 100, 1, function(p26)
+		-- upvalues: (copy) p_u_25
+		local v27 = p26 / 100
+		p_u_25.Frame.Visuals.Glow.ImageTransparency = v27
+	end)
+end
+function v_u_9.PlaySize(p_u_28, p29, p30) -- name: PlaySize
+	-- upvalues: (copy) v_u_2, (copy) v_u_5
+	local v_u_31 = p29 or 1
+	p_u_28.Frame.Size = UDim2.new(1.1 * v_u_31, 0, 1.1 * v_u_31, 0)
+	p_u_28.Frame:TweenSize(UDim2.new(1 * v_u_31, 0, 1 * v_u_31, 0), "Out", "Back", 0.25, true)
+	if p30 then
+		task.delay(p30, function()
+			-- upvalues: (ref) v_u_2, (copy) p_u_28, (copy) v_u_31, (ref) v_u_5
+			local v_u_32 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.UserInterface.Inset)
+			p_u_28.Frame.Visuals.ClipsDescendants = true
+			p_u_28.Frame:TweenSize(UDim2.new(0.13333333333333333 * v_u_31, 0, 1 * v_u_31, 0), "In", "Quint", 0.5, true, function()
+				-- upvalues: (copy) v_u_32, (ref) v_u_5, (ref) p_u_28, (ref) v_u_31
+				local v_u_33 = v_u_32.MainBar:GetNotificationGoal()
+				v_u_5:RenderstepForLoop(0, 100, 7.5, function(p34)
+					-- upvalues: (copy) v_u_33, (ref) p_u_28, (ref) v_u_31
+					local v35 = p34 / 100
+					local v36 = v_u_33.Frame.AbsolutePosition + v_u_33.Frame.AbsoluteSize / 2 - (p_u_28.Frame.AbsolutePosition + p_u_28.Frame.AbsoluteSize / 2)
+					p_u_28.Frame.Size = UDim2.new(0.13333333333333333 * (1 - v35) * v_u_31, 0, 1 * (1 - v35) * v_u_31, 0)
+					p_u_28.Frame.Visuals.Position = UDim2.new(0.5, v36.X * v35, 0.5, v36.Y * v35)
+				end)
+				v_u_33:PlayJiggleEffect()
+				p_u_28:Destroy()
+			end)
+		end)
+	end
+end
+function v_u_9.UpdateAge(p37) -- name: UpdateAge
+	-- upvalues: (copy) v_u_5
+	local v38 = tick() - p37._creation_time
+	local v39 = math.floor(v38)
+	p37.Frame.Visuals.Container.Age.Visible = true
+	p37.Frame.Visuals.Container.Age.Title.Text = v39 < 1 and "just now" or v_u_5:TimeFormat2(v39, true) .. " ago"
+end
+function v_u_9.Destroy(p40) -- name: Destroy
+	for _, v41 in pairs(p40._cleanup) do
+		v41:Destroy()
+	end
+	p40._cleanup = {}
+	p40.Frame:Destroy()
+end
+function v_u_9._Setup(p42) -- name: _Setup
+	-- upvalues: (copy) v_u_7, (copy) v_u_3, (copy) v_u_6
+	p42.Frame.Visuals.Container.Title.Text = p42._title or ""
+	p42.Frame.Visuals.Container.Description.Text = p42._description or ""
+	local v43 = p42.Frame.Visuals.Container.FirstIcon
+	local v44 = p42._first_icon
+	v43.Image = typeof(v44) == "string" and (p42._first_icon or "") or ""
+	local v45 = p42.Frame.Visuals.Container.SecondIcon
+	local v46 = p42._second_icon
+	v45.Image = typeof(v46) == "string" and (p42._second_icon or "") or ""
+	p42.Frame.Visuals.Background.BackgroundColor3 = v_u_7.BUTTON_BACKGROUND_COLOR
+	p42.Frame.Visuals.Background.BackgroundTransparency = v_u_7.BUTTON_BACKGROUND_TRANSPARENCY
+	if p42._first_reward_info then
+		if v_u_3.Cosmetics[p42._first_reward_info.Name] then
+			p42._first_reward_info.Quantity = nil
+		end
+		local v47 = v_u_6.new(p42._first_reward_info)
+		v47:SetParent(p42.Frame.Visuals.Container.FirstReward)
+		local v48 = p42._cleanup
+		table.insert(v48, v47)
+	end
+	if p42._second_reward_info then
+		if v_u_3.Cosmetics[p42._second_reward_info.Name] then
+			p42._second_reward_info.Quantity = nil
+		end
+		local v49 = v_u_6.new(p42._second_reward_info)
+		v49:SetParent(p42.Frame.Visuals.Container.SecondReward)
+		local v50 = p42._cleanup
+		table.insert(v50, v49)
+	end
+end
+function v_u_9._Init(p51) -- name: _Init
+	p51:_Setup()
+end
+return v_u_9

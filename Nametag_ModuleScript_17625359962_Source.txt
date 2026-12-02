@@ -1,0 +1,161 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v3 = game:GetService("Players")
+local v_u_4 = require(v1.Modules.CONSTANTS)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = require(v3.LocalPlayer.PlayerScripts.Controllers.ComplianceController)
+local v_u_7 = require(v3.LocalPlayer.PlayerScripts.Controllers.PlayerDataController)
+local v_u_8 = require(v3.LocalPlayer.PlayerScripts.Modules.WeaponStatusHandler)
+local v_u_9 = require(v3.LocalPlayer.PlayerScripts.Modules.RankIcon)
+local v_u_10 = v3.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("NametagGui")
+local v_u_11 = {}
+v_u_11.__index = v_u_11
+function v_u_11.new(p12, p13, p14, p15, p16, p17, p18) -- name: new
+	-- upvalues: (copy) v_u_11, (copy) v_u_10
+	local v19 = v_u_11
+	local v20 = setmetatable({}, v19)
+	v20.BillboardGui = v_u_10:Clone()
+	v20._player_object = p12
+	v20._controls = p13
+	v20._win_streak = p14 or 0
+	v20._level = p15 or 0
+	v20._elo = p16
+	v20._status = p17
+	v20._rank_icon = nil
+	v20._is_matchmaking = p18
+	v20:_Init()
+	return v20
+end
+function v_u_11.GetWinStreak(p21) -- name: GetWinStreak
+	return p21._win_streak
+end
+function v_u_11.SetParent(p22, p23) -- name: SetParent
+	p22.BillboardGui.Parent = p23
+	p22:_UpdateLayout()
+end
+function v_u_11.Destroy(p24) -- name: Destroy
+	-- upvalues: (copy) v_u_8
+	v_u_8:ClearStatusElements(p24.BillboardGui.Elements.NameDisplay.DisplayName)
+	v_u_8:ClearStatusElements(p24.BillboardGui.Elements.NameDisplay.Username)
+	p24.BillboardGui:Destroy()
+	if p24._rank_icon then
+		p24._rank_icon:Destroy()
+	end
+	if p24._matchmaking_connection then
+		p24._matchmaking_connection:Disconnect()
+		p24._matchmaking_connection = nil
+	end
+end
+function v_u_11._UpdateLayout(p25) -- name: _UpdateLayout
+	local v26 = p25.BillboardGui.Elements.NameDisplay
+	local v27 = UDim2.new
+	local v28 = p25.BillboardGui.Elements.NameDisplay.DisplayName.TextBounds.X
+	local v29 = p25.BillboardGui.Elements.NameDisplay.Username.TextBounds.X
+	v26.Size = v27(0, math.max(v28, v29), 1, 0)
+	local v30 = p25.BillboardGui.Elements.Data.Streak
+	local v31 = UDim2.new
+	local v32 = (p25.BillboardGui.Elements.Data.Streak.Value.TextBounds.X - p25.BillboardGui.Elements.Data.Streak.AbsoluteSize.X) / 2
+	v30.Position = v31(0.5, -math.max(0, v32), 0.5, 0)
+	local v33 = p25.BillboardGui.Elements.Data.Level
+	local v34 = UDim2.new
+	local v35 = (p25.BillboardGui.Elements.Data.Level.Title.TextBounds.X - p25.BillboardGui.Elements.Data.Level.AbsoluteSize.X) / 2
+	v33.Position = v34(0.5, -math.max(0, v35), 0.5, 0)
+end
+function v_u_11._SetupMatchmaking(p36) -- name: _SetupMatchmaking
+	-- upvalues: (copy) v_u_2
+	p36.BillboardGui.Matchmaking.Visible = p36._is_matchmaking
+	if p36.BillboardGui.Matchmaking.Visible then
+		local v_u_37 = p36.BillboardGui.Matchmaking.Container
+		local v_u_38 = v_u_37.Scroller
+		local v_u_39 = v_u_38.Icon1
+		local v_u_40 = v_u_38.Icon2
+		p36._matchmaking_connection = v_u_2.RenderStepped:Connect(function()
+			-- upvalues: (copy) v_u_39, (copy) v_u_37, (copy) v_u_38, (copy) v_u_40
+			local v41 = tick() * 0.75
+			local v42 = math.sin(v41)
+			local v43 = tick() * 1.5
+			local v44 = math.sin(v43)
+			local v45 = v42 * 10
+			local v46 = v42 * 0.025
+			local v47 = v44 * 0.025
+			local v48 = -v42 * 0.625 % v_u_39.Size.X.Scale
+			local v49 = -v44 * 0.125
+			v_u_37.Position = UDim2.new(v46 + 0.5, 0, v47 + 0.25, 0)
+			v_u_37.Rotation = v45
+			v_u_38.Rotation = -v45
+			v_u_39.Position = UDim2.new(v48, 0, v49, 0)
+			v_u_40.Position = UDim2.new(v48 - 1.5, 0, v49, 0)
+		end)
+	end
+end
+function v_u_11._Setup(p50) -- name: _Setup
+	-- upvalues: (copy) v_u_4, (copy) v_u_5, (copy) v_u_6, (copy) v_u_8, (copy) v_u_7, (copy) v_u_9
+	p50.BillboardGui.Elements.Controls.Icon.Image = v_u_4.CONTROLS_IMAGES_CENTERED[p50._controls] or ""
+	local v51 = v_u_5:SanitizeName(p50._player_object.Name)
+	p50.BillboardGui.Elements.NameDisplay.Username.Text = p50._player_object.DisplayName == v51 and "" or "@" .. v51
+	p50.BillboardGui.Elements.NameDisplay.DisplayName.Text = v_u_6:GetName(p50._player_object)
+	v_u_8:ApplyItemStatusToText(p50.BillboardGui.Elements.NameDisplay.DisplayName, p50._status)
+	local v52 = v_u_7:GetSetting("PlayerList Leaderstat")
+	local v53 = p50.BillboardGui.Elements.Data.Rank
+	local v54
+	if v52 == "Current ELO" then
+		v54 = p50._elo
+	else
+		v54 = false
+	end
+	v53.Visible = v54
+	if p50._elo then
+		p50._rank_icon = v_u_9.new(p50._elo, p50._player_object.UserId)
+		p50._rank_icon:SetParent(p50.BillboardGui.Elements.Data.Rank)
+	end
+	local v55 = p50.BillboardGui.Elements.Data.Streak
+	local v56
+	if v52 == "Win Streak" then
+		v56 = p50._win_streak > 0
+	else
+		v56 = false
+	end
+	v55.Visible = v56
+	p50.BillboardGui.Elements.Data.Streak.Value.Text = v_u_5:PrettyNumber(p50._win_streak)
+	local v57 = p50.BillboardGui.Elements.Data.Level
+	local v58 = v52 ~= "Level" and not p50.BillboardGui.Elements.Data.Streak.Visible
+	if v58 then
+		v58 = not p50.BillboardGui.Elements.Data.Rank.Visible
+	end
+	v57.Visible = v58
+	p50.BillboardGui.Elements.Data.Level.Title.Text = v_u_5:PrettyNumber(p50._level)
+	p50:_SetupMatchmaking()
+	p50:_UpdateLayout()
+end
+function v_u_11._Init(p_u_59) -- name: _Init
+	p_u_59.BillboardGui.Elements:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		-- upvalues: (copy) p_u_59
+		p_u_59:_UpdateLayout()
+	end)
+	p_u_59.BillboardGui.Elements.NameDisplay.DisplayName:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- upvalues: (copy) p_u_59
+		p_u_59:_UpdateLayout()
+	end)
+	p_u_59.BillboardGui.Elements.NameDisplay.Username:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- upvalues: (copy) p_u_59
+		p_u_59:_UpdateLayout()
+	end)
+	p_u_59.BillboardGui.Elements.Data.Streak:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		-- upvalues: (copy) p_u_59
+		p_u_59:_UpdateLayout()
+	end)
+	p_u_59.BillboardGui.Elements.Data.Streak.Value:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- upvalues: (copy) p_u_59
+		p_u_59:_UpdateLayout()
+	end)
+	p_u_59.BillboardGui.Elements.Data.Level:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		-- upvalues: (copy) p_u_59
+		p_u_59:_UpdateLayout()
+	end)
+	p_u_59.BillboardGui.Elements.Data.Level.Title:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- upvalues: (copy) p_u_59
+		p_u_59:_UpdateLayout()
+	end)
+	task.spawn(p_u_59._Setup, p_u_59)
+end
+return v_u_11

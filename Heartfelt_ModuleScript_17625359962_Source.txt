@@ -1,0 +1,43 @@
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6._hearts1 = {}
+	v6._hearts2 = {}
+	v6:_Init()
+	return v6
+end
+function v_u_3.Update(p7, _) -- name: Update
+	local v8 = workspace:GetServerTimeNow() / 4
+	for _, v9 in pairs(p7._hearts1) do
+		v9.OffsetStudsV = v8 % v9.StudsPerTileV
+		v9.OffsetStudsU = v8 / 3 % v9.StudsPerTileU
+	end
+	for _, v10 in pairs(p7._hearts2) do
+		v10.OffsetStudsV = v8 / 2.5 % v10.StudsPerTileV
+		v10.OffsetStudsU = v8 / 7 % v10.StudsPerTileU
+	end
+end
+function v_u_3._Setup(p11) -- name: _Setup
+	for _, v12 in pairs(p11.ExtraObjects) do
+		if v12.Name == "Hearts" then
+			local v13 = p11._hearts1
+			table.insert(v13, v12)
+		else
+			if v12.Name ~= "Hearts2" then
+				continue
+			end
+			local v14 = p11._hearts2
+			table.insert(v14, v12)
+		end
+	end
+end
+function v_u_3._Init(p15) -- name: _Init
+	p15:_Setup()
+end
+return v_u_3

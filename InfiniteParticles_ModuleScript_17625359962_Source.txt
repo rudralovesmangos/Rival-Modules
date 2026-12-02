@@ -1,0 +1,114 @@
+local v_u_1 = game:GetService("Players")
+local v_u_2 = v_u_1.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("InfiniteAmmoParticle")
+local v_u_3 = {
+	"RichText",
+	"Text",
+	"TextColor",
+	"TextTransparency"
+}
+local v_u_4 = {}
+v_u_4.__index = v_u_4
+function v_u_4.new(p5, p6) -- name: new
+	-- upvalues: (copy) v_u_4
+	local v7 = v_u_4
+	local v8 = setmetatable({}, v7)
+	v8._ammo_element = p5
+	v8._reserve_element = p6
+	v8._is_active = false
+	v8._ammo_active = false
+	v8._reserve_active = false
+	v8._particles = {}
+	v8._next_particle = 0
+	v8:_Init()
+	return v8
+end
+function v_u_4.SetActive(p9, p10, p11) -- name: SetActive
+	p9._ammo_active = p10 and true or false
+	p9._reserve_active = p11 and true or false
+	p9._is_active = p9._ammo_active or p9._reserve_active
+	if not p9._is_active then
+		p9:_Clear()
+	end
+end
+function v_u_4.Update(p12, p13) -- name: Update
+	if p12._is_active then
+		p12:_UpdateInfiniteAmmo(p13, p12._ammo_active, p12._reserve_active)
+	end
+end
+function v_u_4.Destroy(p14) -- name: Destroy
+	p14:_Clear()
+end
+function v_u_4._Clear(p15) -- name: _Clear
+	for v16 = #p15._particles, 1, -1 do
+		p15:_CleanupParticle(v16)
+	end
+end
+function v_u_4._CleanupParticle(p17, p18) -- name: _CleanupParticle
+	local v19 = p17._particles[p18]
+	for _, v20 in pairs(v19.Connections) do
+		v20:Disconnect()
+	end
+	v19.Particle:Destroy()
+	table.remove(p17._particles, p18)
+end
+function v_u_4._SpawnInfiniteAmmoParticle(p21, p_u_22) -- name: _SpawnInfiniteAmmoParticle
+	-- upvalues: (copy) v_u_1, (copy) v_u_2, (copy) v_u_3
+	if p_u_22 and p_u_22:IsDescendantOf(v_u_1) then
+		local v_u_23 = v_u_2:Clone()
+		v_u_23.Position = UDim2.new(p_u_22.TextXAlignment == Enum.TextXAlignment.Left and 0 or 1, p_u_22.TextBounds.X * math.random() * (p_u_22.TextXAlignment == Enum.TextXAlignment.Left and 1 or -1), 0.5, p_u_22.TextBounds.Y * 0.5 * (math.random() - 0.5))
+		v_u_23.Parent = p_u_22
+		v_u_23:TweenSize(UDim2.new(), "In", "Back", 0.75, true)
+		local function v25() -- name: update
+			-- upvalues: (ref) v_u_3, (copy) v_u_23, (copy) p_u_22
+			for _, v24 in pairs(v_u_3) do
+				v_u_23[v24] = p_u_22[v24]
+			end
+		end
+		local v26 = {}
+		for _, v27 in pairs(v_u_3) do
+			local v28 = p_u_22:GetPropertyChangedSignal(v27)
+			table.insert(v26, v28:Connect(v25))
+		end
+		for _, v29 in pairs(v_u_3) do
+			v_u_23[v29] = p_u_22[v29]
+		end
+		local v30 = p21._particles
+		local v31 = {
+			["Particle"] = v_u_23,
+			["Connections"] = v26,
+			["Position"] = v_u_23.Position,
+			["Velocity"] = Vector2.new(math.random() - 0.5, -math.random() - 0.5) * 100,
+			["Start"] = tick()
+		}
+		table.insert(v30, v31)
+	end
+end
+function v_u_4._UpdateInfiniteAmmo(p32, p33) -- name: _UpdateInfiniteAmmo
+	for v34 = #p32._particles, 1, -1 do
+		local v35 = p32._particles[v34]
+		if tick() - v35.Start >= 1 or not v35.Particle.Parent then
+			p32:_CleanupParticle(v34)
+		else
+			local v36 = v35.Particle.Parent.AbsoluteSize.X
+			local v37 = v35.Particle.Parent.AbsoluteSize.Y
+			local v38 = math.min(v36, v37)
+			local v39 = v35.Velocity.X * p33 / 60 * 4
+			local v40 = v35.Velocity.Y * p33 / 60 + 0.25 * (tick() - v35.Start) ^ 2
+			v35.Position = v35.Position + UDim2.new(0, v38 * v39, 0, v38 * v40)
+			v35.Particle.Position = v35.Position
+			local v41 = v35.Particle
+			v41.Rotation = v41.Rotation + v39 * 200
+		end
+	end
+	if tick() >= p32._next_particle then
+		p32._next_particle = tick() + 0.1
+		if p32._ammo_active then
+			p32:_SpawnInfiniteAmmoParticle(p32._ammo_element)
+		end
+		if p32._reserve_active then
+			p32:_SpawnInfiniteAmmoParticle(p32._reserve_element)
+		end
+	end
+end
+function v_u_4._Init(_) -- name: _Init end
+return v_u_4

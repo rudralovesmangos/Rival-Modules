@@ -1,0 +1,60 @@
+game:GetService("TweenService")
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6._gradient = {}
+	v6._glow_arena = {}
+	v6:_Init()
+	return v6
+end
+function v_u_3.Update(p7, _) -- name: Update
+	local v8 = workspace:GetServerTimeNow()
+	local v9 = v8 / 2
+	local v10 = v8 * 2.5
+	for _, v11 in pairs(p7._gradient) do
+		local v12 = v11.Face == Enum.NormalId.Bottom
+		local v13 = v11:GetAttribute("Offset")
+		local v14
+		if v12 then
+			v14 = -v9
+		else
+			v14 = v9
+		end
+		v11.OffsetStudsU = v13 + v14 % v11.StudsPerTileU
+		local v15
+		if v12 then
+			v15 = v9
+		else
+			v15 = -v9
+		end
+		v11.OffsetStudsV = v15 % v11.StudsPerTileV
+	end
+	for _, v16 in pairs(p7._glow_arena) do
+		v16.Transparency = math.sin(v10) / 5 + 0.3
+	end
+end
+function v_u_3._Setup(p17) -- name: _Setup
+	for _, v18 in pairs(p17.ExtraObjects) do
+		if v18:IsA("Texture") and v18.Name == "Gradient" then
+			local v19 = p17._gradient
+			table.insert(v19, v18)
+			v18:SetAttribute("Offset", v18.OffsetStudsU)
+		else
+			if not v18:IsA("Texture") or v18.Name ~= "GlowArena" then
+				continue
+			end
+			local v20 = p17._glow_arena
+			table.insert(v20, v18)
+		end
+	end
+end
+function v_u_3._Init(p21) -- name: _Init
+	p21:_Setup()
+end
+return v_u_3

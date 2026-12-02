@@ -1,0 +1,188 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.LeaderboardLibrary)
+local v_u_5 = require(v1.Modules.EventLibrary)
+local v_u_6 = require(v1.Modules.Utility)
+local v_u_7 = require(v_u_2.LocalPlayer.PlayerScripts.Controllers.LeaderboardController)
+local v_u_8 = require(v_u_2.LocalPlayer.PlayerScripts.Controllers.ComplianceController)
+local v_u_9 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.ButtonEffect)
+local v_u_10 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.RankIcon)
+local v_u_11 = v_u_2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("LeaderboardPlayerSlot")
+local v_u_12 = v_u_2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("LobbyVisuals")
+local v_u_13 = {}
+v_u_13.__index = v_u_13
+function v_u_13.new(p14) -- name: new
+	-- upvalues: (copy) v_u_13, (copy) v_u_12, (copy) v_u_5
+	local v15 = v_u_13
+	local v16 = setmetatable({}, v15)
+	v16.Part = p14
+	v16.SurfaceGui = (v_u_12:FindFirstChild(v_u_5.LOBBY_VISUALS_PROFILE) and v_u_12[v_u_5.LOBBY_VISUALS_PROFILE]:FindFirstChild("LeaderboardGui") or v_u_12.Default.LeaderboardGui):Clone()
+	v16._display_id = v16.Part:GetAttribute("DisplayID")
+	v16._leaderboard_buttons = {}
+	v16._leaderboard_name = nil
+	v16._leaderboard_serial = nil
+	v16._leaderboard_connections = {}
+	v16._generate_hash = 0
+	v16._player_slots = {}
+	v16:_Init()
+	return v16
+end
+function v_u_13.SelectLeaderboard(p_u_17, p18) -- name: SelectLeaderboard
+	-- upvalues: (copy) v_u_7
+	for _, v19 in pairs(p_u_17._leaderboard_connections) do
+		v19:Disconnect()
+	end
+	p_u_17._leaderboard_connections = {}
+	p_u_17._leaderboard_name = p18
+	p_u_17._leaderboard_serial = v_u_7.LeaderboardSerials[p_u_17._leaderboard_name]
+	p_u_17:_UpdateButtons()
+	task.spawn(p_u_17._Generate, p_u_17)
+	if p_u_17._leaderboard_name then
+		local v20 = p_u_17._leaderboard_connections
+		local v21 = v_u_7:GetLeaderboardRefreshedSignal(p_u_17._leaderboard_name)
+		table.insert(v20, v21:Connect(function()
+			-- upvalues: (copy) p_u_17
+			p_u_17:Refresh()
+		end))
+	end
+end
+function v_u_13.Refresh(p22) -- name: Refresh
+	p22:SelectLeaderboard(p22._leaderboard_name)
+end
+function v_u_13._UpdateCanvasSize(p23) -- name: _UpdateCanvasSize
+	p23.SurfaceGui.List.CanvasSize = UDim2.new(0, 0, 0, p23.SurfaceGui.List.Container.Layout.AbsoluteContentSize.Y)
+end
+function v_u_13._UpdateButtons(p24) -- name: _UpdateButtons
+	-- upvalues: (copy) v_u_4
+	for v25, v26 in pairs(p24._leaderboard_buttons) do
+		v26.Button.Icon.Image = v_u_4.DisplayInfo[v25][v25 == p24._leaderboard_name and "IconFilled" or "Icon"]
+		v26.Button.Icon.Size = v25 == p24._leaderboard_name and UDim2.new(1, 0, 1, 0) or UDim2.new(0.6, 0, 0.6, 0)
+	end
+end
+function v_u_13._LiveDisplay(p27, p28) -- name: _LiveDisplay
+	p27.SurfaceGui.Live.Text = "\226\128\162 LIVE"
+	wait(1)
+	if p28 == p27._generate_hash then
+		p27.SurfaceGui.Live.Text = "LIVE"
+		wait(0.25)
+		if p28 == p27._generate_hash then
+			continue
+		end
+	end
+end
+function v_u_13._Generate(p29) -- name: _Generate
+	-- upvalues: (copy) v_u_4, (copy) v_u_8, (copy) v_u_6, (copy) v_u_11, (copy) v_u_3, (copy) v_u_10
+	for _, v30 in pairs(p29._player_slots) do
+		v30:Destroy()
+	end
+	p29._player_slots = {}
+	p29._generate_hash = p29._generate_hash + 1
+	p29.SurfaceGui.Title.Text = "Loading..."
+	p29.SurfaceGui.LiveBackground.Visible = false
+	p29.SurfaceGui.Live.Visible = false
+	local v31 = v_u_4.DisplayInfo[p29._leaderboard_name] or {}
+	local v32 = p29._generate_hash
+	local v33 = {}
+	for _, v34 in pairs(p29._leaderboard_serial and (p29._leaderboard_serial.Players or {}) or {}) do
+		local v35 = v34.key
+		local v36 = tonumber(v35)
+		table.insert(v33, v36)
+	end
+	local v37 = ((not p29._leaderboard_serial or (#p29._leaderboard_serial.Players == 0 or #v33 == 0)) and true or false) and {} or v_u_8:GetUserInfos(v33, 25)
+	if v32 == p29._generate_hash then
+		p29.SurfaceGui.Title.Text = v31 and (v31.DisplayName or "\226\128\162 \226\128\162 \226\128\162") or "\226\128\162 \226\128\162 \226\128\162"
+		p29.SurfaceGui.Live.Visible = v31.LiveDisplayEnabled
+		p29.SurfaceGui.LiveBackground.Visible = v31.LiveDisplayEnabled
+		if v31.LiveDisplayEnabled then
+			task.spawn(p29._LiveDisplay, p29, v32)
+		end
+		for v38, v39 in pairs(p29._leaderboard_serial and (p29._leaderboard_serial.Players or {}) or {}) do
+			local v40 = v39.key
+			local v41 = v39.value
+			local v42 = v37[v40]
+			local v43 = v42 and (v42.DisplayName .. (v42.HasVerifiedBadge and utf8.char(57344) or "") or "\226\128\162 \226\128\162 \226\128\162") or "\226\128\162 \226\128\162 \226\128\162"
+			local v44
+			if v42 and v42.Username then
+				if v31.SanitizeUsernames then
+					v44 = v_u_6:SanitizeName(v42.Username)
+				else
+					v44 = v42.Username
+				end
+			else
+				v44 = nil
+			end
+			local v45 = v42 and (v44 and "@" .. v44) or ""
+			local v46 = v_u_11:Clone()
+			v46.Left.Headshot.Image = string.format(v_u_3.HEADSHOT_IMAGE, v40)
+			v46.Left.Rank.Text = "#" .. v38
+			v46.Left.Rank.TextColor3 = v38 == 1 and Color3.fromRGB(255, 215, 0) or Color3.fromRGB(255, 255, 255)
+			v46.Left.Rank[v38 == 1 and "Normal" or "First"]:Destroy()
+			v46.Left.DisplayName.Text = v43
+			v46.Left.DisplayName.Size = v38 == 1 and UDim2.new(2, 0, 0.4, 0) or UDim2.new(3, 0, 0.4, 0)
+			v46.Left.Username.Text = v45
+			v46.Left.UserID.Text = "#" .. v40
+			v46.Right.Icon.Value.Text = v_u_6:PrettyNumber(v41)
+			v46.Right.Icon.Image = v31 and (v31.Icon or "") or ""
+			v46.Right.Icon.UIGradient.Color = v31.ColorSequence
+			v46.Right.Icon.Value.Position = v31.TextPosition
+			v46.Right.Icon.Value.UIStroke.UIGradient.Color = v31.DarkColorSequence
+			v46.Size = v38 == 1 and UDim2.new(1, 0, 0.25, 0) or UDim2.new(1, 0, 0.15, 0)
+			v46.LayoutOrder = v38
+			v46.Parent = p29.SurfaceGui.List.Container
+			local v47 = p29._player_slots
+			table.insert(v47, v46)
+			if p29._leaderboard_name == "Highest ELO" then
+				v46.Right.Icon.Visible = false
+				v46.Right.Rank.Size = v38 == 1 and UDim2.new(1, 0, 1, 0) or UDim2.new(1.5, 0, 1.5, 0)
+				local v48 = v_u_10.new(v41, tonumber(v40), v38)
+				v48:SetParent(v46.Right.Rank)
+				v48:SetLabelFromELOEvent(nil, v41, 10)
+				v48:GetLabel().BackgroundTransparency = 1
+				local v49 = Instance.new("UIStroke")
+				v49.Thickness = 2
+				v49.Parent = v48:GetLabelText()
+			end
+			wait(0.06)
+			if v32 == p29._generate_hash then
+				continue
+			end
+			return
+		end
+	end
+end
+function v_u_13._Setup(p_u_50) -- name: _Setup
+	-- upvalues: (copy) v_u_4, (copy) v_u_12, (copy) v_u_5, (copy) v_u_9, (copy) v_u_2
+	local v51 = nil
+	for v52, v_u_53 in pairs(v_u_4.Order) do
+		if v_u_4.DisplayInfo[v_u_53].DisplayID ~= p_u_50._display_id then
+			continue
+		end
+		local v54 = (v_u_12:FindFirstChild(v_u_5.LOBBY_VISUALS_PROFILE) and v_u_12[v_u_5.LOBBY_VISUALS_PROFILE]:FindFirstChild("LeaderboardButton") or v_u_12.Default.LeaderboardButton):Clone()
+		v54.LayoutOrder = v52
+		v54.Parent = p_u_50.SurfaceGui.Buttons
+		p_u_50._leaderboard_buttons[v_u_53] = v54
+		v54.Button.MouseButton1Click:Connect(function()
+			-- upvalues: (copy) p_u_50, (copy) v_u_53
+			p_u_50:SelectLeaderboard(v_u_53)
+		end)
+		v_u_9:Add(v54.Button, nil, {
+			["HoverRatio"] = 1.05,
+			["ReleaseRatio"] = 1.05
+		})
+		v51 = v51 or v_u_53
+	end
+	p_u_50:SelectLeaderboard(v51)
+	p_u_50.SurfaceGui.Adornee = p_u_50.Part
+	p_u_50.SurfaceGui.Parent = v_u_2.LocalPlayer.PlayerGui
+end
+function v_u_13._Init(p_u_55) -- name: _Init
+	p_u_55.SurfaceGui.List.Container.Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		-- upvalues: (copy) p_u_55
+		p_u_55:_UpdateCanvasSize()
+	end)
+	p_u_55:_Setup()
+	p_u_55:_UpdateButtons()
+	p_u_55:_UpdateCanvasSize()
+end
+return v_u_13

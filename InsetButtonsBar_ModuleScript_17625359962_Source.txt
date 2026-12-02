@@ -1,0 +1,150 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.Signal)
+local v_u_4 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.UILibrary)
+local v_u_5 = require(script:WaitForChild("InsetBarButton"))
+local v_u_6 = v_u_2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("InsetButtonsBar")
+local v_u_7 = {}
+v_u_7.__index = v_u_7
+function v_u_7.new(p8, p9, p10, p11) -- name: new
+	-- upvalues: (copy) v_u_7, (copy) v_u_3, (copy) v_u_6
+	local v12 = v_u_7
+	local v13 = setmetatable({}, v12)
+	v13.OpenedChanged = v_u_3.new()
+	v13.Frame = v_u_6:Clone()
+	v13.Container = v13.Frame:WaitForChild("Container")
+	v13.Layout = v13.Container:WaitForChild("Layout")
+	v13.IsOpen = nil
+	v13.Buttons = {}
+	v13._background_transparency = p8
+	v13._background_color = p9
+	v13._visual_color = p10
+	v13._is_mirrored = p11
+	v13._num_buttons_visible_while_closed = 1
+	v13:_Init()
+	return v13
+end
+function v_u_7.IsWithin(p14, p15, p16) -- name: IsWithin
+	-- upvalues: (copy) v_u_4
+	local v17 = p14.Frame.Visible
+	if v17 then
+		if p14:GetNumVisibleButtons() > 0 then
+			v17 = v_u_4:IsWithinBounds(p15, p16, p14.Frame.AbsolutePosition, p14.Frame.AbsoluteSize)
+		else
+			v17 = false
+		end
+	end
+	return v17
+end
+function v_u_7.GetVisualColor(p18) -- name: GetVisualColor
+	return p18._visual_color
+end
+function v_u_7.GetBackgroundColor(p19) -- name: GetBackgroundColor
+	return p19._background_color
+end
+function v_u_7.GetNumVisibleButtons(p20) -- name: GetNumVisibleButtons
+	local v21 = 0
+	for _, v22 in pairs(p20.Buttons) do
+		if not v22.Frame.Visible then
+			continue
+		end
+		v21 = v21 + 1
+	end
+	return v21
+end
+function v_u_7.SetMirrored(p23, p24) -- name: SetMirrored
+	if p24 ~= p23._is_mirrored then
+		p23._is_mirrored = p24
+		p23:_UpdateMirrored()
+	end
+end
+function v_u_7.Toggle(p25, p26, _) -- name: Toggle
+	if p26 == nil then
+		p26 = not p25.IsOpen
+	end
+	p25.IsOpen = p26
+	p25.OpenedChanged:Fire(p25.IsOpen)
+end
+function v_u_7.SetClosedButtonsVisible(p27, p28) -- name: SetClosedButtonsVisible
+	p27._num_buttons_visible_while_closed = p28
+	p27.OpenedChanged:Fire(p27.IsOpen)
+end
+function v_u_7.CreateButton(p_u_29, p30, p_u_31, p32, p33, p34, p35) -- name: CreateButton
+	-- upvalues: (copy) v_u_5
+	local v36 = v_u_5.new(p_u_31, p32, p33, p34, p35, p_u_29._visual_color, p_u_29._is_mirrored)
+	v36.Frame.LayoutOrder = p30 * (p_u_29._is_mirrored and -1 or 1)
+	v36:SetParent(p_u_29.Container)
+	v36.Frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		-- upvalues: (copy) p_u_29
+		p_u_29:Toggle(p_u_29.IsOpen)
+	end)
+	v36.Entered:Connect(function()
+		-- upvalues: (copy) p_u_29, (copy) p_u_31
+		for v37, v38 in pairs(p_u_29.Buttons) do
+			if v37 == p_u_31 then
+				continue
+			end
+			v38:PlayBubbleEffect(nil)
+			v38:Leave()
+		end
+	end)
+	p_u_29.Buttons[v36.Name] = v36
+	return v36
+end
+function v_u_7.RemoveButton(p39, p40) -- name: RemoveButton
+	local v41 = p39.Buttons[p40]
+	if v41 then
+		p39.Buttons[p40] = nil
+		v41:Destroy()
+		p39:Toggle(p39.IsOpen)
+	end
+end
+function v_u_7.Destroy(p42) -- name: Destroy
+	for _, v43 in pairs(p42.Buttons) do
+		v43:Destroy()
+	end
+	p42.Frame:Destroy()
+	p42.OpenedChanged:Destroy()
+end
+function v_u_7._UpdateMirrored(p44) -- name: _UpdateMirrored
+	p44.Container.AnchorPoint = p44._is_mirrored and Vector2.new(1, 0) or Vector2.new(0, 0)
+	p44.Container.Position = p44._is_mirrored and UDim2.new(1, 0, 0, 0) or UDim2.new(0, 0, 0, 0)
+	p44.Layout.HorizontalAlignment = p44._is_mirrored and Enum.HorizontalAlignment.Right or Enum.HorizontalAlignment.Left
+	for _, v45 in pairs(p44.Buttons) do
+		local v46 = v45.Frame
+		local v47 = v45.Frame.LayoutOrder
+		v46.LayoutOrder = math.abs(v47) * (p44._is_mirrored and -1 or 1)
+		v45:SetMirrored(p44._is_mirrored)
+	end
+end
+function v_u_7._LeaveButtons(p48) -- name: _LeaveButtons
+	for _, v49 in pairs(p48.Buttons) do
+		v49:Leave()
+	end
+end
+function v_u_7._UpdateSize(p50) -- name: _UpdateSize
+	-- upvalues: (copy) v_u_2
+	local v51 = p50.IsOpen and UDim2.new(p50:GetNumVisibleButtons(), 0, 1, 0) or UDim2.new(p50._num_buttons_visible_while_closed, 0, 1, 0)
+	if p50.Frame:IsDescendantOf(v_u_2) then
+		p50.Frame:TweenSize(v51, "Out", "Quint", 0.25, true)
+	else
+		p50.Frame.Size = v51
+	end
+end
+function v_u_7._Setup(p52) -- name: _Setup
+	p52.Frame.BackgroundTransparency = p52._background_transparency
+	p52.Frame.BackgroundColor3 = p52._background_color
+	p52.Frame:AddTag("CoreGuiBackground")
+end
+function v_u_7._Init(p_u_53) -- name: _Init
+	p_u_53.OpenedChanged:Connect(function()
+		-- upvalues: (copy) p_u_53
+		p_u_53:_UpdateSize()
+		p_u_53:_LeaveButtons()
+	end)
+	p_u_53:_Setup()
+	p_u_53:_UpdateSize()
+	p_u_53:_UpdateMirrored()
+	p_u_53:Toggle(false)
+end
+return v_u_7

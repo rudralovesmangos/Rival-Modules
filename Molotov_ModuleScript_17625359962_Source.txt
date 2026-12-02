@@ -1,0 +1,37 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.BetterDebris)
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = require(v2.LocalPlayer.PlayerScripts.Controllers.WrapController)
+local v_u_6 = require(v2.LocalPlayer.PlayerScripts.Modules:WaitForChild("ClientReplicatedClasses"):WaitForChild("ClientFighter"):WaitForChild("ClientItem"):WaitForChild("ClientViewModel"))
+local v_u_7 = v2.LocalPlayer.PlayerScripts.Assets.Misc:WaitForChild("MolotovExplosionEffects")
+local v_u_8 = setmetatable({}, v_u_6)
+v_u_8.__index = v_u_8
+function v_u_8.new(...) -- name: new
+	-- upvalues: (copy) v_u_6, (copy) v_u_8
+	local v9 = v_u_6.new(...)
+	local v10 = v_u_8
+	local v11 = setmetatable(v9, v10)
+	v11:_Init()
+	return v11
+end
+function v_u_8.ExplosionEffect(p12, p13, p14) -- name: ExplosionEffect
+	-- upvalues: (copy) v_u_7, (copy) v_u_3, (copy) v_u_4, (copy) v_u_5
+	local v15 = (v_u_7:FindFirstChild(p12.Name) or v_u_7.Default):Clone()
+	v15.CFrame = CFrame.new(p13, p13 + Vector3.new(0, 1, 0))
+	v15.Parent = workspace
+	v_u_3:AddItem(v15, 5)
+	v_u_4:CreateSound("rbxassetid://17167035482", 0.25, 1.5 + 0.25 * math.random(), v15, true, 10)
+	for _, v16 in pairs(v15.Attachment:GetChildren()) do
+		if not v16:IsA("ParticleEmitter") then
+			continue
+		end
+		v_u_4:ScaleParticleEmitter(v16, p14 / 16)
+	end
+	v_u_4:PlayParticles(v15.Attachment)
+	v_u_4:PlayParticles(v15.Attachment)
+	v_u_5:ApplyWrap(v_u_5:RecordOriginalWrapProperties(v15), p12.ClientItem:GetWrap(), true)
+	return v15
+end
+function v_u_8._Init(_) -- name: _Init end
+return v_u_8

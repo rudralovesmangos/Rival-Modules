@@ -1,0 +1,131 @@
+local v1 = game:GetService("ReplicatedStorage")
+game:GetService("TweenService")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.ServerOsTime)
+local v_u_5 = require(v1.Modules.DuelLibrary)
+local v_u_6 = require(v1.Modules.Signal)
+local v_u_7 = require(v2.LocalPlayer.PlayerScripts.Modules.VoteBanFrame)
+local v_u_8 = require(v2.LocalPlayer.PlayerScripts.Modules.ButtonEffect)
+local v_u_9 = v2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("VoterSlot")
+local v_u_10 = v2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("MapSlot")
+local v_u_11 = {
+	["ReleaseRatio"] = 1.025,
+	["HoverRatio"] = 1.025
+}
+local v_u_12 = {}
+v_u_12.__index = v_u_12
+function v_u_12.new(p13, p14) -- name: new
+	-- upvalues: (copy) v_u_12, (copy) v_u_6, (copy) v_u_10, (copy) v_u_7
+	local v15 = v_u_12
+	local v16 = setmetatable({}, v15)
+	v16.CreateSound = v_u_6.new()
+	v16.Name = p13
+	v16.Frame = v_u_10:Clone()
+	v16.VoteBanFrame = v_u_7.new(v16.Frame.Button)
+	v16._ignore_button_effect = p14
+	v16._voter_slots = {}
+	v16._is_banned = false
+	v16._tag_background = v16.Frame.Button.Tag.Background
+	v16._tag_title = v16.Frame.Button.Tag.Title
+	v16:_Init()
+	return v16
+end
+function v_u_12.SetParent(p17, p18) -- name: SetParent
+	p17.Frame.Parent = p18
+end
+function v_u_12.UpdateVotes(p19, p20, p21, p22, p23, p24, p25) -- name: UpdateVotes
+	-- upvalues: (copy) v_u_9, (copy) v_u_3, (copy) v_u_5
+	local v26 = {}
+	for _, v27 in pairs(p22 or {}) do
+		v26[tostring(v27)] = true
+		if p19._voter_slots[tostring(v27)] then
+			continue
+		end
+		local v28 = v_u_9:Clone()
+		v28.Headshot.Image = string.format(v_u_3.HEADSHOT_IMAGE, v27)
+		v28.Background.ImageColor3 = v_u_5:GetTeamColor(p23[tostring(v27)])
+		v28.Parent = p19.Frame.Button.Votes
+		p19._voter_slots[tostring(v27)] = v28
+	end
+	local v29 = {}
+	for v30, v31 in pairs(p19._voter_slots) do
+		if v26[v30] then
+			continue
+		end
+		v29[v30] = true
+		v31:Destroy()
+	end
+	for v32 in pairs(v29) do
+		p19._voter_slots[v32] = nil
+	end
+	p19.Frame.Button.Votes.Visible = p20 ~= nil
+	local v33 = p19.Frame.Button.Title
+	local v34 = p19.Name
+	local v35
+	if p25 == "Chance" and (p20 and p20 > 0) then
+		local v36 = p20 / p21 * 100
+		v35 = " [" .. math.floor(v36) .. "%]"
+	else
+		v35 = ""
+	end
+	v33.Text = v34 .. v35
+	p19.Frame.Button.Title.TextColor3 = p24 and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
+	p19.Frame.Button.Background.ImageColor3 = p24 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(0, 0, 0)
+	p19.Frame.Button.Votes.Chance.Visible = false
+end
+function v_u_12.Destroy(p37) -- name: Destroy
+	p37.CreateSound:Destroy()
+	p37.VoteBanFrame:Destroy()
+	p37.Frame:Destroy()
+end
+function v_u_12._Update(p38) -- name: _Update
+	p38._tag_background.Size = UDim2.new(0.5, p38._tag_title.TextBounds.X, 1, 0)
+end
+function v_u_12._Setup(p39) -- name: _Setup
+	-- upvalues: (copy) v_u_5, (copy) v_u_4, (copy) v_u_8, (copy) v_u_11
+	local v40 = p39.Name == "Random"
+	local v41 = v_u_5.Maps[p39.Name]
+	local v42 = v40 and "" or v41.Image
+	local v43 = v_u_5.MapDifficulties[v40 and "None" or v41.Difficulty]
+	local v44
+	if v40 then
+		v44 = false
+	else
+		v44 = v_u_4:Get() < (v41.ReleaseTime or 0) + v_u_5.NEW_MAP_RELEASE_DURATION
+	end
+	if v44 then
+		v41 = "tag_newrelease"
+	elseif v41 then
+		v41 = v41.MapTag
+	end
+	local v45 = v_u_5.MapTags[v41]
+	p39.Frame.Button.Picture.Image = v42
+	p39.Frame.Button.Random.Visible = v40
+	p39.Frame.Button.Background.Texture.ImageColor3 = v43.Color
+	p39.Frame.Button.Difficulty.BackgroundColor3 = v43.Color
+	p39.Frame.Button.Difficulty.UIStroke.Color = v43.Color
+	p39.Frame.Button.DifficultyVignette.ImageColor3 = v43.Color
+	p39.Frame.Button.DifficultyVignette.ImageTransparency = v43.Value >= v_u_5.MapDifficulties.Hard.Value and 0 or 0.5
+	p39.Frame.Button.Tag.Visible = v41
+	p39._tag_title.Text = v45 and (v45.DisplayName or "") or ""
+	p39._tag_title.TextColor3 = v45 and v45.SecondaryColor or Color3.fromRGB(255, 255, 255)
+	p39._tag_background.ImageColor3 = v45 and v45.Color or Color3.fromRGB(0, 0, 0)
+	if not p39._ignore_button_effect then
+		v_u_8:Add(p39.Frame.Button, nil, v_u_11)
+	end
+end
+function v_u_12._Init(p_u_46) -- name: _Init
+	p_u_46.VoteBanFrame.CreateSound:Connect(function(...)
+		-- upvalues: (copy) p_u_46
+		p_u_46.CreateSound:Fire(...)
+	end)
+	p_u_46._tag_title:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- upvalues: (copy) p_u_46
+		p_u_46:_Update()
+	end)
+	p_u_46:_Setup()
+	p_u_46:_Update()
+	p_u_46:UpdateVotes()
+end
+return v_u_12

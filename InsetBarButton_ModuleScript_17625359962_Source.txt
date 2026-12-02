@@ -1,0 +1,242 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("Players")
+require(v1.Modules.Utility)
+local v_u_3 = require(v1.Modules.Signal)
+local v_u_4 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.ButtonEffect)
+local v_u_5 = v_u_2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("InsetBarButton")
+local v_u_6 = {}
+v_u_6.__index = v_u_6
+function v_u_6.new(p7, p8, p9, p10, p11, p12, p13) -- name: new
+	-- upvalues: (copy) v_u_6, (copy) v_u_3, (copy) v_u_5
+	local v14 = v_u_6
+	local v15 = setmetatable({}, v14)
+	v15.Clicked = v_u_3.new()
+	v15.Entered = v_u_3.new()
+	v15.Name = p7
+	v15.Frame = v_u_5:Clone()
+	v15._screen_gui_connections = {}
+	v15._display_name = p8
+	v15._visual = p9
+	v15._visual_position = p10
+	v15._visual_size = p11
+	v15._visual_color = p12
+	v15._is_mirrored = p13
+	v15._bubble_frame = v15.Frame.Button.OnHover.Bubble
+	v15._bubble_effect_hash = 0
+	v15._bubble_effect_playing = false
+	v15._original_icon_size = nil
+	v15._screen_gui = nil
+	v15:_Init()
+	return v15
+end
+function v_u_6.SetParent(p16, p17) -- name: SetParent
+	p16.Frame.Parent = p17
+end
+function v_u_6.SetMirrored(p18, p19) -- name: SetMirrored
+	if p19 ~= p18._is_mirrored then
+		p18._is_mirrored = p19
+		p18:_UpdateMirrored()
+	end
+end
+function v_u_6.Enter(p20) -- name: Enter
+	if not p20._bubble_effect_playing then
+		p20.Frame.Button.OnHover.Visible = true
+		p20._bubble_frame.Visible = true
+		p20.Entered:Fire()
+	end
+end
+function v_u_6.Leave(p21) -- name: Leave
+	if not p21._bubble_effect_playing then
+		p21.Frame.Button.OnHover.Visible = false
+		p21._bubble_frame.Visible = false
+	end
+end
+function v_u_6.SetBubbleText(p22, p23) -- name: SetBubbleText
+	p22._bubble_frame.Container.Title.Text = p23
+end
+function v_u_6.PlayJiggleEffect(p24) -- name: PlayJiggleEffect
+	p24.Frame.Button.Icon.Size = UDim2.new(p24._original_icon_size.X.Scale * 1.5, p24._original_icon_size.X.Offset * 1.5, p24._original_icon_size.Y.Scale * 1.5, p24._original_icon_size.Y.Offset * 1.5)
+	p24.Frame.Button.Icon:TweenSize(p24._original_icon_size, "Out", "Back", 0.25, true)
+end
+function v_u_6.PlayBubbleEffect(p_u_25, p26) -- name: PlayBubbleEffect
+	-- upvalues: (copy) v_u_2
+	p_u_25._bubble_effect_hash = p_u_25._bubble_effect_hash + 1
+	local v_u_27 = p_u_25._bubble_effect_hash
+	if p26 then
+		p_u_25._bubble_effect_playing = true
+		p_u_25.Frame.Button.OnHover.Visible = true
+		p_u_25._bubble_frame.Container.Visible = true
+		p_u_25._bubble_frame.Container.Title.Text = p26
+		task.delay(3, function()
+			-- upvalues: (copy) v_u_27, (copy) p_u_25, (ref) v_u_2
+			wait(3)
+			if v_u_27 == p_u_25._bubble_effect_hash and p_u_25.Frame:IsDescendantOf(v_u_2) then
+				p_u_25:_DisableBubbleEffect()
+			end
+		end)
+	else
+		p_u_25:_DisableBubbleEffect()
+	end
+end
+function v_u_6.Destroy(p_u_28) -- name: Destroy
+	for _, v29 in pairs(p_u_28._screen_gui_connections) do
+		v29:Disconnect()
+	end
+	p_u_28._screen_gui_connections = {}
+	p_u_28.Clicked:Destroy()
+	p_u_28.Entered:Destroy()
+	pcall(function()
+		-- upvalues: (copy) p_u_28
+		p_u_28.Frame:Destroy()
+	end)
+end
+function v_u_6._GetScreenGui(p30) -- name: _GetScreenGui
+	-- upvalues: (copy) v_u_2
+	local v31 = p30.Frame
+	if not v31 or v31 == v_u_2.LocalPlayer then
+		return nil
+	end
+	v31 = v31.Parent
+	if not (v31 and v31:IsA("ScreenGui")) then
+		continue
+	end
+	return v31
+end
+function v_u_6._VerifyScreenGui(p_u_32) -- name: _VerifyScreenGui
+	for _, v33 in pairs(p_u_32._screen_gui_connections) do
+		v33:Disconnect()
+	end
+	p_u_32._screen_gui_connections = {}
+	p_u_32._screen_gui = p_u_32:_GetScreenGui()
+	p_u_32._bubble_frame.Parent = p_u_32._screen_gui
+	if p_u_32._screen_gui then
+		local v34 = p_u_32._screen_gui_connections
+		local v35 = p_u_32._screen_gui:GetPropertyChangedSignal("AbsolutePosition")
+		table.insert(v34, v35:Connect(function()
+			-- upvalues: (copy) p_u_32
+			p_u_32:_UpdateBubble()
+		end))
+		p_u_32:_UpdateBubble()
+	end
+end
+function v_u_6._DisableBubbleEffect(p36) -- name: _DisableBubbleEffect
+	p36:_ResetBubbleVisibility()
+	p36._bubble_effect_playing = false
+	p36:Leave()
+end
+function v_u_6._ResetBubbleVisibility(p37) -- name: _ResetBubbleVisibility
+	p37._bubble_frame.Container.Visible = p37._display_name ~= nil
+end
+function v_u_6._UpdateBubble(p38) -- name: _UpdateBubble
+	if p38._screen_gui then
+		p38._bubble_frame.Container.Background.Size = UDim2.new(0.25, p38._bubble_frame.Container.Title.TextBounds.X, 1, 0)
+		p38._bubble_frame.Position = UDim2.new(0, p38.Frame.Button.OnHover.AbsolutePosition.X - p38._screen_gui.AbsolutePosition.X + p38.Frame.Button.OnHover.AbsoluteSize.X / 2, 0, p38.Frame.Button.OnHover.AbsolutePosition.Y + p38.Frame.Button.OnHover.AbsoluteSize.Y - p38._screen_gui.AbsolutePosition.Y)
+		p38._bubble_frame.Size = UDim2.new(0, p38.Frame.Button.OnHover.AbsoluteSize.X, 0, p38.Frame.Button.OnHover.AbsoluteSize.Y)
+	end
+end
+function v_u_6._UpdateBubbleContainer(p39) -- name: _UpdateBubbleContainer
+	local v40 = 1
+	for v41 = 1, #p39._bubble_frame.Container.Title.Text do
+		local v42 = p39._bubble_frame.Container.Title.Text
+		if string.sub(v42, v41, v41) ~= "\n" then
+			continue
+		end
+		v40 = v40 + 1
+	end
+	p39._bubble_frame.Container.Size = UDim2.new(3.25, 0, v40 * 0.75, 0)
+	p39._bubble_frame.Container.Arrow.Size = UDim2.new(0.5 / v40, 0, 0.5 / v40, 0)
+	p39:_UpdateBubble()
+end
+function v_u_6._UpdateMirrored(p43) -- name: _UpdateMirrored
+	p43._bubble_frame.Container.Title.AnchorPoint = p43._is_mirrored and Vector2.new(1, 0.5) or Vector2.new(0, 0.5)
+	p43._bubble_frame.Container.Title.Position = p43._is_mirrored and UDim2.new(0.875, 0, 0.5, 0) or UDim2.new(0.125, 0, 0.5, 0)
+	p43._bubble_frame.Container.Title.TextXAlignment = p43._is_mirrored and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+	p43._bubble_frame.Container.Background.AnchorPoint = p43._is_mirrored and Vector2.new(1, 0.5) or Vector2.new(0, 0.5)
+	p43._bubble_frame.Container.Background.Position = p43._is_mirrored and UDim2.new(1, 0, 0.5, 0) or UDim2.new(0, 0, 0.5, 0)
+	p43._bubble_frame.Container.Arrow.Position = p43._is_mirrored and UDim2.new(0.75, 0, 0, 2) or UDim2.new(0.25, 0, 0, 2)
+	p43._bubble_frame.Container.AnchorPoint = p43._is_mirrored and Vector2.new(0.75, 0) or Vector2.new(0.25, 0)
+end
+function v_u_6._Setup(p44) -- name: _Setup
+	local v45 = p44._visual
+	local v46
+	if typeof(v45) == "string" and #p44._visual >= 13 then
+		local v47 = p44._visual
+		v46 = string.sub(v47, 1, 13) == "rbxassetid://"
+	else
+		v46 = false
+	end
+	p44.Frame.Button.Icon.Image = v46 and (p44._visual or "") or ""
+	p44.Frame.Button.Icon.Position = p44._visual_position or UDim2.new(0.5, 0, 0.5, 0)
+	p44.Frame.Button.Icon.Size = p44._visual_size or UDim2.new(0.5, 0, 0.5, 0)
+	p44.Frame.Button.Title.Position = p44._visual_position or UDim2.new(0.5, 0, 0.5, 0)
+	p44.Frame.Button.Title.Size = p44._visual_size or UDim2.new(0.5, 0, 0.5, 0)
+	p44.Frame.Button.Title.Text = v46 and "" or (p44._visual or "")
+	p44.Frame.Button.Title.TextColor3 = p44._visual_color
+	p44.Frame.Button.Icon.ImageColor3 = p44._visual_color
+	p44.Frame.Button.OnHover.Visible = false
+	p44.Frame.Button.OnHover.BackgroundTransparency = 0.75
+	p44._bubble_frame.Container.Title.Text = p44._display_name or ""
+	p44._bubble_frame.ZIndex = 999
+	p44._bubble_frame.Parent = nil
+	p44._original_icon_size = p44.Frame.Button.Icon.Size
+end
+function v_u_6._Init(p_u_48) -- name: _Init
+	-- upvalues: (copy) v_u_4
+	p_u_48.Frame.AncestryChanged:Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:_VerifyScreenGui()
+	end)
+	p_u_48.Frame.Destroying:Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:Destroy()
+	end)
+	p_u_48.Frame.Button.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48.Clicked:Fire()
+	end)
+	p_u_48.Frame.MouseEnter:Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:Enter()
+	end)
+	p_u_48.Frame.MouseLeave:Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:Leave()
+	end)
+	p_u_48.Frame:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:_UpdateBubble()
+	end)
+	p_u_48.Frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:_UpdateBubble()
+	end)
+	p_u_48.Frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:Leave()
+	end)
+	p_u_48.Frame.Button.OnHover:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:_UpdateBubble()
+	end)
+	p_u_48.Frame.Button.OnHover:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:_UpdateBubble()
+	end)
+	p_u_48._bubble_frame.Container.Title:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:_UpdateBubble()
+	end)
+	p_u_48._bubble_frame.Container.Title:GetPropertyChangedSignal("Text"):Connect(function()
+		-- upvalues: (copy) p_u_48
+		p_u_48:_UpdateBubbleContainer()
+	end)
+	p_u_48:_Setup()
+	p_u_48:_UpdateMirrored()
+	p_u_48:_UpdateBubble()
+	p_u_48:_ResetBubbleVisibility()
+	p_u_48:_UpdateBubbleContainer()
+	p_u_48:_VerifyScreenGui()
+	p_u_48:Leave()
+	v_u_4:Add(p_u_48.Frame.Button, true)
+end
+return v_u_6
