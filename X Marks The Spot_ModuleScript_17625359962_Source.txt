@@ -1,0 +1,43 @@
+local v1 = game:GetService("ReplicatedStorage")
+require(v1.Modules.Utility)
+local v_u_2 = require(v1.Modules.Emote)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(4.75, script.Name, ...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayClient(p7, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayClient(p7, ...)
+	local v8 = p7:_SetupMultipleProps(script.ShovelProp)
+	p7:_PlayAnimation("rbxassetid://113838171758638")
+	local v9 = script.Objects:GetChildren()[Random.new(p7._serial and p7._serial.Seed or p7._seed):NextInteger(1, #script.Objects:GetChildren())]:Clone()
+	v9:PivotTo(v8.Item.CFrame * CFrame.Angles(math.random() * 3.141592653589793 * 2, math.random() * 3.141592653589793 * 2, math.random() * 3.141592653589793 * 2))
+	v9.Parent = v8.Item
+	for _, v10 in pairs(v9:GetChildren()) do
+		v10.CanCollide = false
+		v10.CanTouch = false
+		v10.CanQuery = false
+		local v11 = Instance.new("WeldConstraint")
+		v11.Part0 = v10
+		v11.Part1 = v8.Item
+		v11.Parent = v10
+		v10.Anchored = false
+	end
+	p7:CreateSound("rbxassetid://109469242170265", 0.5, 1, nil, true, 10)
+	wait(0.55)
+	p7:CreateSound("rbxassetid://121837464389656", 1, 1, nil, true, 10)
+	wait(0.35)
+	p7:CreateSound("rbxassetid://83701499105576", 1, 1, nil, true, 10)
+	wait(0.6)
+	p7:CreateSound("rbxassetid://83701499105576", 0.9, 1.1, nil, true, 10)
+	wait(0.6)
+	p7:CreateSound("rbxassetid://83701499105576", 0.8, 1.2, nil, true, 10)
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

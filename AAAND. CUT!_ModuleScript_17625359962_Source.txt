@@ -1,0 +1,23 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Emote)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(2.25, script.Name, ...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayClient(p7, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayClient(p7, ...)
+	p7:_SetupProp(script.Props)
+	p7:_PlayAnimation("rbxassetid://76947942879532")
+	p7:CreateSound("rbxassetid://13456860578", 1.25, 1, nil, true, 5)
+	wait(1.6)
+	p7:CreateSound("rbxassetid://133211885821177", 1.5, 1 + 0.2 * math.random(), nil, true, 5)
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

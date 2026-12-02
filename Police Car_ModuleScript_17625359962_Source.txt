@@ -1,0 +1,35 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Emote)
+Color3.fromRGB(20, 82, 214)
+Color3.fromRGB(202, 42, 42)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(nil, script.Name, ...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayClient(p7, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayClient(p7, ...)
+	local v8 = p7:_SetupMultipleProps(script.CarProp)
+	p7:_PlayAnimation("rbxassetid://131715664984592", "rbxassetid://121062198562083", 3.15)
+	p7:CreateSound("rbxassetid://139395743852964", 1, 1, nil, true).Looped = true
+	p7:CreateSound("rbxassetid://77259408745181", 0.75, 1, nil, true).Looped = true
+	local _ = v8.Base.Frame.vfx
+	local _ = v8.Base.RedLights
+	local _ = v8.Base.BlueLights
+	local _ = tick() + 4
+	for v9 = 1, (1 / 0) do
+		if p7._destroyed then
+			return
+		end
+		local _ = v9 % 2 == 1
+		wait(0.5)
+	end
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

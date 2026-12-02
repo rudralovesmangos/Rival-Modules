@@ -1,0 +1,130 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.BetterDebris)
+local v_u_4 = require(v1.Modules.Emote)
+local v_u_5 = setmetatable({}, v_u_4)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_5
+	local v6 = v_u_4.new(nil, script.Name, ...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8._illuminas = {}
+	v8._illumina_anchor = v8._humanoid.RootPart
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayClient(p_u_9, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_4, (copy) v_u_2
+	v_u_4.PlayClient(p_u_9, ...)
+	p_u_9:_PlayAnimation("rbxassetid://77038993402535", nil, nil, 0.5)
+	if p_u_9._illumina_anchor then
+		local v_u_10 = p_u_9:_IsWorkspaceEmote() and 0.5 or 0.125
+		for _, v11 in pairs({ "RightHand", "LeftHand" }) do
+			local v12 = p_u_9._humanoid.Parent
+			if v12 then
+				v12 = p_u_9._humanoid.Parent:FindFirstChild(v11)
+			end
+			if not v12 then
+				continue
+			end
+			local v13 = script.IlluminaHand:Clone()
+			v13:PivotTo(v12.CFrame)
+			v13.Parent = v12
+			local v14 = p_u_9._destroy_these
+			table.insert(v14, v13)
+			local v15 = Instance.new("WeldConstraint")
+			v15.Part0 = v12
+			v15.Part1 = v13
+			v15.Parent = v13
+		end
+		local v16 = script.IlluminaLight:Clone()
+		v16.Parent = p_u_9._illumina_anchor
+		local v17 = p_u_9._destroy_these
+		table.insert(v17, v16)
+		local v18 = script.IlluminaSparkles:Clone()
+		v18.Parent = p_u_9._illumina_anchor
+		local v19 = p_u_9._destroy_these
+		table.insert(v19, v18)
+		local function v_u_24() -- name: new_illumina
+			-- upvalues: (copy) p_u_9
+			local v20 = script.Illumina:Clone()
+			v20.Name = "_Illumina"
+			v20.Parent = p_u_9._illumina_anchor.Parent
+			local v21 = -2 + 12 * math.random()
+			local v22 = p_u_9._illuminas
+			local v23 = {
+				["Object"] = v20,
+				["Start"] = tick(),
+				["Rad"] = math.random() * 3.141592653589793 * 2,
+				["Lifetime"] = 2 + 4 * math.random(),
+				["Speed"] = (1 + 6 * math.random()) * 2,
+				["Spin"] = Random.new():NextUnitVector() * (1 + 9 * math.random()),
+				["Height"] = v21,
+				["Spacing"] = 4 + 2 * math.random() + v21 / 2
+			}
+			table.insert(v22, v23)
+		end
+		for _ = 1, v_u_10 * 20 do
+			v_u_24()
+		end
+		local v_u_25 = tick()
+		local v_u_26 = 0
+		local v_u_27 = 0
+		local v28 = p_u_9._connections
+		local v29 = v_u_2.RenderStepped
+		local function v45(p30)
+			-- upvalues: (ref) v_u_26, (copy) v_u_10, (copy) v_u_24, (ref) v_u_27, (copy) v_u_25, (copy) p_u_9
+			if v_u_26 <= tick() then
+				v_u_26 = tick() + 0.1 / v_u_10
+				v_u_24()
+			end
+			if v_u_27 <= tick() then
+				v_u_27 = tick() + 0.05 + 0.15 * math.random()
+				local v31 = 1 + (tick() - v_u_25) * 0.1
+				p_u_9:CreateSound("rbxassetid://114436319908436", (0.25 + 0.5 * math.random()) / v31, 0.875 + 0.25 * math.random(), nil, true, 5)
+			end
+			for v32 = #p_u_9._illuminas, 1, -1 do
+				local v33 = p_u_9._illuminas[v32]
+				if tick() > v33.Start + v33.Lifetime then
+					v33.Object:Destroy()
+					table.remove(p_u_9._illuminas, v32)
+				end
+				v33.Rad = v33.Rad - p30 * v33.Speed
+				local v34 = v33.Object
+				local v35
+				if tick() - v33.Start < 0.5 then
+					local v36 = (tick() - v33.Start) / 0.5
+					v35 = 1 - math.clamp(v36, 0, 1)
+				elseif tick() > v33.Start + v33.Lifetime - 0.5 then
+					local v37 = (tick() - (v33.Start + v33.Lifetime - 0.5)) / 0.5
+					v35 = math.clamp(v37, 0, 1)
+				else
+					v35 = 0
+				end
+				v34.Transparency = v35
+				local v38 = v33.Object
+				local v39 = CFrame.new(p_u_9._illumina_anchor.Position)
+				local v40 = CFrame.new
+				local v41 = v33.Rad
+				local v42 = math.sin(v41) * v33.Spacing
+				local v43 = v33.Height
+				local v44 = v33.Rad
+				v38.CFrame = v39 * v40(v42, v43, math.cos(v44) * v33.Spacing) * v33.Object.CFrame.Rotation * CFrame.Angles(v33.Spin.X * p30, v33.Spin.Y * p30, v33.Spin.Z * p30)
+			end
+		end
+		table.insert(v28, v29:Connect(v45))
+	end
+end
+function v_u_5.Destroy(p46) -- name: Destroy
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	for _, v47 in pairs(p46._illuminas) do
+		v47.Object.Anchored = false
+		v47.Object.Velocity = (v47.Object.Position - p46._illumina_anchor.Position).Unit * (10 + 30 * math.random())
+		v47.Object.RotVelocity = Random.new():NextUnitVector() * (5 + 20 * math.random())
+		v_u_3:AddItem(v47.Object, 3)
+	end
+	v_u_4.Destroy(p46)
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5
