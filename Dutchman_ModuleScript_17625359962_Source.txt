@@ -1,0 +1,88 @@
+local v_u_1 = game:GetService("TweenService")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v2.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_4 = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local v_u_5 = Color3.fromRGB(134, 255, 180)
+local v_u_6 = Color3.fromRGB(89, 171, 123)
+local v_u_7 = setmetatable({}, v_u_3)
+v_u_7.__index = v_u_7
+function v_u_7.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_7
+	local v8 = v_u_3.new(...)
+	local v9 = v_u_7
+	local v10 = setmetatable(v8, v9)
+	v10._started = 0
+	v10._lightnings = {}
+	v10._fade_parts = {}
+	v10._gradient = {}
+	v10._gradient_2 = {}
+	v10._next_strike = 0
+	v10:_Init()
+	return v10
+end
+function v_u_7.Update(p11, p12) -- name: Update
+	-- upvalues: (copy) v_u_1, (copy) v_u_4, (copy) v_u_5, (copy) v_u_6
+	p11._started = p11._started + p12
+	local v13 = p11._started
+	for _, v14 in p11._gradient do
+		local v15 = v13 / 2.25 % v14.StudsPerTileU
+		if v14.Face == Enum.NormalId.Top or v14.Face == Enum.NormalId.Front then
+			v15 = -v15
+		end
+		v14.OffsetStudsU = v15
+	end
+	for _, v16 in p11._gradient_2 do
+		local v17 = -(v13 / 2.25) % v16.StudsPerTileU
+		if v16.Face == Enum.NormalId.Top or v16.Face == Enum.NormalId.Front then
+			v17 = -v17
+		end
+		v16.OffsetStudsU = v17
+	end
+	if v13 >= p11._next_strike then
+		p11._next_strike = v13 + Random.new():NextNumber(0.6, 1.7)
+		for _, v18 in p11._lightnings do
+			v18.Transparency = 0.01
+			local v19 = v_u_1:Create(v18, v_u_4, {
+				["Transparency"] = 1
+			})
+			v19:Play()
+			local v20 = p11._tweens
+			table.insert(v20, v19)
+		end
+		for _, v21 in p11._fade_parts do
+			v21.Color = v_u_5
+			local v22 = v_u_1:Create(v21, v_u_4, {
+				["Color"] = v_u_6
+			})
+			v22:Play()
+			local v23 = p11._tweens
+			table.insert(v23, v22)
+		end
+	end
+end
+function v_u_7._Setup(p24) -- name: _Setup
+	if p24.Object:IsA("BasePart") and (p24.Object:FindFirstChild("Lightning") and p24.Object:FindFirstChild("Gradient2")) then
+		local v25 = p24._fade_parts
+		local v26 = p24.Object
+		table.insert(v25, v26)
+	end
+	for _, v27 in pairs(p24.ExtraObjects) do
+		if v27.Name == "Lightning" then
+			local v28 = p24._lightnings
+			table.insert(v28, v27)
+		elseif v27:IsA("Texture") and v27.Name == "Gradient" then
+			local v29 = p24._gradient
+			table.insert(v29, v27)
+		else
+			if not v27:IsA("Texture") or v27.Name ~= "Gradient2" then
+				continue
+			end
+			local v30 = p24._gradient_2
+			table.insert(v30, v27)
+		end
+	end
+end
+function v_u_7._Init(p31) -- name: _Init
+	p31:_Setup()
+end
+return v_u_7

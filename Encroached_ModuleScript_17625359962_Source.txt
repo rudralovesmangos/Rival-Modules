@@ -1,0 +1,76 @@
+local v_u_1 = game:GetService("TweenService")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v2.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_4 = TweenInfo.new(0.75, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8._glyphs = {
+		{},
+		{}
+	}
+	v8._elapsed = 0
+	v8._elapsed2 = 0
+	v8._number_value = Instance.new("NumberValue")
+	v8._jitter_u = 0
+	v8._jitter_v = 0
+	v8:_Init()
+	return v8
+end
+function v_u_5.Update(p9, p10) -- name: Update
+	-- upvalues: (copy) v_u_1, (copy) v_u_4
+	p9._elapsed = p9._elapsed + p10 / 5
+	p9._elapsed2 = p9._elapsed2 + p10
+	if p9._elapsed2 >= 2 then
+		p9._elapsed2 = 0
+		p9._number_value.Value = 0.05
+		local v11 = v_u_1:Create(p9._number_value, v_u_4, {
+			["Value"] = 0
+		})
+		v11:Play()
+		local v12 = p9._tweens
+		table.insert(v12, v11)
+	end
+	for _, v13 in pairs(p9._glyphs[1]) do
+		v13.OffsetStudsU = -(p9._elapsed % v13.StudsPerTileU) + p9._jitter_u
+		v13.OffsetStudsV = -(p9._elapsed % v13.StudsPerTileV) + p9._jitter_v
+		v13.Transparency = 0.55 + p9._number_value.Value * 2
+	end
+	for _, v14 in pairs(p9._glyphs[2]) do
+		v14.OffsetStudsU = p9._elapsed % v14.StudsPerTileU + p9._jitter_u
+		v14.OffsetStudsV = p9._elapsed % v14.StudsPerTileV + p9._jitter_v
+		v14.Transparency = 0.55 + p9._number_value.Value * 2
+	end
+end
+function v_u_5.Destroy(p15) -- name: Destroy
+	-- upvalues: (copy) v_u_3
+	p15._number_value:Destroy()
+	v_u_3.Destroy(p15)
+end
+function v_u_5._Setup(p16) -- name: _Setup
+	for _, v17 in pairs(p16.ExtraObjects) do
+		if v17.Name == "Glyphs1" then
+			local v18 = p16._glyphs[1]
+			table.insert(v18, v17)
+		else
+			if v17.Name ~= "Glyphs2" then
+				continue
+			end
+			local v19 = p16._glyphs[2]
+			table.insert(v19, v17)
+		end
+	end
+end
+function v_u_5._Init(p_u_20) -- name: _Init
+	p_u_20._number_value:GetPropertyChangedSignal("Value"):Connect(function()
+		-- upvalues: (copy) p_u_20
+		p_u_20._jitter_u = Random.new():NextNumber(-p_u_20._number_value.Value, p_u_20._number_value.Value)
+		p_u_20._jitter_v = Random.new():NextNumber(-p_u_20._number_value.Value, p_u_20._number_value.Value)
+	end)
+	p_u_20:_Setup()
+end
+return v_u_5

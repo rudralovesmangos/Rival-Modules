@@ -1,0 +1,42 @@
+game:GetService("TweenService")
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.Update(_, _) -- name: Update end
+function v_u_3._Evaluate(_, p7) -- name: _Evaluate
+	local v8 = DateTime.now().UnixTimestamp / 86400
+	local v9 = math.floor(v8)
+	local v10 = Random.new(v9):NextNumber(0, 0.92)
+	if p7:IsA("BasePart") then
+		local _, v11, v12 = p7.Color:ToHSV()
+		p7.Color = Color3.fromHSV(v10, v11, v12)
+		return
+	elseif p7:IsA("ParticleEmitter") or (p7:IsA("Beam") or p7:IsA("Trail")) then
+		local _, v13, v14 = p7.Color.Keypoints[1].Value:ToHSV()
+		local v15 = Color3.fromHSV(v10, v13, v14)
+		p7.Color = ColorSequence.new(v15)
+	elseif p7:IsA("RopeConstraint") or p7:IsA("RodConstraint") then
+		local _, v16, v17 = p7.Color.Color:ToHSV()
+		local v18 = Color3.fromHSV(v10, v16, v17)
+		p7.Color = BrickColor.new(v18)
+	end
+end
+function v_u_3._Setup(p19) -- name: _Setup
+	p19:_Evaluate(p19.Object)
+	for _, v20 in p19.ExtraObjects do
+		p19:_Evaluate(v20)
+	end
+end
+function v_u_3._Init(p21) -- name: _Init
+	p21:_Setup()
+end
+return v_u_3

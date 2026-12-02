@@ -1,0 +1,176 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("UserInputService")
+local v_u_3 = game:GetService("GuiService")
+local v_u_4 = game:GetService("Players")
+local v_u_5 = require(v1.Modules.ItemLibrary)
+local v_u_6 = require(v1.Modules.Signal)
+local v_u_7 = require(v_u_4.LocalPlayer.PlayerScripts.Modules.WeaponStatusHandler)
+local v_u_8 = require(v_u_4.LocalPlayer.PlayerScripts.Modules.ButtonEffect)
+local v_u_9 = require(v_u_4.LocalPlayer.PlayerScripts.Modules.UILibrary)
+local v_u_10 = v_u_4.LocalPlayer.PlayerScripts.UserInterface.DropdownButton
+local v_u_11 = v_u_4.LocalPlayer.PlayerScripts.UserInterface.DropdownSlot
+local v_u_12 = {}
+v_u_12.__index = v_u_12
+function v_u_12.new(p13, p14, p15) -- name: new
+	-- upvalues: (copy) v_u_12, (copy) v_u_6, (copy) v_u_11
+	local v16 = typeof(p13) == "Instance"
+	assert(v16, "Argument 1 invalid, expected a valid UI element")
+	local v17 = typeof(p14) == "table"
+	assert(v17, "Argument 2 invalid, expected a table")
+	local v18 = v_u_12
+	local v19 = setmetatable({}, v18)
+	v19.Selected = v_u_6.new()
+	v19.Frame = v_u_11:Clone()
+	v19.Background = v19.Frame:WaitForChild("Background")
+	v19.List = v19.Frame:WaitForChild("List")
+	v19.Container = v19.List:WaitForChild("Container")
+	v19.Layout = v19.Container:WaitForChild("Layout")
+	v19._destroyed = false
+	v19._reference = p13
+	v19._options = p14
+	v19._max_options = p15 or 5
+	v19._connections = {}
+	v19._selected = false
+	v19:_Init()
+	return v19
+end
+function v_u_12.Cancel(p20) -- name: Cancel
+	p20:_Select(nil)
+end
+function v_u_12.Destroy(p21) -- name: Destroy
+	if not p21._destroyed then
+		p21._destroyed = true
+		for _, v22 in pairs(p21._connections) do
+			v22:Disconnect()
+		end
+		p21.Selected:Destroy()
+		local v23 = p21.Frame.Destroy
+		local v24 = p21.Frame
+		pcall(v23, v24)
+	end
+end
+function v_u_12._Select(p25, ...) -- name: _Select
+	if not p25._selected then
+		p25._selected = true
+		p25.Selected:Fire(...)
+	end
+end
+function v_u_12._Update(p26) -- name: _Update
+	-- upvalues: (copy) v_u_9
+	local v27 = v_u_9:ScreenPointToPosition(p26._reference.AbsolutePosition)
+	local v28 = p26._reference.AbsoluteSize
+	local v29 = v28.Y / v28.X
+	local v30 = p26.Frame
+	local v31 = UDim2.new
+	local v32 = v27.X
+	local v33 = v27.Y
+	local v34 = v_u_9.MainGui.AbsoluteSize.Y + v_u_9.MainGui.AbsolutePosition.Y - p26.Frame.AbsoluteSize.Y - 20
+	local v35 = math.max(20, v34)
+	v30.Position = v31(0, v32, 0, (math.clamp(v33, 20, v35)))
+	p26.Frame.Size = UDim2.new(0, v28.X, 0, v28.Y)
+	p26.Container.Size = UDim2.new(1, 0, v29, 0)
+end
+function v_u_12._Setup(p_u_36) -- name: _Setup
+	-- upvalues: (copy) v_u_10, (copy) v_u_8, (copy) v_u_7, (copy) v_u_5, (copy) v_u_9
+	local v37 = p_u_36.Background
+	local v38 = UDim2.new
+	local v39 = p_u_36._max_options
+	local v40 = #p_u_36._options
+	v37.Size = v38(1, 10, math.min(v39, v40), 10)
+	p_u_36.List.Size = UDim2.new(1, 0, p_u_36._max_options, 0)
+	p_u_36.Layout.CellSize = UDim2.new(1, 0, 1, 0)
+	for _, v_u_41 in pairs(p_u_36._options) do
+		local v42 = tostring(v_u_41)
+		local v_u_43 = v_u_10:Clone()
+		v_u_43.Button.Title.Text = v42
+		v_u_43.Parent = p_u_36.Container
+		v_u_8:Add(v_u_43.Button, nil, {
+			["ReleaseRatio"] = UDim2.new(0, -3, 0, -3),
+			["HoverRatio"] = UDim2.new(0, -3, 0, -3),
+			["PressRatio"] = UDim2.new(0, -10, 0, -10)
+		})
+		local v44 = v_u_7
+		local v45 = v_u_43.Button.Title
+		local v46 = v_u_5.Items[v42]
+		if v46 then
+			v46 = v_u_5.Items[v42].Status
+		end
+		v44:ApplyItemStatusToText(v45, v46)
+		v_u_43.Button.MouseButton1Click:Connect(function()
+			-- upvalues: (copy) p_u_36, (copy) v_u_41
+			p_u_36:_Select(v_u_41)
+		end)
+		v_u_43.MouseEnter:Connect(function()
+			-- upvalues: (copy) v_u_43
+			v_u_43.Button.Hovering.Visible = true
+			v_u_43.Button.Title.TextColor3 = Color3.fromRGB(255, 255, 255) or Color3.fromRGB(0, 0, 0)
+		end)
+		v_u_43.MouseLeave:Connect(function()
+			-- upvalues: (copy) v_u_43
+			v_u_43.Button.Hovering.Visible = false
+			v_u_43.Button.Title.TextColor3 = Color3.fromRGB(0, 0, 0)
+		end)
+		v_u_43.Button.Hovering.Visible = false
+		v_u_43.Button.Title.TextColor3 = Color3.fromRGB(0, 0, 0)
+	end
+	p_u_36.Frame.Parent = v_u_9.MainGui
+end
+function v_u_12._Init(p_u_47) -- name: _Init
+	-- upvalues: (copy) v_u_4, (copy) v_u_2, (copy) v_u_9, (copy) v_u_3
+	p_u_47.Selected:Connect(function()
+		-- upvalues: (copy) p_u_47
+		task.defer(p_u_47.Destroy, p_u_47)
+	end)
+	p_u_47.Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		-- upvalues: (copy) p_u_47
+		p_u_47.List.CanvasSize = UDim2.new(0, 0, 0, p_u_47.Layout.AbsoluteContentSize.Y)
+	end)
+	p_u_47.Frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		-- upvalues: (copy) p_u_47
+		p_u_47:_Update()
+	end)
+	local v48 = p_u_47._connections
+	local v49 = p_u_47._reference.AncestryChanged
+	local function v50()
+		-- upvalues: (ref) v_u_4, (copy) p_u_47
+		if not (v_u_4.LocalPlayer:FindFirstChild("PlayerGui") and p_u_47._reference:IsDescendantOf(v_u_4.LocalPlayer.PlayerGui)) then
+			p_u_47.Selected:Fire(nil)
+		end
+	end
+	table.insert(v48, v49:Connect(v50))
+	local v51 = p_u_47._connections
+	local v52 = p_u_47._reference:GetPropertyChangedSignal("AbsolutePosition")
+	table.insert(v51, v52:Connect(function()
+		-- upvalues: (copy) p_u_47
+		p_u_47:_Update()
+	end))
+	local v53 = p_u_47._connections
+	local v54 = p_u_47._reference:GetPropertyChangedSignal("AbsoluteSize")
+	table.insert(v53, v54:Connect(function()
+		-- upvalues: (copy) p_u_47
+		p_u_47:_Update()
+	end))
+	local v55 = p_u_47._connections
+	local v56 = v_u_2.InputBegan
+	local function v58(p57, _)
+		-- upvalues: (ref) v_u_9, (copy) p_u_47
+		if p57.UserInputType == Enum.UserInputType.MouseButton1 or (p57.UserInputType == Enum.UserInputType.Touch or p57.KeyCode == Enum.KeyCode.ButtonA) then
+			if not v_u_9:IsMouseWithinBounds(p_u_47.Background.AbsolutePosition, p_u_47.Background.AbsoluteSize) then
+				p_u_47.Selected:Fire(nil)
+			end
+		end
+	end
+	table.insert(v55, v56:Connect(v58))
+	local v59 = p_u_47._connections
+	local v60 = v_u_3:GetPropertyChangedSignal("MenuIsOpen")
+	local function v61()
+		-- upvalues: (ref) v_u_3, (copy) p_u_47
+		if v_u_3.MenuIsOpen then
+			p_u_47.Selected:Fire(nil)
+		end
+	end
+	table.insert(v59, v60:Connect(v61))
+	p_u_47:_Setup()
+	p_u_47:_Update()
+end
+return v_u_12

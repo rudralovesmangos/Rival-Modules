@@ -1,0 +1,112 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.EventLibrary)
+local v_u_4 = require(v_u_2.LocalPlayer.PlayerScripts.Controllers.DuelController)
+local v_u_5 = require(script:WaitForChild("DuelDisplay"))
+local v_u_6 = v_u_2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("LobbyVisuals")
+local v_u_7 = {}
+v_u_7.__index = v_u_7
+function v_u_7.new(p8) -- name: new
+	-- upvalues: (copy) v_u_7, (copy) v_u_6, (copy) v_u_3
+	local v9 = v_u_7
+	local v10 = setmetatable({}, v9)
+	v10.Part = p8
+	v10.SurfaceGui = (v_u_6:FindFirstChild(v_u_3.LOBBY_VISUALS_PROFILE) and v_u_6[v_u_3.LOBBY_VISUALS_PROFILE]:FindFirstChild("DuelsBoardGui") or v_u_6.Default.DuelsBoardGui):Clone()
+	v10._duel_displays = {}
+	v10._connections = {}
+	v10._enabled_hash = 0
+	v10._is_enabled = nil
+	v10:_Init()
+	return v10
+end
+function v_u_7.SetEnabled(p11, p12) -- name: SetEnabled
+	if p11._is_enabled ~= p12 then
+		p11._is_enabled = p12
+		p11:_Clear()
+		if p12 then
+			task.spawn(p11._Generate, p11)
+		end
+	end
+end
+function v_u_7._UpdateEmpty(p13) -- name: _UpdateEmpty
+	p13.SurfaceGui.Empty.Visible = not next(p13._duel_displays)
+end
+function v_u_7._Generate(p_u_14) -- name: _Generate
+	-- upvalues: (copy) v_u_4
+	p_u_14._enabled_hash = p_u_14._enabled_hash + 1
+	local v_u_15 = p_u_14._enabled_hash
+	task.spawn(function()
+		-- upvalues: (copy) p_u_14, (copy) v_u_15
+		p_u_14.SurfaceGui.Live.Text = "\226\128\162 LIVE"
+		wait(1)
+		if v_u_15 == p_u_14._enabled_hash then
+			p_u_14.SurfaceGui.Live.Text = "LIVE"
+			wait(0.25)
+			if v_u_15 == p_u_14._enabled_hash then
+				continue
+			end
+		end
+	end)
+	local v16 = p_u_14._connections
+	local v17 = v_u_4.ObjectAdded
+	table.insert(v16, v17:Connect(function(p18)
+		-- upvalues: (copy) p_u_14
+		p_u_14:_DuelAdded(p18)
+	end))
+	local v19 = p_u_14._connections
+	local v20 = v_u_4.ObjectRemoved
+	table.insert(v19, v20:Connect(function(p21)
+		-- upvalues: (copy) p_u_14
+		p_u_14:_DuelRemoved(p21)
+	end))
+	for _, v22 in pairs(v_u_4.Objects) do
+		task.defer(p_u_14._DuelAdded, p_u_14, v22)
+	end
+end
+function v_u_7._Clear(p23) -- name: _Clear
+	for _, v24 in pairs(p23._duel_displays) do
+		v24:Destroy()
+	end
+	for _, v25 in pairs(p23._connections) do
+		v25:Disconnect()
+	end
+	p23._connections = {}
+	p23._duel_displays = {}
+	p23._enabled_hash = p23._enabled_hash + 1
+end
+function v_u_7._DuelAdded(p_u_26, p_u_27) -- name: _DuelAdded
+	-- upvalues: (copy) v_u_5
+	p_u_26:_DuelRemoved(p_u_27)
+	if p_u_27:Get("Status") ~= "GameOver" then
+		local v28 = v_u_5.new(p_u_27)
+		v28.Frame.Parent = p_u_26.SurfaceGui.List.Container
+		p_u_26._duel_displays[p_u_27] = v28
+		v28.GameOver:Connect(function()
+			-- upvalues: (copy) p_u_26, (copy) p_u_27
+			p_u_26:_DuelRemoved(p_u_27)
+		end)
+		p_u_26:_UpdateEmpty()
+	end
+end
+function v_u_7._DuelRemoved(p29, p30) -- name: _DuelRemoved
+	if p29._duel_displays[p30] then
+		p29._duel_displays[p30]:Destroy()
+		p29._duel_displays[p30] = nil
+	end
+	p29:_UpdateEmpty()
+end
+function v_u_7._Setup(p31) -- name: _Setup
+	-- upvalues: (copy) v_u_2
+	p31.SurfaceGui.Adornee = p31.Part
+	p31.SurfaceGui.Parent = v_u_2.LocalPlayer.PlayerGui
+end
+function v_u_7._Init(p_u_32) -- name: _Init
+	p_u_32.SurfaceGui.List.Container.Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		-- upvalues: (copy) p_u_32
+		p_u_32.SurfaceGui.List.CanvasSize = UDim2.new(0, 0, 0, p_u_32.SurfaceGui.List.Container.Layout.AbsoluteContentSize.Y)
+	end)
+	p_u_32:_Setup()
+	p_u_32:_UpdateEmpty()
+	p_u_32:SetEnabled(true)
+end
+return v_u_7
