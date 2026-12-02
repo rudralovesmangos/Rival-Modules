@@ -1,0 +1,439 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = require(v1.Modules.EventLibrary)
+local v_u_3 = require(v1.Modules.ServerOsTime)
+local v4 = require(v1.Modules.TestLibrary):GetTestAttribute("StudioTestUnreleasedTasks")
+local v_u_8 = {
+	["TASKS_DATA_NAMES"] = {
+		"Tasks",
+		"BonusTasks",
+		"EventTasks",
+		"SpecialChallenges",
+		"LimitedTasks"
+	},
+	["NUM_BEGINNER_TASKS"] = 3,
+	["DAILY_TASKS_RARE_REWARD"] = "Nova",
+	["DAILY_TASKS_RARE_REWARD_CHANCE"] = 0.05,
+	["DAILY_TASKS_LEGENDARY_REWARD"] = "Supernova",
+	["DAILY_TASKS_LEGENDARY_REWARD_CHANCE"] = 0.01,
+	["SPECIAL_CHALLENGES_VERSION"] = 3,
+	["SPECIAL_CHALLENGES"] = nil,
+	["SPECIAL_CHALLENGES_MUST_BE_COMPLETED_IN_ORDER"] = false,
+	["DAILY_TASK_STREAK_REWARD_MAX_MULTIPLIER"] = 1,
+	["NUM_DAILY_TASK_STREAK_REWARD_MILESTONES"] = 0,
+	["Info"] = {},
+	["LimitedTimeTasksBatches"] = {},
+	["DailyTaskStreakRewards"] = {},
+	["GetCurrentlyActiveLimitedTasks"] = function(p5) -- name: GetCurrentlyActiveLimitedTasks
+		-- upvalues: (copy) v_u_3
+		local v6 = v_u_3:Get()
+		for _, v7 in pairs(p5.LimitedTimeTasksBatches) do
+			if v7.StartTimestamp > v6 or v6 >= v7.FinishTimestamp then
+				continue
+			end
+			return v7
+		end
+	end
+}
+local function v18(p9, p10, p11, p12, p13, p14, p15, p16) -- name: add_task
+	-- upvalues: (copy) v_u_8
+	local v17 = {
+		["Goal"] = p10,
+		["Title"] = p12,
+		["Icon"] = p13 or "rbxassetid://17619445009",
+		["Rewards"] = typeof(p11) == "number" and ({
+			{
+				["Name"] = "Key",
+				["Quantity"] = nil,
+				["Quantity"] = p11
+			}
+		} or p11) or p11,
+		["BadgeName"] = p14,
+		["CanBeMultipliedByEventBoost"] = p15,
+		["MaxCompletionsPerDay"] = p16
+	}
+	v_u_8.Info[p9] = v17
+end
+v18("Beginner1", 1, 1, "Go to Shooting Range", "rbxassetid://17539215512")
+v18("Beginner2", 5, 1, "Break targets", "rbxassetid://17738770088")
+v18("Beginner3", 3, 1, "Run + crouch to Slide", "rbxassetid://17735857643")
+v18("Beginner4", 1, 2, "Equip Scythe", "rbxassetid://17735878660")
+v18("Beginner5", 3, 2, "Scythe Dash (MB2 / Aim)", "rbxassetid://16828140099")
+v18("Beginner6", 1, 2, "Throw a Grenade", "rbxassetid://17513805716")
+v18("Beginner7", 1, 3, "Play a duel", "rbxassetid://17738769051")
+v18("Beginner8", 5, 3, "Eliminations", "rbxassetid://17735857264")
+v18("Beginner9", 1, 3, "Win a duel", "rbxassetid://17735868621")
+v18("Core1", 5, 1, "Play duels", "rbxassetid://17738769051")
+v18("Core2", 15, 2, "Eliminations", "rbxassetid://17735857264")
+v18("Core3", 2, 3, "Win duels", "rbxassetid://17735868621")
+v18("RepeatableCore1", 10, 1, "Play duels", "rbxassetid://17738769051", nil, nil, 3)
+v18("RepeatableCore2", 35, 2, "Eliminations", "rbxassetid://17735857264", nil, nil, 3)
+v18("RepeatableCore3", 10, 3, "Win duels", "rbxassetid://17735868621", nil, nil, 3)
+v18("RepeatableWins", 25, {
+	{
+		["Name"] = "Trophy",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("RepeatableStreak", 10, {
+	{
+		["Name"] = "Fire",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	}
+}, "Win duels in a row", "rbxassetid://18151049137")
+v18("RepeatableStreak2", 100, {
+	{
+		["Name"] = "Blaze",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	}
+}, "Win duels in a row", "rbxassetid://18151049137")
+v18("EventDuelRoundPlayed", 5, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 3
+	}
+}, "Play rounds in a duel", "rbxassetid://17738769051", nil, true)
+v18("EventEliminations", 15, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 4
+	}
+}, "Eliminations", "rbxassetid://17735857264", nil, true)
+v18("EventDuelWon", 1, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 5
+	}
+}, "Win a duel", "rbxassetid://17735868621", nil, true)
+v18("EventDuelWon2", 5, {
+	{
+		["Name"] = nil,
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom",
+		["Name"] = v2.PRIZE_WHEEL_NAME
+	}
+}, "Win duels", "rbxassetid://17735868621", nil, nil, 1)
+v18("EventDuelWon3", 10, {
+	{
+		["Name"] = nil,
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom",
+		["Name"] = v2.SPECIAL_LOOTBOX_VARIETY
+	}
+}, "Win duels", "rbxassetid://17735868621", nil, nil, 1)
+v18("EventDuelWon4", 20, {
+	{
+		["Name"] = nil,
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom",
+		["Name"] = v2.PRIZE_WHEEL_NAME
+	}
+}, "Win duels", "rbxassetid://17735868621", nil, nil, 1)
+v18("SpecialChallenge1", 15, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 5
+	},
+	{
+		["Name"] = "Jolly Chest",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, "Eliminate players in duels", "rbxassetid://101221631717761", "2024WinterSpotlight1")
+v18("SpecialChallenge2", 100, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 15
+	},
+	{
+		["Name"] = "Jolly Chest",
+		["Quantity"] = 3,
+		["Weapon"] = "IsRandom"
+	},
+	{
+		["Name"] = "Danger",
+		["Quantity"] = 1,
+		["Weapon"] = "IsUniversal"
+	}
+}, "Eliminate players in ???", "rbxassetid://112147813284051", "2024WinterSpotlight2")
+v18("SpecialChallengeBridge1", 5, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 3
+	}
+}, "Play duels on the Bridge map", "rbxassetid://17738769051")
+v18("SpecialChallengeBridge2", 25, {
+	{
+		["Name"] = "Bungeoppang",
+		["Quantity"] = 1,
+		["Weapon"] = "IsUniversal"
+	}
+}, "Eliminate players on the Bridge map", "rbxassetid://17735857264")
+v18("Limited_Birthday2_Keys", 1, 3, "Win a duel", "rbxassetid://17735868621")
+v18("Limited_Birthday2_Charm", 5, {
+	{
+		["Name"] = "2nd Birthday Cake",
+		["Weapon"] = "IsUniversal"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_Birthday2_Wrap", 10, {
+	{
+		["Name"] = "Confetti Cake",
+		["Weapon"] = "IsUniversal"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_Birthday2_Finisher", 25, {
+	{
+		["Name"] = "Caked",
+		["Weapon"] = "IsUniversal"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_Birthday2_Emote", 50, {
+	{
+		["Name"] = "Yummy Cake"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_Birthday2_Skin", 100, {
+	{
+		["Name"] = "Birthday Candle",
+		["Weapon"] = "Knife"
+	}
+}, "Backstab eliminations", "rbxassetid://17225650859")
+v18("Limited_2026Summer_Task1", 1, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 50
+	}
+}, "Win a duel", "rbxassetid://17735868621")
+v18("Limited_2026Summer_Task2", 3, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 100
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Summer_Task3", 5, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 200
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Summer_Task4", 10, {
+	{
+		["Name"] = "Tropical Chest",
+		["Quantity"] = 9,
+		["Weapon"] = "IsRandom"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Summer_Task5", 15, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 300
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Summer_Task6", 20, {
+	{
+		["Name"] = "Spooky Skin Case",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Spooky_Task1", 1, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 100
+	}
+}, "Win a duel", "rbxassetid://17735868621")
+v18("Limited_2026Spooky_Task2", 5, {
+	{
+		["Name"] = "EventCurrency",
+		["Quantity"] = 200
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Spooky_Task3", 10, {
+	{
+		["Name"] = "Haunted Chest",
+		["Quantity"] = 3,
+		["Weapon"] = "IsRandom"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Spooky_Task4", 15, {
+	{
+		["Name"] = "Spooky Prize Wheel",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Spooky_Task5", 25, {
+	{
+		["Name"] = "Spooky Prize Wheel",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Spooky_Task6", 50, {
+	{
+		["Name"] = "Spooky Skin Case",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, "Win duels", "rbxassetid://17735868621")
+v18("Limited_2026Thanksgiving_Task1", 50, {
+	{
+		["Name"] = "Prize Wheel",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, "Win rounds", "rbxassetid://17735868621")
+v18("Limited_2026Thanksgiving_Task2", 67, {
+	{
+		["Name"] = "Prize Wheel",
+		["Quantity"] = 2,
+		["Weapon"] = "IsRandom"
+	}
+}, "Eliminations", "rbxassetid://17735857264")
+v18("Limited_2026Thanksgiving_Task3", 10000, {
+	{
+		["Name"] = "Skin Ticket",
+		["Quantity"] = 1
+	}
+}, "Deal damage", "rbxassetid://18404346057")
+local v19 = {
+	["Name"] = "ltt_bday2",
+	["RequiresPreviousTaskCompleted"] = true,
+	["DisplayName"] = "Birthday Celebration",
+	["Image"] = "rbxassetid://17653923757",
+	["ImageSize"] = nil,
+	["StartTimestamp"] = 1782619200,
+	["Duration"] = 1209600,
+	["FinishTimestamp"] = 1783828800,
+	["TaskNames"] = nil,
+	["ImageSize"] = UDim2.new(2, 0, 1.5, 0),
+	["TaskNames"] = {
+		"Limited_Birthday2_Keys",
+		"Limited_Birthday2_Charm",
+		"Limited_Birthday2_Wrap",
+		"Limited_Birthday2_Finisher",
+		"Limited_Birthday2_Emote",
+		"Limited_Birthday2_Skin"
+	}
+}
+v_u_8.LimitedTimeTasksBatches.ltt_bday2 = v19
+local v20 = {
+	["Name"] = "ltt_summer2026",
+	["RequiresPreviousTaskCompleted"] = true,
+	["DisplayName"] = "Summer Fun",
+	["Image"] = "rbxassetid://17653923757",
+	["ImageSize"] = nil,
+	["StartTimestamp"] = 1784260800,
+	["Duration"] = 1209600,
+	["FinishTimestamp"] = 1785470400,
+	["TaskNames"] = nil,
+	["ImageSize"] = UDim2.new(2, 0, 1.5, 0),
+	["TaskNames"] = {
+		"Limited_2026Summer_Task1",
+		"Limited_2026Summer_Task2",
+		"Limited_2026Summer_Task3",
+		"Limited_2026Summer_Task4",
+		"Limited_2026Summer_Task5",
+		"Limited_2026Summer_Task6"
+	}
+}
+v_u_8.LimitedTimeTasksBatches.ltt_summer2026 = v20
+local v21 = {
+	["Name"] = "ltt_spooky2026",
+	["RequiresPreviousTaskCompleted"] = true,
+	["DisplayName"] = "No Tricks, Just Treats",
+	["Image"] = "rbxassetid://17653923757",
+	["ImageSize"] = nil,
+	["StartTimestamp"] = 1793246400,
+	["Duration"] = 950400,
+	["FinishTimestamp"] = 1794196800,
+	["TaskNames"] = nil,
+	["ImageSize"] = UDim2.new(2, 0, 1.5, 0),
+	["TaskNames"] = {
+		"Limited_2026Spooky_Task1",
+		"Limited_2026Spooky_Task2",
+		"Limited_2026Spooky_Task3",
+		"Limited_2026Spooky_Task4",
+		"Limited_2026Spooky_Task5",
+		"Limited_2026Spooky_Task6"
+	}
+}
+v_u_8.LimitedTimeTasksBatches.ltt_spooky2026 = v21
+local v22 = {
+	["Name"] = "ltt_thanksgiving2026",
+	["RequiresPreviousTaskCompleted"] = true,
+	["DisplayName"] = "So Thankful For This",
+	["Image"] = "rbxassetid://17653923757",
+	["ImageSize"] = nil,
+	["StartTimestamp"] = 1795539600,
+	["Duration"] = 518400,
+	["FinishTimestamp"] = 1796058000,
+	["TaskNames"] = nil,
+	["ImageSize"] = UDim2.new(2, 0, 1.5, 0),
+	["TaskNames"] = { "Limited_2026Thanksgiving_Task1", "Limited_2026Thanksgiving_Task2", "Limited_2026Thanksgiving_Task3" }
+}
+v_u_8.LimitedTimeTasksBatches.ltt_thanksgiving2026 = v22
+local function v29(p23, p24, p25) -- name: add_daily_task_streak_reward
+	-- upvalues: (copy) v_u_8
+	local v26 = {
+		["Milestone"] = p23,
+		["CanMultiplyRewards"] = p24,
+		["Rewards"] = typeof(p25) == "number" and ({
+			{
+				["Name"] = "Key",
+				["Quantity"] = nil,
+				["Quantity"] = p25
+			}
+		} or p25) or p25
+	}
+	v_u_8.DailyTaskStreakRewards[p23] = v26
+	local v27 = v_u_8
+	local v28 = v_u_8.NUM_DAILY_TASK_STREAK_REWARD_MILESTONES
+	v27.NUM_DAILY_TASK_STREAK_REWARD_MILESTONES = math.max(v28, p23)
+end
+v29(1, true, {})
+v29(2, true, {
+	{
+		["Name"] = "Prize Wheel",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+})
+v29(3, true, {})
+v29(4, true, {
+	{
+		["Name"] = "Prize Wheel",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+})
+v29(5, true, {})
+v29(6, true, {
+	{
+		["Name"] = "Prize Wheel",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+})
+v29(7, false, {
+	{
+		["Name"] = "Prize Wheel",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+})
+if v4 then
+	local v30 = nil
+	for _, v31 in pairs(v_u_8.LimitedTimeTasksBatches) do
+		if v31.StartTimestamp <= os.time() then
+			continue
+		end
+		v30 = v31
+	end
+	v30.StartTimestamp = os.time()
+	v30.FinishTimestamp = v30.StartTimestamp + v30.Duration
+end
+return v_u_8

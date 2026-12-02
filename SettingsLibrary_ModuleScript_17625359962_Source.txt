@@ -1,0 +1,835 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+require(v1.Modules.PermissionsLibrary)
+local v_u_3 = require(v1.Modules.InputLibrary)
+local v_u_4 = require(v1.Modules.SettingsInfo)
+local v_u_5 = require(v1.Modules.EnumLibrary)
+local v_u_6 = {
+	"Shoot",
+	"Aim",
+	"Reload",
+	"Inspect",
+	"QuickMelee",
+	"QuickUtility",
+	"Divider",
+	"WalkForward",
+	"WalkBackward",
+	"WalkLeftward",
+	"WalkRightward",
+	"Jump",
+	"Sprint",
+	"Crouch",
+	"Slide",
+	"Divider",
+	"EquipPrimary",
+	"EquipSecondary",
+	"EquipMelee",
+	"EquipUtility",
+	"EquipNext",
+	"EquipLast",
+	"Divider",
+	"UseEmote",
+	"Divider",
+	"Interact",
+	"SwitchCameraPOV",
+	"Ping",
+	"OpenPlayerList",
+	"SwitchItems",
+	"LeaveDuel",
+	"SpectateExit",
+	"SpectateNext",
+	"SpectateLast",
+	"HideHUD"
+}
+local v_u_72 = {
+	["HOTKEYS_GUIDE"] = v_u_6,
+	["DEPENDENCIES"] = {
+		["Camera Sensitivity X"] = { "Camera Sensitivity", "any" },
+		["Camera Sensitivity Y"] = { "Camera Sensitivity", "any" },
+		["Camera Sensitivity ADS"] = { "Camera Sensitivity", "any" },
+		["Camera Sensitivity Scoped"] = { "Camera Sensitivity", "any" },
+		["Camera Inverted X"] = { "Camera Sensitivity", "any" },
+		["Camera Inverted Y"] = { "Camera Sensitivity", "any" },
+		["Camera FOV Effects"] = { "Camera FOV", "any" },
+		["Camera Zoom Effects"] = { "Camera FOV", "any" },
+		["Camera Zoom Effects Scoped"] = { "Camera FOV", "any" },
+		["Auto Shoot Reaction Time"] = { "Auto Shoot", "Custom" },
+		["Aim Assist Strength"] = { "Aim Assist", "Custom" },
+		["Music Volume"] = { "Master Volume", "any" },
+		["Other Volume"] = { "Master Volume", "any" },
+		["Finisher Volume"] = { "Master Volume", "any" },
+		["Emote Volume"] = { "Master Volume", "any" },
+		["Mute Finishers From Others"] = { "Finisher Volume", "any" },
+		["Mute Emotes From Others"] = { "Emote Volume", "any" },
+		["Keep Quick Attack Window"] = { "Keep Quick Attack Enabled", true },
+		["Double Tap Shoot Window"] = { "Double Tap Shoot", true },
+		["Damage Numbers Color"] = { "Damage Numbers", true },
+		["Damage Numbers Critical Color"] = { "Damage Numbers", true },
+		["Hotbar Display"] = { "Gameplay HUD Preset", "Custom" },
+		["Equipped Weapon Display"] = { "Gameplay HUD Preset", "Custom" },
+		["Keybinds Interface"] = { "Gameplay HUD Preset", "Custom" },
+		["Health Bar Display"] = { "Gameplay HUD Preset", "Custom" },
+		["Spectators Display"] = { "Gameplay HUD Preset", "Custom" },
+		["Equipped Weapon Icon"] = {
+			"Equipped Weapon Display",
+			"Disabled",
+			nil,
+			true
+		},
+		["Equipped Weapon Ammo"] = {
+			"Equipped Weapon Display",
+			"Disabled",
+			nil,
+			true
+		},
+		["Hotbar Slot Ammo"] = {
+			"Hotbar Display",
+			"Disabled",
+			nil,
+			true
+		},
+		["Damage Flashing Color Base"] = {
+			"Damage Flashing",
+			"Disabled",
+			nil,
+			true
+		},
+		["Damage Flashing Color Flash"] = {
+			"Damage Flashing",
+			"Disabled",
+			nil,
+			true
+		}
+	},
+	["STAFF_SETTINGS"] = {
+		"Staff Team Visuals",
+		"Staff Team Tools Disabled",
+		"Staff Team Server Logs",
+		"Staff Team Hidden Spectator",
+		"Staff Team Tools Disabled Leads"
+	},
+	["NUM_PROFILES"] = 3,
+	["Info"] = {},
+	["Order"] = {},
+	["OrderBySections"] = {},
+	["DoesExist"] = function(_, p7) -- name: DoesExist
+		-- upvalues: (copy) v_u_72
+		return v_u_72.Info[p7] or ((p7 == "Audio Visualizers" or p7 == "Player Hitboxes") and true or p7 == "ViewModel Shaking")
+	end,
+	["GenerateCrosshairAppearance"] = function(_, p8, p9, p10) -- name: GenerateCrosshairAppearance
+		-- upvalues: (copy) v_u_5
+		local v11 = {}
+		local v12
+		if p9 and p9["Crosshair Disabled"] ~= nil then
+			v12 = p9["Crosshair Disabled"]
+		else
+			v12 = p8:GetSetting("Crosshair Disabled")
+		end
+		if v12 then
+			v11.IsDisabled = true
+		else
+			local v13
+			if p9 and p9["Crosshair Bars Enabled"] ~= nil then
+				v13 = p9["Crosshair Bars Enabled"]
+			else
+				v13 = p8:GetSetting("Crosshair Bars Enabled")
+			end
+			local v14 = not v13
+			local v15
+			if p9 and p9["Crosshair Dot Enabled"] ~= nil then
+				v15 = p9["Crosshair Dot Enabled"]
+			else
+				v15 = p8:GetSetting("Crosshair Dot Enabled")
+			end
+			local v16 = not v15
+			local v17
+			if p9 and p9["Crosshair Circle Enabled"] ~= nil then
+				v17 = p9["Crosshair Circle Enabled"]
+			else
+				v17 = p8:GetSetting("Crosshair Circle Enabled")
+			end
+			local v18 = not v17
+			local v19
+			if p9 and p9["Crosshair Outline Enabled"] ~= nil then
+				v19 = p9["Crosshair Outline Enabled"]
+			else
+				v19 = p8:GetSetting("Crosshair Outline Enabled")
+			end
+			local v20 = not v19
+			local v21
+			if p9 and p9["Crosshair Scoped Red Dot"] ~= nil then
+				v21 = p9["Crosshair Scoped Red Dot"]
+			else
+				v21 = p8:GetSetting("Crosshair Scoped Red Dot")
+			end
+			v11.IsDisabled = nil
+			local v22
+			if p9 and p9["Crosshair Static"] ~= nil then
+				v22 = p9["Crosshair Static"]
+			else
+				v22 = p8:GetSetting("Crosshair Static")
+			end
+			v11.IsStatic = v22 or nil
+			local v23
+			if p9 and p9["Crosshair Rotation"] ~= nil then
+				v23 = p9["Crosshair Rotation"]
+			else
+				v23 = p8:GetSetting("Crosshair Rotation")
+			end
+			v11.Rotation = v23
+			local v24
+			if p9 and p9["Crosshair Scale"] ~= nil then
+				v24 = p9["Crosshair Scale"]
+			else
+				v24 = p8:GetSetting("Crosshair Scale")
+			end
+			v11.Scale = v24
+			local v25
+			if p9 and p9["Crosshair Show While Aiming"] ~= nil then
+				v25 = p9["Crosshair Show While Aiming"]
+			else
+				v25 = p8:GetSetting("Crosshair Show While Aiming")
+			end
+			v11.ShowWhileAiming = v25 or nil
+			local v26
+			if p9 and p9["Crosshair Show While Inspecting"] ~= nil then
+				v26 = p9["Crosshair Show While Inspecting"]
+			else
+				v26 = p8:GetSetting("Crosshair Show While Inspecting")
+			end
+			v11.ShowWhileInspecting = v26 or nil
+			local v27
+			if p9 and p9["Crosshair Override Shotgun"] ~= nil then
+				v27 = p9["Crosshair Override Shotgun"]
+			else
+				v27 = p8:GetSetting("Crosshair Override Shotgun")
+			end
+			v11.Override = v27 or nil
+			v11.BarsDisabled = v14 or nil
+			local v28
+			if v14 then
+				v28 = nil
+			else
+				local v29
+				if p9 and p9["Crosshair Bars Top Enabled"] ~= nil then
+					v29 = p9["Crosshair Bars Top Enabled"]
+				else
+					v29 = p8:GetSetting("Crosshair Bars Top Enabled")
+				end
+				v28 = not v29 or nil
+			end
+			v11.BarsTopDisabled = v28
+			local v30
+			if v14 then
+				v30 = nil
+			else
+				local v31
+				if p9 and p9["Crosshair Bars Bottom Enabled"] ~= nil then
+					v31 = p9["Crosshair Bars Bottom Enabled"]
+				else
+					v31 = p8:GetSetting("Crosshair Bars Bottom Enabled")
+				end
+				v30 = not v31 or nil
+			end
+			v11.BarsBottomDisabled = v30
+			local v32
+			if v14 then
+				v32 = nil
+			else
+				local v33
+				if p9 and p9["Crosshair Bars Right Enabled"] ~= nil then
+					v33 = p9["Crosshair Bars Right Enabled"]
+				else
+					v33 = p8:GetSetting("Crosshair Bars Right Enabled")
+				end
+				v32 = not v33 or nil
+			end
+			v11.BarsRightDisabled = v32
+			local v34
+			if v14 then
+				v34 = nil
+			else
+				local v35
+				if p9 and p9["Crosshair Bars Left Enabled"] ~= nil then
+					v35 = p9["Crosshair Bars Left Enabled"]
+				else
+					v35 = p8:GetSetting("Crosshair Bars Left Enabled")
+				end
+				v34 = not v35 or nil
+			end
+			v11.BarsLeftDisabled = v34
+			local v36
+			if v14 then
+				v36 = nil
+			elseif p9 and p9["Crosshair Bars Spacing"] ~= nil then
+				v36 = p9["Crosshair Bars Spacing"]
+			else
+				v36 = p8:GetSetting("Crosshair Bars Spacing")
+			end
+			v11.BarsSpacing = v36
+			local v37
+			if v14 then
+				v37 = nil
+			elseif p9 and p9["Crosshair Bars Length"] ~= nil then
+				v37 = p9["Crosshair Bars Length"]
+			else
+				v37 = p8:GetSetting("Crosshair Bars Length")
+			end
+			v11.BarsLength = v37
+			local v38
+			if v14 then
+				v38 = nil
+			elseif p9 and p9["Crosshair Bars Thickness"] ~= nil then
+				v38 = p9["Crosshair Bars Thickness"]
+			else
+				v38 = p8:GetSetting("Crosshair Bars Thickness")
+			end
+			v11.BarsThickness = v38
+			local v39
+			if v14 then
+				v39 = nil
+			elseif p9 and p9["Crosshair Bars Transparency"] ~= nil then
+				v39 = p9["Crosshair Bars Transparency"]
+			else
+				v39 = p8:GetSetting("Crosshair Bars Transparency")
+			end
+			v11.BarsTransparency = v39
+			local v40
+			if v14 then
+				v40 = nil
+			elseif p9 and p9["Crosshair Bars Color"] ~= nil then
+				v40 = p9["Crosshair Bars Color"]
+			else
+				v40 = p8:GetSetting("Crosshair Bars Color")
+			end
+			v11.BarsColor = v40
+			local v41
+			if v14 then
+				v41 = nil
+			elseif p9 and p9["Crosshair Bars Shape"] ~= nil then
+				v41 = p9["Crosshair Bars Shape"]
+			else
+				v41 = p8:GetSetting("Crosshair Bars Shape")
+			end
+			v11.BarsShape = v41
+			v11.DotDisabled = v16 or nil
+			local v42
+			if v16 then
+				v42 = nil
+			elseif p9 and p9["Crosshair Dot Thickness"] ~= nil then
+				v42 = p9["Crosshair Dot Thickness"]
+			else
+				v42 = p8:GetSetting("Crosshair Dot Thickness")
+			end
+			v11.DotThickness = v42
+			local v43
+			if v16 then
+				v43 = nil
+			elseif p9 and p9["Crosshair Dot Transparency"] ~= nil then
+				v43 = p9["Crosshair Dot Transparency"]
+			else
+				v43 = p8:GetSetting("Crosshair Dot Transparency")
+			end
+			v11.DotTransparency = v43
+			local v44
+			if v16 then
+				v44 = nil
+			elseif p9 and p9["Crosshair Dot Color"] ~= nil then
+				v44 = p9["Crosshair Dot Color"]
+			else
+				v44 = p8:GetSetting("Crosshair Dot Color")
+			end
+			v11.DotColor = v44
+			local v45
+			if v16 then
+				v45 = nil
+			elseif p9 and p9["Crosshair Dot Shape"] ~= nil then
+				v45 = p9["Crosshair Dot Shape"]
+			else
+				v45 = p8:GetSetting("Crosshair Dot Shape")
+			end
+			v11.DotShape = v45
+			v11.CircleDisabled = v18 or nil
+			local v46
+			if v18 then
+				v46 = nil
+			elseif p9 and p9["Crosshair Circle Color"] ~= nil then
+				v46 = p9["Crosshair Circle Color"]
+			else
+				v46 = p8:GetSetting("Crosshair Circle Color")
+			end
+			v11.CircleColor = v46
+			local v47
+			if v18 then
+				v47 = nil
+			elseif p9 and p9["Crosshair Circle Size"] ~= nil then
+				v47 = p9["Crosshair Circle Size"]
+			else
+				v47 = p8:GetSetting("Crosshair Circle Size")
+			end
+			v11.CircleSize = v47
+			local v48
+			if v18 then
+				v48 = nil
+			elseif p9 and p9["Crosshair Circle Thickness"] ~= nil then
+				v48 = p9["Crosshair Circle Thickness"]
+			else
+				v48 = p8:GetSetting("Crosshair Circle Thickness")
+			end
+			v11.CircleThickness = v48
+			local v49
+			if v18 then
+				v49 = nil
+			elseif p9 and p9["Crosshair Circle Transparency"] ~= nil then
+				v49 = p9["Crosshair Circle Transparency"]
+			else
+				v49 = p8:GetSetting("Crosshair Circle Transparency")
+			end
+			v11.CircleTransparency = v49
+			local v50
+			if v18 then
+				v50 = nil
+			elseif p9 and p9["Crosshair Circle Shape"] ~= nil then
+				v50 = p9["Crosshair Circle Shape"]
+			else
+				v50 = p8:GetSetting("Crosshair Circle Shape")
+			end
+			v11.CircleShape = v50
+			v11.OutlineDisabled = v20 or nil
+			local v51
+			if v20 then
+				v51 = nil
+			elseif p9 and p9["Crosshair Outline Thickness"] ~= nil then
+				v51 = p9["Crosshair Outline Thickness"]
+			else
+				v51 = p8:GetSetting("Crosshair Outline Thickness")
+			end
+			v11.OutlineThickness = v51
+			local v52
+			if v20 then
+				v52 = nil
+			elseif p9 and p9["Crosshair Outline Transparency"] ~= nil then
+				v52 = p9["Crosshair Outline Transparency"]
+			else
+				v52 = p8:GetSetting("Crosshair Outline Transparency")
+			end
+			v11.OutlineTransparency = v52
+			local v53
+			if v20 then
+				v53 = nil
+			elseif p9 and p9["Crosshair Outline Color"] ~= nil then
+				v53 = p9["Crosshair Outline Color"]
+			else
+				v53 = p8:GetSetting("Crosshair Outline Color")
+			end
+			v11.OutlineColor = v53
+			local v54
+			if v20 then
+				v54 = nil
+			elseif p9 and p9["Crosshair Outline Type"] ~= nil then
+				v54 = p9["Crosshair Outline Type"]
+			else
+				v54 = p8:GetSetting("Crosshair Outline Type")
+			end
+			v11.OutlineType = v54
+		end
+		local v55
+		if p9 and p9["Crosshair Hitmarker Enabled"] ~= nil then
+			v55 = p9["Crosshair Hitmarker Enabled"]
+		else
+			v55 = p8:GetSetting("Crosshair Hitmarker Enabled")
+		end
+		if v55 then
+			v11.HitmarkerDisabled = nil
+			local v56
+			if p9 and p9["Crosshair Hitmarker Scale"] ~= nil then
+				v56 = p9["Crosshair Hitmarker Scale"]
+			else
+				v56 = p8:GetSetting("Crosshair Hitmarker Scale")
+			end
+			v11.HitmarkerScale = v56
+			local v57
+			if p9 and p9["Crosshair Hitmarker Rotation"] ~= nil then
+				v57 = p9["Crosshair Hitmarker Rotation"]
+			else
+				v57 = p8:GetSetting("Crosshair Hitmarker Rotation")
+			end
+			v11.HitmarkerRotation = v57
+			local v58
+			if p9 and p9["Crosshair Hitmarker Transparency"] ~= nil then
+				v58 = p9["Crosshair Hitmarker Transparency"]
+			else
+				v58 = p8:GetSetting("Crosshair Hitmarker Transparency")
+			end
+			v11.HitmarkerTransparency = v58
+			local v59
+			if p9 and p9["Crosshair Hitmarker Color"] ~= nil then
+				v59 = p9["Crosshair Hitmarker Color"]
+			else
+				v59 = p8:GetSetting("Crosshair Hitmarker Color")
+			end
+			v11.HitmarkerColor = v59
+			local v60
+			if p9 and p9["Crosshair Hitmarker Transparency Crit"] ~= nil then
+				v60 = p9["Crosshair Hitmarker Transparency Crit"]
+			else
+				v60 = p8:GetSetting("Crosshair Hitmarker Transparency Crit")
+			end
+			v11.HitmarkerTransparencyCrit = v60
+			local v61
+			if p9 and p9["Crosshair Hitmarker Color Crit"] ~= nil then
+				v61 = p9["Crosshair Hitmarker Color Crit"]
+			else
+				v61 = p8:GetSetting("Crosshair Hitmarker Color Crit")
+			end
+			v11.HitmarkerColorCrit = v61
+		else
+			v11.HitmarkerDisabled = true
+		end
+		local v62
+		if p9 and p9["Crosshair Scoped Bars"] ~= nil then
+			v62 = p9["Crosshair Scoped Bars"]
+		else
+			v62 = p8:GetSetting("Crosshair Scoped Bars")
+		end
+		local v63 = not v62
+		local v64
+		if p9 and p9["Crosshair Scoped Red Dot"] ~= nil then
+			v64 = p9["Crosshair Scoped Red Dot"]
+		else
+			v64 = p8:GetSetting("Crosshair Scoped Red Dot")
+		end
+		v11.ScopedDisabled = nil
+		v11.ScopedBarsDisabled = v63 or nil
+		v11.ScopedRedDotDisabled = not v64 or nil
+		local v65
+		if p9 and p9["Crosshair Scoped Red Dot Color"] ~= nil then
+			v65 = p9["Crosshair Scoped Red Dot Color"]
+		else
+			v65 = p8:GetSetting("Crosshair Scoped Red Dot Color")
+		end
+		v11.ScopedRedDotColor = v65
+		if p10 then
+			v11 = {}
+			for v66, v67 in pairs(v11) do
+				v11[v_u_5:ToEnum(v66)] = v67
+			end
+		end
+		return v11
+	end,
+	["DecodeCrosshairAppearance"] = function(_, p68) -- name: DecodeCrosshairAppearance
+		-- upvalues: (copy) v_u_5
+		local v69 = {}
+		for v70, v71 in pairs(p68) do
+			v69[v_u_5:FromEnum(v70)] = v71
+		end
+		return v69
+	end
+}
+local function v_u_79(...) -- name: add_setting
+	-- upvalues: (copy) v_u_4, (copy) v_u_72
+	local v73 = v_u_4.new(...)
+	local v74 = v_u_72.Info
+	local v75 = v73.Name
+	local v76
+	if v73.Type == "Divider" then
+		v76 = nil
+	else
+		v76 = v73
+	end
+	v74[v75] = v76
+	local v77 = v_u_72.Order
+	table.insert(v77, v73)
+	v_u_72.OrderBySections[v73.Section] = v_u_72.OrderBySections[v73.Section] or {}
+	local v78 = v_u_72.OrderBySections[v73.Section]
+	table.insert(v78, v73)
+end
+local function v_u_87(p80, _) -- name: add_hotkey_setting
+	-- upvalues: (copy) v_u_3, (copy) v_u_79
+	local v81 = v_u_3.Inputs[p80]
+	for v82, v83 in pairs(v_u_3.HOTKEY_FORMATS) do
+		for v84, v85 in pairs(v83) do
+			local v86 = v81.InputEnums[v82]
+			if v86 then
+				v86 = v81.InputEnums[v82][v84]
+			end
+			v_u_79("Hotkeys", string.format(v85, p80), v81.DisplayName, "", "", "Hotkey", v86 and v86.Name or "nil")
+		end
+	end
+end
+v_u_79("Video", "Video - Performance", "Performance", "", "", "Divider")
+v_u_79("Video", "Shadows Disabled", "Optimized Lighting", "rbxassetid://17521723349", "Disables shadows which may increase performance but causes the game to look brighter. If you turn this off, you will need to restart your game", "Toggle", false)
+v_u_79("Video", "Textures Disabled", "Optimized Textures", "rbxassetid://17521723467", "Deletes most textures & materials which may increase performance but causes the game to lack detail. If you turn this off, you will need to restart your game", "Toggle", false)
+v_u_79("Video", "Wraps Disabled", "Optimized Wraps", "rbxassetid://17593458822", "Hides weapon wraps which may increase performance. You\'ll still be able to see your own wraps", "Toggle", false)
+v_u_79("Video", "Video - Camera", "Camera", "", "", "Divider")
+v_u_79("Video", "Camera Sensitivity", "Sensitivity", "rbxassetid://17548980857", "Change how fast your camera rotates", "Slider", 1, 0.05, 4, 20, true)
+v_u_79("Video", "Camera Sensitivity ADS", "While Aiming", "rbxassetid://17516823433", "Multiplies your camera sensitivity while aiming with non-scoped weapons", "Slider", 0.5, 0.05, 2, 20, true)
+v_u_79("Video", "Camera Sensitivity Scoped", "While Scoped", "rbxassetid://87834608236137", "Multiplies your camera sensitivity while aiming with scoped weapons specifically", "Slider", 0.5, 0.05, 2, 20, true)
+v_u_79("Video", "Camera Sensitivity X", "Horizontal", "rbxassetid://85286504432350", "[Advanced] Specifically change your left & right sensitivity", "Slider", 1, 0.05, 4, 20, true)
+v_u_79("Video", "Camera Sensitivity Y", "Vertical", "rbxassetid://72795034348521", "[Advanced] Specifically change your up & down sensitivity", "Slider", 1, 0.05, 4, 20, true)
+v_u_79("Video", "Camera Inverted X", "Inverted X", "rbxassetid://85286504432350", "[Advanced] Inverts your camera\'s left & right movements", "Toggle", false)
+v_u_79("Video", "Camera Inverted Y", "Inverted Y", "rbxassetid://72795034348521", "[Advanced] Inverts your camera\'s up & down movements", "Toggle", false)
+v_u_79("Video", "Camera FOV", "Field Of View", "rbxassetid://130564359100743", "Changes how much of the world your camera is able to see", "Slider", 80, 30, 120, 1)
+v_u_79("Video", "Camera FOV Effects", "Gameplay Effects", "rbxassetid://17513821002", "Enables gameplay-related field of view effects from things such as sprinting", "Toggle", true)
+v_u_79("Video", "Camera Zoom Effects", "Non-Scoped Weapons", "rbxassetid://17516823433", "Changes the strength of field of view effects from things like aiming & charging for non-scoped weapons", "Slider", 1, 0, 1, 20, true)
+v_u_79("Video", "Camera Zoom Effects Scoped", "Scoped Weapons", "rbxassetid://87834608236137", "Changes the strength of field of view effects for aiming with scoped weapons specifically", "Slider", 1, 0, 1, 20, true)
+v_u_79("Video", "Camera Shake", "Camera Shake", "rbxassetid://18404346057", "Enables effects such as recoil, explosions, etc", "Toggle", true)
+v_u_79("Video", "Video - Interface", "Interface", "", "", "Divider")
+v_u_79("Video", "Hide HUD", "Hide HUD", "rbxassetid://126633805196326", "Turns off most user interface elements, possibly allowing you to get cleaner footage. This setting can also be bound to a hotkey for Controller and Mouse & Keyboard", "Toggle", false)
+v_u_79("Video", "Hide Tasks In Duels", "Hide Side Tasks", "rbxassetid://17632205556", "Hides your tasks interface on the left side of your screen once the duel\'s round begins", "Toggle", false)
+v_u_79("Video", "Padded HUD", "Padded HUD", "rbxassetid://118715309480493", "Shrinks the HUD to add more space around the edges of your screen. Great for playing on a TV or large monitor", "Dropdown", "Using Controller", { "Always On", "Using Controller", "Disabled" })
+v_u_79("Video", "PlayerList Leaderstat", "Lobby Data", "rbxassetid://17898066959", "Change what kind of data the player list & player nametags display. This setting can also be changed by clicking on the icon in the top right of the player list", "Dropdown", "Win Streak", { "Win Streak", "Level", "Current ELO" })
+v_u_79("Video", "Video - Graphics", "Graphics", "", "", "Divider")
+v_u_79("Video", "Hide Intrusive Lobby Elements", "Hide Lobby Elements", "rbxassetid://94879046077386", "Hides various lobby elements, such as the update countdown hologram & the Private Server hologram", "Toggle", false)
+v_u_79("Video", "ViewModel Highlight", "Weapon Inking", "rbxassetid://17611932430", "Adds a subtle outline around your weapons. This effect may cause weird artifacts for transparent weapons and/or wraps that have a glass look to them", "Toggle", true)
+v_u_79("Video", "Aiming Hides Muzzle Flashes", "Hide Muzzle Flashes", "rbxassetid://125628882498996", "Hides muzzle flash effects while aiming with a weapon. Helps reduce visual obstructions with certain weapon skins", "Toggle", false)
+v_u_79("Video", "Equipment Background", "Weapons Background", "rbxassetid://17898066959", "Changes the 3D background of the Weapons page. Great for making thumbnails of certain weapons, skins, wraps, etc", "Dropdown", "Default", {
+	"Default",
+	"Green Screen",
+	"Blue Screen",
+	"Pink Screen"
+})
+v_u_79("Video", "Video - Accessibility", "Accessibility", "", "", "Divider")
+v_u_79("Video", "Damage Flashing", "Damage Flashing", "rbxassetid://107944065079684", "Plays a bright flashing effect every time something takes damage. Turn this off if you are sensitive to flashing lights", "Dropdown", "Enabled", { "Enabled", "Outline", "Disabled" })
+v_u_79("Video", "Damage Flashing Color Base", "Base Color", "rbxassetid://107944065079684", "Change the base color of the damage flashing effect", "Color", "#ff3232")
+v_u_79("Video", "Damage Flashing Color Flash", "Flash Color", "rbxassetid://107944065079684", "Change the flash color of the damage flashing effect", "Color", "#ffffff")
+v_u_79("Video", "Accessible Flashes", "Dark Blinds", "rbxassetid://17814211801", "Makes flashbang blinds dark instead of bright. Turn this on if you are sensitive to flashing lights", "Toggle", false)
+v_u_79("Audio", "Master Volume", "Master Volume", "rbxassetid://17506383011", "Changes the volume of everything", "Slider", 0.5, 0, 2, 20, true)
+v_u_79("Audio", "Music Volume", "Music Volume", "rbxassetid://136271678394092", "Changes the volume of just the music. Music made by @BSlickMusic", "Slider", 1, 0, 2, 20, true)
+v_u_79("Audio", "Finisher Volume", "Finisher Volume", "rbxassetid://77965589200390", "Changes the volume of just finishers, which are effects that play on elimination", "Slider", 1, 0, 2, 20, true)
+v_u_79("Audio", "Mute Finishers From Others", "Mute Other Finishers", "rbxassetid://138903494625319", "Mutes finishers that are from other players unless you\'re currently spectating them", "Toggle", false)
+v_u_79("Audio", "Emote Volume", "Emote Volume", "rbxassetid://130882808226687", "Changes the volume of just emotes", "Slider", 1, 0, 2, 20, true)
+v_u_79("Audio", "Mute Emotes From Others", "Mute Other Emotes", "rbxassetid://138903494625319", "Mutes emotes that are from other players unless you\'re currently spectating them", "Toggle", false)
+v_u_79("Audio", "Other Volume", "SFX Volume", "rbxassetid://125628882498996", "Changes the volume of basically everything else", "Slider", 1, 0, 2, 20, true)
+v_u_79("Game", "Game - Gameplay", "Gameplay", "", "", "Divider")
+v_u_79("Game", "Damage Numbers", "Damage Numbers", "rbxassetid://18404346057", "Displays the damage you deal to others", "Toggle", true)
+v_u_79("Game", "Damage Numbers Color", "Color", "rbxassetid://18404346057", "Change the color of normal damage", "Color", "#ffffff")
+v_u_79("Game", "Damage Numbers Critical Color", "Critical Color", "rbxassetid://18404346057", "Change the color of critical damage", "Color", "#ff3232")
+v_u_79("Game", "Pings", "Signals", "rbxassetid://17269776216", "Allows you to see signal callouts from teammates. You can signal your teammates using a Controller or Mouse & Keyboard by pressing a specific hotkey. This hotkey can be changed at any time", "Toggle", true)
+v_u_79("Game", "Hide Teammate Icons", "Hide Teammate Display", "rbxassetid://17704137194", "Hides teammate icons & health bars in duels", "Toggle", false)
+v_u_79("Game", "ViewModel Aiming", "Aiming Animation", "rbxassetid://17516823433", "[Advanced] Turn this off to disable your aiming animations for all non-scoped weapons. This should help remove any negative impact on gameplay from using larger skins", "Toggle", true)
+v_u_79("Game", "Projectile Smoothing", "Smooth Projectiles", "rbxassetid://111780605198345", "[Advanced] Smoothens the motion of projectiles to provide a more visually appealing experience. Turn this off for a snappier & more visually accurate experience with projectile weapons", "Toggle", true)
+v_u_79("Game", "Game - Interface", "Interface", "", "", "Divider")
+v_u_79("Game", "Pick Weapons List", "Weapon Picker", "rbxassetid://17539215512", "Changes the look of the weapon picker interface in duels & the shooting range", "Dropdown", "Grid", { "Grid", "List" })
+v_u_79("Game", "Gameplay HUD Preset", "Gameplay HUD", "rbxassetid://17898066959", "An easy way of trying out a new gameplay HUD format! Choose between the default look, a left handed mode, the classic RIVALS layout, or a centered version that works great for vertical content creation", "Dropdown", "Default", {
+	"Default",
+	"Left Handed",
+	"Legacy",
+	"Centered",
+	"Custom",
+	"Disabled"
+})
+v_u_79("Game", "Hotbar Display", "Hotbar Display", "rbxassetid://13188242287", "[Advanced] Choose whether you want all of your weapons to be displayed on the bottom right, where they usually go, or in the bottom left, where the health bar usually sits. Not available for touch controls", "Dropdown", "Bottom Right", {
+	"Bottom Left",
+	"Bottom Right",
+	"Bottom Center",
+	"Disabled"
+})
+v_u_79("Game", "Hotbar Slot Ammo", "Show Weapon Ammo", "rbxassetid://16539130428", "Displays your weapon\'s ammo on the hotbar to see from a quick glance. Does not affect touch buttons", "Toggle", true)
+v_u_79("Game", "Equipped Weapon Display", "Equipped Display", "rbxassetid://116467133898357", "[Advanced] Choose whether you want your equipped weapon\'s ammo & information to be displayed on the bottom left, where the health bar usually sits, or in the bottom right, where the hotbar usually sits", "Dropdown", "Bottom Right", {
+	"Bottom Left",
+	"Bottom Right",
+	"Legacy",
+	"Disabled"
+})
+v_u_79("Game", "Equipped Weapon Icon", "Show Weapon Icon", "rbxassetid://17611932430", "[Advanced] Choose whether or not your Equipped Display shows the icon of your weapon. This should probably be turned off if you put your Equipped Display next to your Hotbar", "Toggle", false)
+v_u_79("Game", "Equipped Weapon Ammo", "Show Weapon Ammo", "rbxassetid://16539130428", "[Advanced] Choose whether or not your Equipped Display shows the ammo of your weapon", "Toggle", false)
+v_u_79("Game", "Keybinds Interface", "Keybinds Display", "rbxassetid://133555125764102", "[Advanced] Choose whether you want situational keybinds to appear on the bottom left, where the health bar usually sits, or in the bottom right, where the hotbar usually sits", "Dropdown", "Bottom Right", { "Bottom Left", "Bottom Right", "Disabled" })
+v_u_79("Game", "Health Bar Display", "Health Display", "rbxassetid://102193196101741", "[Advanced] Choose whether you want your health bar to appear on the bottom left, where it usually goes, or in the bottom right, where the hotbar usually sits", "Dropdown", "Bottom Left", {
+	"Bottom Left",
+	"Bottom Right",
+	"Bottom Center",
+	"Disabled"
+})
+v_u_79("Game", "Spectators Display", "Spectators Display", "rbxassetid://77908042044589", "[Advanced] Choose whether you want the spectators visual to appear on the bottom left, where it usually goes, or in the bottom right, where the hotbar usually sits", "Dropdown", "Bottom Left", {
+	"Bottom Left",
+	"Bottom Right",
+	"Bottom Center",
+	"Disabled"
+})
+v_u_79("Game", "Game - Controls", "Controls", "", "", "Divider")
+v_u_79("Game", "Toggle Aim", "Toggle Aim", "rbxassetid://17513805525", "Doesn\'t affect Touch Controls", "Toggle", false)
+v_u_79("Game", "Toggle Crouch", "Toggle Crouch", "rbxassetid://17513805623", "Doesn\'t affect Touch Controls", "Toggle", false)
+v_u_79("Game", "Toggle Sprint", "Toggle Sprint", "rbxassetid://17513821002", "Doesn\'t affect Touch Controls", "Toggle", false)
+v_u_79("Game", "Auto Sprint", "Auto Sprint", "rbxassetid://17513821002", "Automatically sprint while moving instead of having to use the sprint button. Doesn\'t affect Touch Controls", "Toggle", true)
+v_u_79("Game", "Easy Slide", "Easy Slide", "rbxassetid://17524267716", "While turned on, you can easily slide by sprinting & then crouching. If you turn this off, you should bind a hotkey to your dedicated Slide button. Doesn\'t affect Touch Controls", "Toggle", true)
+v_u_79("Game", "Easy Quick Attack", "Easy Quick Attack", "rbxassetid://16828140099", "Quick melee & quick utility will automatically use abilities if necessary, such as automatically dashing with the Scythe", "Toggle", true)
+v_u_79("Game", "Keep Quick Attack Enabled", "Quick Attack Keeping", "rbxassetid://17225650859", "[Advanced] Allows you to keep your weapon after quick attacking by holding down the Quick Attack button", "Toggle", true)
+v_u_79("Game", "Keep Quick Attack Window", "Keep Window", "rbxassetid://17225650859", "[Advanced] How long, in seconds, you need to hold the Quick Attack button for you to keep your weapon out. If you set this to 0 seconds, you will always keep your weapon after quick attacking", "Slider", 0.25, 0, 1, 20)
+v_u_79("Game", "Scroll Equip", "Scroll Equip", "rbxassetid://88012714630436", "Allows you to scroll up & down with your mouse wheel to switch weapons. Only available for Mouse & Keyboard", "Toggle", true)
+v_u_79("Game", "Game - Handicaps", "Handicaps", "", "", "Divider")
+v_u_79("Game", "Aim Assist", "Aim Assist", "rbxassetid://139269442808394", "While aiming with a weapon, your camera will be pulled in the direction of nearby enemies. Only available for Touch Controls & Controller", "Dropdown", "Custom", { "Custom", "Disabled" })
+v_u_79("Game", "Aim Assist Strength", "Pull Strength", "rbxassetid://139269442808394", "Change how strong your aim assist pulls your camera", "Slider", 0.5, 0, 1, 20, true)
+v_u_79("Game", "Auto Shoot", "Auto Shoot", "rbxassetid://122696559841523", "Weapons will automatically attack enemies if your crosshair lines up with their body. In competitive modes, such as Ranked, this setting is forced to be Dynamic. Dynamic mode makes it so that your Auto Shoot\'s reaction time changes based on the weapon you use to ensure fair gameplay. Only available for Touch Controls & Controller", "Dropdown", "Custom", { "Custom", "Dynamic", "Disabled" })
+v_u_79("Game", "Auto Shoot Reaction Time", "Reaction Time", "rbxassetid://122696559841523", "The delay, in milliseconds, that your auto shoot will trigger after your crosshair lines up with an enemy", "Slider", 25, 25, 125, 1)
+v_u_79("Game", "Third Person Access", "Third Person Camera", "rbxassetid://138606382770333", "Allows you to change your camera\'s point of view from first person to third person. Only available for Touch Controls", "Dropdown", "Touch Controls", { "Touch Controls" })
+v_u_79("Game", "Game - Accessibility", "Accessibility", "", "", "Divider")
+v_u_79("Game", "Gamepad Deadzone", "Joystick Deadzone", "rbxassetid://110291144710849", "[Advanced] Helps fix joystick drifting while playing with a Controller. Gradually increase this number until you no longer experience stick drift", "Slider", 0.25, 0, 0.95, 20, true)
+v_u_79("Game", "Control Scheme", "Control Scheme", "rbxassetid://81276179444570", "[Advanced] Use this setting to force the game to respect your desired control scheme", "Dropdown", "Automatic", {
+	"Automatic",
+	"Mouse & Keyboard",
+	"Touch Buttons",
+	"Controller"
+})
+v_u_79("Crosshair", "Crosshair - Crosshair", "Crosshair", "", "", "Divider")
+v_u_79("Crosshair", "Crosshair Disabled", "Disabled", "rbxassetid://139575687490912", "Makes the crosshair invisible", "Toggle", false)
+v_u_79("Crosshair", "Crosshair Scale", "Scale", "rbxassetid://115388073389430", "Make your crosshair big or small", "Slider", 1, 0, 4, 20, true)
+v_u_79("Crosshair", "Crosshair Rotation", "Rotation", "rbxassetid://103847676236765", "0 or 45 recommended", "Slider", 0, 0, 360, 1)
+v_u_79("Crosshair", "Crosshair Static", "Static", "rbxassetid://17516823433", "Turns off all crosshair effects", "Toggle", false)
+v_u_79("Crosshair", "Crosshair Show While Aiming", "Show While Aiming", "rbxassetid://122558543480189", "Keeps your crosshair visible while aiming", "Toggle", false)
+v_u_79("Crosshair", "Crosshair Show While Inspecting", "Show While Inspecting", "rbxassetid://17513805400", "Keeps your crosshair visible while inspecting", "Toggle", false)
+v_u_79("Crosshair", "Crosshair Override Shotgun", "Override Specials", "rbxassetid://119489313346738", "Allows you to use your custom crosshair for Shotgun, Shorty, etc", "Toggle", false)
+v_u_79("Crosshair", "Crosshair Bars Enabled", "Bars Enabled", "rbxassetid://17516823503", "", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Bars Color", "Color", "rbxassetid://17516823503", "", "Color", "#ffffff")
+v_u_79("Crosshair", "Crosshair Bars Spacing", "Spacing", "rbxassetid://17516823503", "", "Slider", 16, 0, 64, 1)
+v_u_79("Crosshair", "Crosshair Bars Length", "Length", "rbxassetid://17516823503", "", "Slider", 6, 0, 32, 1)
+v_u_79("Crosshair", "Crosshair Bars Thickness", "Thickness", "rbxassetid://17516823503", "", "Slider", 2, 0, 32, 1)
+v_u_79("Crosshair", "Crosshair Bars Transparency", "Transparency", "rbxassetid://17516823503", "", "Slider", 0, 0, 1, 20, true)
+v_u_79("Crosshair", "Crosshair Bars Shape", "Shape", "rbxassetid://17516823503", "", "Dropdown", "Sharp", { "Sharp", "Round" })
+v_u_79("Crosshair", "Crosshair Bars Top Enabled", "Top Enabled", "rbxassetid://17564352694", "", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Bars Bottom Enabled", "Bottom Enabled", "rbxassetid://17564352775", "", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Bars Right Enabled", "Right Enabled", "rbxassetid://17564352879", "", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Bars Left Enabled", "Left Enabled", "rbxassetid://17564353047", "", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Dot Enabled", "Dot Enabled", "rbxassetid://17516823599", "", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Dot Color", "Color", "rbxassetid://17516823599", "", "Color", "#ffffff")
+v_u_79("Crosshair", "Crosshair Dot Thickness", "Thickness", "rbxassetid://17516823599", "", "Slider", 2, 0, 16, 1)
+v_u_79("Crosshair", "Crosshair Dot Transparency", "Transparency", "rbxassetid://17516823599", "", "Slider", 0, 0, 1, 20, true)
+v_u_79("Crosshair", "Crosshair Dot Shape", "Shape", "rbxassetid://17516823599", "", "Dropdown", "Sharp", { "Sharp", "Round" })
+v_u_79("Crosshair", "Crosshair Circle Enabled", "Circle Enabled", "rbxassetid://96264839713061", "", "Toggle", false)
+v_u_79("Crosshair", "Crosshair Circle Color", "Color", "rbxassetid://96264839713061", "", "Color", "#ffffff")
+v_u_79("Crosshair", "Crosshair Circle Size", "Size", "rbxassetid://96264839713061", "", "Slider", 16, 0, 64, 1)
+v_u_79("Crosshair", "Crosshair Circle Thickness", "Thickness", "rbxassetid://96264839713061", "", "Slider", 2, 0, 16, 1)
+v_u_79("Crosshair", "Crosshair Circle Transparency", "Transparency", "rbxassetid://96264839713061", "", "Slider", 0, 0, 1, 20, true)
+v_u_79("Crosshair", "Crosshair Circle Shape", "Shape", "rbxassetid://96264839713061", "", "Dropdown", "Circle", { "Circle", "Round", "Sharp" })
+v_u_79("Crosshair", "Crosshair Outline Enabled", "Outline Enabled", "rbxassetid://17516823683", "", "Toggle", false)
+v_u_79("Crosshair", "Crosshair Outline Color", "Color", "rbxassetid://17516823683", "", "Color", "#000000")
+v_u_79("Crosshair", "Crosshair Outline Thickness", "Thickness", "rbxassetid://17516823683", "", "Slider", 1, 0, 16, 1)
+v_u_79("Crosshair", "Crosshair Outline Transparency", "Transparency", "rbxassetid://17516823683", "", "Slider", 0, 0, 1, 20, true)
+v_u_79("Crosshair", "Crosshair Outline Type", "Type", "rbxassetid://17516823683", "", "Dropdown", "Miter", { "Miter", "Round", "Bevel" })
+v_u_79("Crosshair", "Crosshair - Hitmarker", "Hitmarker", "", "", "Divider")
+v_u_79("Crosshair", "Crosshair Hitmarker Enabled", "Enabled", "rbxassetid://93990674888427", "", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Hitmarker Scale", "Scale", "rbxassetid://115388073389430", "Make your hitmarker big or small", "Slider", 1, 0, 4, 20, true)
+v_u_79("Crosshair", "Crosshair Hitmarker Rotation", "Rotation", "rbxassetid://103847676236765", "0 or 45 recommended", "Slider", 0, 0, 360, 1)
+v_u_79("Crosshair", "Crosshair Hitmarker Transparency", "Transparency", "rbxassetid://91180498372634", "", "Slider", 0, 0, 1, 20, true)
+v_u_79("Crosshair", "Crosshair Hitmarker Color", "Color", "rbxassetid://93990674888427", "", "Color", "#ffffff")
+v_u_79("Crosshair", "Crosshair Hitmarker Transparency Crit", "Critical Transparency", "rbxassetid://91180498372634", "", "Slider", 0, 0, 1, 20, true)
+v_u_79("Crosshair", "Crosshair Hitmarker Color Crit", "Critical Color", "rbxassetid://93990674888427", "", "Color", "#ff3232")
+v_u_79("Crosshair", "Crosshair - Scoped", "Scoped", "", "", "Divider")
+v_u_79("Crosshair", "Crosshair Scoped Bars", "Bars Enabled", "rbxassetid://87834608236137", "Turn this off to hide the bars while aiming with a scoped weapon", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Scoped Red Dot", "Dot Enabled", "rbxassetid://87834608236137", "Turn this off to hide the red dot while aiming with a scoped weapon", "Toggle", true)
+v_u_79("Crosshair", "Crosshair Scoped Red Dot Color", "Color", "rbxassetid://93990674888427", "Change the color of the red dot that scoped weapons display", "Color", "#ff3232")
+v_u_79("Account", "Bounty Rewards Disabled", "Disable Bounty Rewards", "rbxassetid://133391928250838", "Prevents players from farming your charm, wrap, etc. We recommend keeping this setting off as much as possible", "Toggle", false)
+v_u_79("Account", "Staff Team Visuals", "Hide Team Visuals", "rbxassetid://95626460059631", "Hides your NG logo from showing up next to your name in the player list", "Toggle", false)
+v_u_79("Account", "Staff Team Tools Disabled", "Hide Team Tools", "rbxassetid://95626460059631", "Hides certain team tools that may be available to you from showing up in the topbar UI so that you can screenshare & record your gameplay without leaking anything", "Toggle", false)
+v_u_79("Account", "Staff Team Tools Disabled Leads", "Hide Team Lead Tools", "rbxassetid://95626460059631", "Hides team tools that only team leads can see. If you\'re not a team lead, this setting won\'t do anything", "Toggle", false)
+v_u_79("Account", "Staff Team Server Logs", "Hide Error Logs", "rbxassetid://95626460059631", "Prevents server error logs from showing up in the chat window", "Toggle", false)
+v_u_79("Account", "Staff Team Hidden Spectator", "Secret Spectator", "rbxassetid://95626460059631", "Hides you from the total spectators counter while spectating a duel that you\'re not a part of", "Toggle", false)
+v_u_79("Account", "Account - Notifications", "Notifications", "", "", "Divider")
+v_u_79("Account", "Notifications Delivery", "Delivery Mode", "rbxassetid://96509180790493", "Change the way you receive notifications. Change this to \"Lobby\" if you prefer notifications to wait until you finish a duel. Change this to \"Muted\" if you want notifications to go straight into your Inbox", "Dropdown", "Instant", { "Instant", "Lobby", "Muted" })
+v_u_79("Account", "Account - Privacy", "Privacy", "", "", "Divider")
+v_u_79("Account", "Challenge Requests", "Challenge Requests", "rbxassetid://18525954682", "Allows players to send you 1v1 requests", "Dropdown", "Everyone", { "Everyone", "Friends", "Nobody" })
+v_u_79("Account", "Party Invites", "Party Invites", "rbxassetid://118031781381166", "Allows players to send you invites to their party", "Dropdown", "Everyone", { "Everyone", "Friends", "Nobody" })
+v_u_79("Account", "Receive Gifts", "Receive Gifts", "rbxassetid://127400882945494", "Allows you to receive gifts from other players", "Toggle", true)
+v_u_79("Touch", "Left Handed Touch Controls", "Left Handed Mode", "rbxassetid://98211826458757", "[Advanced] Mirrors the \"Joystick\" & the \"Double Tap To Attack\" hitboxes to better suit left handed players. Does not affect touch buttons", "Toggle", false)
+v_u_79("Touch", "Opaque Buttons While Scoped", "Opaque Buttons", "rbxassetid://87834608236137", "Turning this on makes all of your touch buttons opaque while scoped to help with visibility", "Toggle", true)
+v_u_79("Touch", "Mobile Buttons Transparency", "Buttons Transparency", "rbxassetid://129678163029799", "Changes the transparency of all of your touch buttons", "Slider", 0.5, 0, 1, 20, true)
+v_u_79("Touch", "Camera Mobile Button Sinking", "Buttons Camera Sinking", "rbxassetid://96518177763762", "[Advanced] While turned on, you can use a touch button and pan your camera at the same time", "Toggle", true)
+v_u_79("Touch", "Touch Button Ammo", "Show Weapon Ammo", "rbxassetid://16539130428", "Displays your weapon\'s ammo on the respective touch buttons to see from a quick glance", "Toggle", true);
+(function() -- name: setup_hotkeys
+	-- upvalues: (copy) v_u_2, (copy) v_u_72, (copy) v_u_87
+	for v88 = v_u_2.MAX_EQUIPPABLE_EMOTES, 1, -1 do
+		local v89 = v_u_72.HOTKEYS_GUIDE
+		local v90 = table.find(v_u_72.HOTKEYS_GUIDE, "UseEmote") + 1
+		local v91 = "UseEmote" .. v88
+		table.insert(v89, v90, v91)
+	end
+	for _, v92 in pairs(v_u_72.HOTKEYS_GUIDE) do
+		if v92 == "Divider" then
+			continue
+		end
+		v_u_87(v92)
+	end
+end)();
+(function() -- name: setup_touch
+	-- upvalues: (copy) v_u_3, (copy) v_u_6, (copy) v_u_79
+	local v93 = {}
+	for v94 in pairs(v_u_3.MobileButtons) do
+		table.insert(v93, v94)
+	end
+	table.sort(v93, function(p95, p96)
+		-- upvalues: (ref) v_u_6, (ref) v_u_3
+		return (table.find(v_u_6, v_u_3.MobileButtons[p95].InputName) or (1 / 0)) < (table.find(v_u_6, v_u_3.MobileButtons[p96].InputName) or (1 / 0))
+	end)
+	for _, v97 in pairs(v93) do
+		local v98 = v_u_3.MobileButtons[v97]
+		local v99 = v_u_3.Inputs[v98.InputName].DisplayName
+		local v100 = "MobileButton " .. v97
+		local v101 = v98.Image
+		v_u_79("Touch", "Touch" .. " - " .. v99, v99, v101 or "", "", "Divider")
+		if v97 == "mobile_crouch" then
+			v_u_79("Touch", "Easy Slide Mobile", "Easy Slide", "rbxassetid://17674207175", "[Advanced] While turned on, your Crouch button turns into a Slide button while sprinting. If you turn this off, you should enable the dedicated Slide button in your settings. Only available for Touch Controls", "Toggle", true)
+		elseif v97 == "mobile_jump" then
+			v_u_79("Touch", "Auto Jump", "Auto Jump", "rbxassetid://18436038478", "Automatically jump near ledges & walls. Only available for Touch Controls", "Toggle", true)
+		elseif v97 == "mobile_shoot" then
+			v_u_79("Touch", "Double Tap Shoot", "Double Tap To Attack", "rbxassetid://101488932151631", "While turned on, you can double tap the right half of your screen to attack", "Toggle", true)
+			v_u_79("Touch", "Double Tap Shoot Window", "Double Tap Window", "rbxassetid://101488932151631", "[Advanced] How much time, in seconds, you have to tap again to start shooting", "Slider", 0.25, 0, 1, 20)
+		end
+		v_u_79("Touch", v100 .. " Enabled", "Enabled", "rbxassetid://77908042044589", "Allows you to turn this specific button on/off" .. (v97 == "mobile_slide" and ". Enabling this dedicated Slide button will override your Crouch button\'s Easy Slide setting" or ""), "Toggle", v98.DefaultVisibility)
+		v_u_79("Touch", v100 .. " Override", "Custom", "rbxassetid://14641612286", "[Advanced] Turn this on to enable custom settings for this button specifically. This will override any global setting from above", "Toggle", false)
+		v_u_79("Touch", v100 .. " Transparency", "Transparency", "rbxassetid://129678163029799", "[Advanced] Change the transparency of this button specifically", "Slider", 0.5, 0, 1, 20, true)
+		v_u_79("Touch", v100 .. " Camera Sinking", "Camera Sinking", "rbxassetid://96518177763762", "[Advanced] While turned on, you can use pan your camera while using this button specifically at the same time", "Toggle", true)
+	end
+end)();
+(function() -- name: setup_dependencies
+	-- upvalues: (copy) v_u_3, (copy) v_u_72
+	for v102, _ in pairs(v_u_3.MobileButtons) do
+		local v103 = "MobileButton " .. v102
+		local _ = v103 .. " Enabled"
+		local v104 = v103 .. " Override"
+		for _, v105 in pairs({ "Transparency", "Camera Sinking" }) do
+			local v106 = v103 .. " " .. v105
+			v_u_72.DEPENDENCIES[v106] = { v104, true }
+		end
+	end
+	for _, v107 in pairs({
+		"Bars",
+		"Dot",
+		"Circle",
+		"Outline",
+		"Hitmarker"
+	}) do
+		local v108 = "Crosshair " .. v107
+		local v109 = v108 .. " Enabled"
+		local v110 = #v107 + 10
+		for _, v111 in pairs(v_u_72.Order) do
+			if v111.Name == v109 then
+				continue
+			end
+			local v112 = v111.Name
+			if string.sub(v112, 1, v110) ~= v108 then
+				continue
+			end
+			v_u_72.DEPENDENCIES[v111.Name] = { v109, true }
+		end
+	end
+	v_u_72.DEPENDENCIES["Crosshair Scoped Red Dot Color"] = { "Crosshair Scoped Red Dot", true }
+	for _, v113 in pairs(v_u_72.Order) do
+		if v_u_72.DEPENDENCIES[v113.Name] or (v113.Name == "Crosshair Disabled" or (v113.Name == "Crosshair - Crosshair" or (v113.Name == "Crosshair - Hitmarker" or v113.Name == "Crosshair - Scoped"))) then
+			continue
+		end
+		local v114 = v113.Name
+		if string.sub(v114, 1, 20) == "Crosshair Hitmarker " then
+			continue
+		end
+		local v115 = v113.Name
+		if string.sub(v115, 1, 17) == "Crosshair Scoped " then
+			continue
+		end
+		local v116 = v113.Name
+		if string.sub(v116, 1, 10) ~= "Crosshair " then
+			continue
+		end
+		v_u_72.DEPENDENCIES[v113.Name] = { "Crosshair Disabled", false }
+	end
+end)()
+return v_u_72

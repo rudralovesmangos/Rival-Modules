@@ -1,0 +1,264 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+local v_u_3 = require(v1.Modules.CosmeticLibrary)
+require(v1.Modules.ServerOsTime)
+local v_u_4 = require(v1.Modules.ItemLibrary)
+local v_u_5 = require(v1.Modules.ShopLibrary)
+local v_u_6 = {}
+v_u_6.__index = v_u_6
+function v_u_6._new() -- name: _new
+	-- upvalues: (copy) v_u_6
+	local v7 = v_u_6
+	local v8 = setmetatable({}, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_6.GetCareerLevelsRewardMilestone(_) -- name: GetCareerLevelsRewardMilestone
+	return 10
+end
+function v_u_6.GetCareerLevelsRewardData(_) -- name: GetCareerLevelsRewardData
+	return {
+		["Name"] = "Experience",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	}
+end
+function v_u_6.GetCostToLevelUp(p9, p10, p11) -- name: GetCostToLevelUp
+	local v12 = 10 * (1 - (not p11 and 0 or p11 / p9:GetXPRequiredToLevelUp(p10)))
+	local v13 = math.floor(v12)
+	return math.clamp(v13, 1, 10)
+end
+function v_u_6.GetCostToRefreshDailyShop(_, p14) -- name: GetCostToRefreshDailyShop
+	local v15 = 3 * 2 ^ p14
+	return math.min(24, v15)
+end
+function v_u_6.GetNextWeaponLevelReward(p16, p17, p18) -- name: GetNextWeaponLevelReward
+	for v19 = p17 + 1, 99 do
+		local v20 = p16:GetWeaponLevelReward(v19, p18)
+		if not v20 then
+			continue
+		end
+		return v20, v19
+	end
+end
+function v_u_6.GetWeaponLevelReward(_, p21, p22) -- name: GetWeaponLevelReward
+	if p21 == 5 then
+		return {
+			["Name"] = "Key",
+			["Quantity"] = 1
+		}
+	elseif p21 == 50 then
+		return {
+			["Name"] = "White",
+			["Weapon"] = nil,
+			["Weapon"] = p22
+		}
+	elseif p21 == 99 then
+		return {
+			["Name"] = "Black",
+			["Weapon"] = nil,
+			["Weapon"] = p22
+		}
+	elseif p21 % 10 ~= 0 then
+		local _ = p21 % 5 == 0
+	end
+end
+function v_u_6.GetXPRequiredToLevelUp(_, p23) -- name: GetXPRequiredToLevelUp
+	local v24 = 5 + 4 * (p23 - 1) + (math.min(p23, 99) / 40) ^ 2 * 100
+	local v25 = math.floor(v24)
+	return math.max(50, v25)
+end
+function v_u_6.GetRecoverStreakCost(_, p26) -- name: GetRecoverStreakCost
+	local v27 = 5 * 2 ^ p26
+	return math.clamp(v27, 1, 100)
+end
+function v_u_6.CanCosmeticBeEarnedRandomly(_, p28, p29, p30) -- name: CanCosmeticBeEarnedRandomly
+	-- upvalues: (copy) v_u_3, (copy) v_u_5, (copy) v_u_4, (copy) v_u_2
+	local v31 = v_u_3.Cosmetics[p28]
+	local v32 = v31.Type == "Skin" and { v31.ItemName } or v_u_5.OwnableWeapons
+	for _, v33 in pairs(v32) do
+		if v31.Type == "Finisher" and not v_u_4.Items[v33].CanEliminate or (not (p30[v33] or v_u_5:IsWeaponReleased(v33, v_u_2.WEAPON_EARLY_ACCESS_TIME_OFFSET)) or v_u_3:OwnsCosmetic(p29, p28, v33)) then
+			continue
+		end
+		return true
+	end
+end
+function v_u_6.GetWeightedOutcomeSeed(_, p34, p35) -- name: GetWeightedOutcomeSeed
+	return p34 + (p35 or 0)
+end
+function v_u_6.GetWeightedLootboxOutcome(_, p36, p37) -- name: GetWeightedLootboxOutcome
+	local v38 = 0
+	local v39 = {}
+	for _, v40 in pairs(p36) do
+		v38 = v38 + v40.Weight
+		local v41 = { v40.Weight, v40.Reward }
+		table.insert(v39, v41)
+	end
+	table.sort(v39, function(p42, p43)
+		return p42[1] < p43[1]
+	end)
+	local v44 = Random.new(p37):NextNumber() * v38
+	local v45 = 0
+	for v46, v47 in pairs(v39) do
+		v45 = v45 + v47[1]
+		if v44 >= v45 and v46 ~= #v39 then
+			continue
+		end
+		return v47[2]
+	end
+	return v39[#v39] or nil
+end
+function v_u_6.GetLootboxPossibilities(p_u_48, p49, p_u_50, p_u_51, p_u_52, p53) -- name: GetLootboxPossibilities
+	-- upvalues: (copy) v_u_3, (copy) v_u_5, (copy) v_u_2
+	if not p49 then
+		return p_u_50, {}, {}
+	end
+	local v_u_54 = p53 or "IsRandom"
+	local v_u_55 = {}
+	local v_u_56 = {}
+	local v_u_57 = {}
+	local function v_u_67(p58, p59) -- name: attempt_cosmetic
+		-- upvalues: (ref) v_u_3, (copy) p_u_52, (ref) v_u_5, (ref) v_u_2, (ref) v_u_56, (copy) v_u_54, (copy) p_u_48, (copy) p_u_51, (ref) v_u_57, (copy) v_u_55
+		local v60 = p58.Reward.Name
+		local v61 = v_u_3.Cosmetics[v60]
+		if v61.Type == "Skin" and not (p_u_52[v61.ItemName] or v_u_5:IsWeaponReleased(v61.ItemName, v_u_2.WEAPON_EARLY_ACCESS_TIME_OFFSET)) then
+			return
+		else
+			local v62 = v61.ItemName and not p59
+			if v62 then
+				v62 = not p_u_52[v61.ItemName]
+			end
+			if v62 then
+				local v63 = v_u_56
+				table.insert(v63, p58)
+				return
+			else
+				local v64
+				if v_u_54 == "IsRandom" then
+					v64 = not p_u_48:CanCosmeticBeEarnedRandomly(v60, p_u_51, p_u_52)
+				elseif v_u_54 == "IsUniversal" then
+					v64 = v_u_3:OwnsCosmeticUniversally(p_u_51, v60)
+				else
+					v64 = v_u_3:OwnsCosmetic(p_u_51, v60, v_u_54)
+				end
+				if v64 then
+					local v65 = v_u_57
+					table.insert(v65, p58)
+				else
+					local v66 = v_u_55
+					table.insert(v66, p58)
+				end
+			end
+		end
+	end
+	local function v75(p68) -- name: populate
+		-- upvalues: (copy) p_u_50, (ref) v_u_3, (copy) v_u_67, (copy) p_u_52, (ref) v_u_57, (copy) v_u_55
+		for _, v69 in pairs(p_u_50) do
+			if v_u_3.Cosmetics[v69.Reward.Name] then
+				v_u_67(v69, p68)
+			elseif v_u_3.Rewards[v69.Reward.Name] then
+				local v70 = v69.Reward.Name
+				if v_u_3.Rewards[v70].Type == "Weapon" then
+					if p_u_52[v70] then
+						local v71 = v_u_57
+						table.insert(v71, v69)
+					else
+						local v72 = v_u_55
+						table.insert(v72, v69)
+					end
+				else
+					local v73 = v_u_55
+					table.insert(v73, v69)
+				end
+			else
+				local v74 = v69.Reward.Name
+				assert(false, v74)
+			end
+		end
+	end
+	v75()
+	local v76, v77
+	if #v_u_55 == 0 then
+		v_u_56 = {}
+		v_u_57 = {}
+		v75(true)
+		v76 = v_u_57
+		v77 = v_u_56
+	else
+		v76 = v_u_57
+		v77 = v_u_56
+	end
+	return v_u_55, v77, v76
+end
+function v_u_6.GetUnlockedWeaponsForSelection(_, p78, p79, p80, p81) -- name: GetUnlockedWeaponsForSelection
+	-- upvalues: (copy) v_u_3, (copy) v_u_4, (copy) v_u_5, (copy) v_u_2
+	local v82 = {}
+	for _, v83 in pairs(p78) do
+		local v84 = v83.Name
+		local v85
+		if p80 then
+			local v86 = v_u_3.Cosmetics[p80]
+			v85 = not v_u_3:OwnsCosmetic(p81, p80, v84)
+			local v87
+			if v86.Type == "Skin" and v84 ~= v86.ItemName then
+				v87 = true
+			elseif v86.Type == "Finisher" then
+				v87 = not v_u_4.Items[v84].CanEliminate
+			else
+				v87 = false
+			end
+			if v85 then
+				v85 = not v87
+			end
+		else
+			v85 = true
+		end
+		if not v85 then
+			continue
+		end
+		local v88 = v83.Name
+		table.insert(v82, v88)
+	end
+	if #v82 > 0 then
+		return v82
+	end
+	if not p79 then
+		return {}
+	end
+	local v89 = {}
+	for _, v90 in pairs(v_u_5:GetReleasedOwnableWeapons(v_u_2.WEAPON_EARLY_ACCESS_TIME_OFFSET)) do
+		local v91
+		if p80 then
+			local v92 = v_u_3.Cosmetics[p80]
+			v91 = not v_u_3:OwnsCosmetic(p81, p80, v90)
+			local v93
+			if v92.Type == "Skin" and v90 ~= v92.ItemName then
+				v93 = true
+			elseif v92.Type == "Finisher" then
+				v93 = not v_u_4.Items[v90].CanEliminate
+			else
+				v93 = false
+			end
+			if v91 then
+				v91 = not v93
+			end
+		else
+			v91 = true
+		end
+		if not v91 then
+			continue
+		end
+		table.insert(v89, v90)
+	end
+	return v89
+end
+function v_u_6.GetRandomUnlockedWeapon(p94, ...) -- name: GetRandomUnlockedWeapon
+	local v95 = p94:GetUnlockedWeaponsForSelection(...)
+	if v95 and #v95 ~= 0 then
+		return v95[math.random(#v95)]
+	else
+		return nil
+	end
+end
+function v_u_6._Init(_) -- name: _Init end
+return v_u_6._new()

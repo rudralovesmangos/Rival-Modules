@@ -1,0 +1,318 @@
+local v1 = {
+	{
+		{
+			["Chance"] = 0.05,
+			["RewardData"] = nil,
+			["RewardData"] = {
+				["Name"] = "Key",
+				["Quantity"] = 1
+			}
+		},
+		{
+			["Chance"] = 0.35,
+			["RewardData"] = nil,
+			["RewardData"] = {
+				["Name"] = "DIY Nosnite",
+				["Quantity"] = 1,
+				["Weapon"] = "IsRandom"
+			}
+		},
+		{
+			["Chance"] = 0.6,
+			["RewardData"] = nil,
+			["RewardData"] = {
+				["Name"] = "Goodie Bag",
+				["Quantity"] = 1,
+				["Weapon"] = "IsRandom"
+			}
+		}
+	},
+	{
+		{
+			["Chance"] = 0.05,
+			["RewardData"] = nil,
+			["RewardData"] = {
+				["Name"] = "Key",
+				["Quantity"] = 1
+			}
+		},
+		{
+			["Chance"] = 0.35,
+			["RewardData"] = nil,
+			["RewardData"] = {
+				["Name"] = "DIY Sensite",
+				["Quantity"] = 1,
+				["Weapon"] = "IsRandom"
+			}
+		},
+		{
+			["Chance"] = 0.6,
+			["RewardData"] = nil,
+			["RewardData"] = {
+				["Name"] = "Prime Goodie Bag",
+				["Quantity"] = 1,
+				["Weapon"] = "IsRandom"
+			}
+		}
+	}
+}
+return {
+	["JunkRewards"] = v1,
+	["RawRewards"] = {
+		{
+			nil,
+			{
+				["Name"] = "DIY RPKEY",
+				["Weapon"] = "RPG"
+			}
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Shady Fried Chicken",
+				["Weapon"] = "IsUniversal",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{
+			{
+				["Name"] = "Arena Targets",
+				["Weapon"] = "IsUniversal",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{
+			nil,
+			{
+				["Name"] = "Clashing",
+				["Weapon"] = "IsUniversal",
+				["Quantity"] = 1
+			}
+		},
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Mineralite Launcher",
+				["Weapon"] = "Grenade Launcher"
+			}
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{
+			{
+				["Name"] = "Aqua Sparkle",
+				["Weapon"] = "IsUniversal",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{ nil, nil },
+		{
+			nil,
+			{
+				["Name"] = "Starfire",
+				["Weapon"] = "IsUniversal",
+				["Quantity"] = 1
+			}
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			nil
+		},
+		{
+			nil,
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{ nil, nil },
+		{
+			{
+				["Name"] = "DIY Nosnite",
+				["Quantity"] = 1,
+				["Weapon"] = "IsUniversal"
+			},
+			{
+				["Name"] = "DIY Sensite",
+				["Quantity"] = 1,
+				["Weapon"] = "IsUniversal"
+			}
+		},
+		{
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			},
+			{
+				["Name"] = "Skin Ticket",
+				["Quantity"] = 1
+			}
+		},
+		{
+			{
+				["Name"] = "Shady Chicken Burst",
+				["Weapon"] = "Burst Rifle"
+			},
+			{
+				["Name"] = "Lustrous",
+				["Weapon"] = "IsUniversal",
+				["Quantity"] = 1
+			}
+		}
+	}
+}

@@ -1,0 +1,248 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = require(v1.Modules.CONSTANTS)
+local v3 = require(v1.Modules.SeasonLibrary)
+require(v1.Modules.Utility)
+local v_u_4 = {
+	["REFRESH_TIME"] = 60,
+	["Info"] = {},
+	["Order"] = {},
+	["DisplayInfo"] = {}
+}
+local v5 = {
+	["Name"] = "Highest ELO",
+	["DataStoreKey"] = nil,
+	["NumPlayers"] = 250,
+	["IsAscending"] = false,
+	["UpdateCycle"] = nil,
+	["HiddenFromClient"] = nil,
+	["IsReadOnly"] = nil,
+	["DataStoreKey"] = "HighestELO3_" .. v3.CurrentSeason.Version
+}
+v_u_4.Info[v5.Name] = v5
+local v6 = v_u_4.Order
+local v7 = v5.Name
+table.insert(v6, v7)
+local v8 = "HighestELO3_" .. v3.CurrentSeason.Version - 1
+if not v2.IS_CLIENT then
+	local v9 = {
+		["Name"] = "Highest ELO Last Season",
+		["DataStoreKey"] = nil,
+		["NumPlayers"] = 250,
+		["IsAscending"] = false,
+		["UpdateCycle"] = nil,
+		["HiddenFromClient"] = true,
+		["IsReadOnly"] = true,
+		["DataStoreKey"] = v8
+	}
+	v_u_4.Info[v9.Name] = v9
+	local v10 = v_u_4.Order
+	local v11 = v9.Name
+	table.insert(v10, v11)
+end
+if not v2.IS_CLIENT then
+	local v12 = {
+		["Name"] = "Top Players Before Season 0 Reset",
+		["DataStoreKey"] = "HighestELO_0",
+		["NumPlayers"] = 100,
+		["IsAscending"] = false,
+		["UpdateCycle"] = nil,
+		["HiddenFromClient"] = true,
+		["IsReadOnly"] = true
+	}
+	v_u_4.Info[v12.Name] = v12
+	local v13 = v_u_4.Order
+	local v14 = v12.Name
+	table.insert(v13, v14)
+end
+local v15 = {
+	["Name"] = "Current Highest Win Streak",
+	["DataStoreKey"] = "WinStreakCurrent_1",
+	["NumPlayers"] = 100,
+	["IsAscending"] = false,
+	["UpdateCycle"] = 86400,
+	["HiddenFromClient"] = nil,
+	["IsReadOnly"] = nil
+}
+v_u_4.Info[v15.Name] = v15
+local v16 = v_u_4.Order
+local v17 = v15.Name
+table.insert(v16, v17)
+local v18 = {
+	["Name"] = "Most Eliminations",
+	["DataStoreKey"] = "Eliminations_1",
+	["NumPlayers"] = 100,
+	["IsAscending"] = false,
+	["UpdateCycle"] = nil,
+	["HiddenFromClient"] = nil,
+	["IsReadOnly"] = nil
+}
+v_u_4.Info[v18.Name] = v18
+local v19 = v_u_4.Order
+local v20 = v18.Name
+table.insert(v19, v20)
+local v21 = {
+	["Name"] = "Most Wins",
+	["DataStoreKey"] = "Wins_1",
+	["NumPlayers"] = 100,
+	["IsAscending"] = false,
+	["UpdateCycle"] = nil,
+	["HiddenFromClient"] = nil,
+	["IsReadOnly"] = nil
+}
+v_u_4.Info[v21.Name] = v21
+local v22 = v_u_4.Order
+local v23 = v21.Name
+table.insert(v22, v23)
+local v24 = {
+	["Name"] = "Highest Level",
+	["DataStoreKey"] = "Level_1",
+	["NumPlayers"] = 100,
+	["IsAscending"] = false,
+	["UpdateCycle"] = nil,
+	["HiddenFromClient"] = nil,
+	["IsReadOnly"] = nil
+}
+v_u_4.Info[v24.Name] = v24
+local v25 = v_u_4.Order
+local v26 = v24.Name
+table.insert(v25, v26)
+local v27 = {
+	["Name"] = "Most Ranked Wins",
+	["DataStoreKey"] = nil,
+	["NumPlayers"] = 100,
+	["IsAscending"] = false,
+	["UpdateCycle"] = nil,
+	["HiddenFromClient"] = nil,
+	["IsReadOnly"] = nil,
+	["DataStoreKey"] = "RankedWins_" .. v3.CurrentSeason.Version
+}
+v_u_4.Info[v27.Name] = v27
+local v28 = v_u_4.Order
+local v29 = v27.Name
+table.insert(v28, v29)
+if not v2.IS_CLIENT then
+	local v30 = {
+		["Name"] = "Highest Win Streak Ever",
+		["DataStoreKey"] = "WinStreakHighest_1",
+		["NumPlayers"] = 100,
+		["IsAscending"] = false,
+		["UpdateCycle"] = nil,
+		["HiddenFromClient"] = true,
+		["IsReadOnly"] = nil
+	}
+	v_u_4.Info[v30.Name] = v30
+	local v31 = v_u_4.Order
+	local v32 = v30.Name
+	table.insert(v31, v32)
+end
+if not v2.IS_CLIENT then
+	local v33 = {
+		["Name"] = "Current Highest True Streak",
+		["DataStoreKey"] = "TrueStreakCurrent_1",
+		["NumPlayers"] = 100,
+		["IsAscending"] = false,
+		["UpdateCycle"] = nil,
+		["HiddenFromClient"] = true,
+		["IsReadOnly"] = nil
+	}
+	v_u_4.Info[v33.Name] = v33
+	local v34 = v_u_4.Order
+	local v35 = v33.Name
+	table.insert(v34, v35)
+end
+if not v2.IS_CLIENT then
+	local v36 = {
+		["Name"] = "Most Robux Spent",
+		["DataStoreKey"] = "RobuxSpent_1",
+		["NumPlayers"] = 100,
+		["IsAscending"] = false,
+		["UpdateCycle"] = nil,
+		["HiddenFromClient"] = true,
+		["IsReadOnly"] = nil
+	}
+	v_u_4.Info[v36.Name] = v36
+	local v37 = v_u_4.Order
+	local v38 = v36.Name
+	table.insert(v37, v38)
+end
+local v39 = "RankedWinPercent_" .. v3.CurrentSeason.Version
+if not v2.IS_CLIENT then
+	local v40 = {
+		["Name"] = "Highest Ranked Win Percent",
+		["DataStoreKey"] = nil,
+		["NumPlayers"] = 100,
+		["IsAscending"] = false,
+		["UpdateCycle"] = nil,
+		["HiddenFromClient"] = true,
+		["IsReadOnly"] = nil,
+		["DataStoreKey"] = v39
+	}
+	v_u_4.Info[v40.Name] = v40
+	local v41 = v_u_4.Order
+	local v42 = v40.Name
+	table.insert(v41, v42)
+end
+if not v2.IS_CLIENT then
+	local v43 = {
+		["Name"] = "Largest Data Size",
+		["DataStoreKey"] = "DataSize_1",
+		["NumPlayers"] = 100,
+		["IsAscending"] = false,
+		["UpdateCycle"] = nil,
+		["HiddenFromClient"] = true,
+		["IsReadOnly"] = nil
+	}
+	v_u_4.Info[v43.Name] = v43
+	local v44 = v_u_4.Order
+	local v45 = v43.Name
+	table.insert(v44, v45)
+end
+local function v64(p46, p47, p48, p49, p50, p51, p52, p53, p54) -- name: add_leaderboard_display
+	-- upvalues: (copy) v_u_4
+	local v55 = {
+		["Name"] = nil,
+		["DisplayID"] = nil,
+		["DisplayName"] = nil,
+		["Icon"] = nil,
+		["IconFilled"] = nil,
+		["SanitizeUsernames"] = nil,
+		["LiveDisplayEnabled"] = nil,
+		["TextPosition"] = nil,
+		["ColorSequence"] = nil,
+		["DarkColorSequence"] = nil,
+		["Name"] = p46,
+		["DisplayID"] = p47,
+		["DisplayName"] = p48,
+		["Icon"] = p49,
+		["IconFilled"] = p50,
+		["SanitizeUsernames"] = p51,
+		["LiveDisplayEnabled"] = p52,
+		["TextPosition"] = p53 or UDim2.new(0.5, 0, 0.5, 0),
+		["ColorSequence"] = p54 or ColorSequence.new(Color3.fromRGB(255, 255, 255))
+	}
+	v_u_4.DisplayInfo[p46] = v55
+	local v56 = {}
+	for _, v57 in pairs(v55.ColorSequence.Keypoints) do
+		local v58 = ColorSequenceKeypoint.new
+		local v59 = v57.Time
+		local v60 = Color3.new
+		local v61 = v57.Value.R * 0.75
+		local v62 = v57.Value.G * 0.75
+		local v63 = v57.Value.B * 0.75
+		table.insert(v56, v58(v59, v60(v61, v62, v63)))
+	end
+	v55.DarkColorSequence = ColorSequence.new(v56)
+end
+v64("Current Highest Win Streak", nil, "Win Streaks                   ", "rbxassetid://17175092502", "rbxassetid://17175117593", nil, true, UDim2.new(0.5, 0, 0.65, 0), ColorSequence.new(Color3.fromRGB(255, 0, 0), Color3.fromRGB(255, 157, 0)))
+v64("Most Eliminations", nil, "Most Eliminations", "rbxassetid://17736782213", "rbxassetid://17736752966", nil, nil, UDim2.new(0.5, 0, 0.5, 0), ColorSequence.new(Color3.fromRGB(106, 22, 22), Color3.fromRGB(255, 51, 51)))
+v64("Most Wins", nil, "Most Wins", "rbxassetid://17175095665", "rbxassetid://17175117401", nil, nil, UDim2.new(0.5, 0, 0.4, 0), ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 204, 0)),
+	ColorSequenceKeypoint.new(0.542, Color3.fromRGB(255, 209, 27)),
+	ColorSequenceKeypoint.new(0.856, Color3.fromRGB(255, 229, 131)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+}))
+v64("Highest Level", nil, "Highest Level", "rbxassetid://81461991645938", "rbxassetid://72402714013244", nil, nil, UDim2.new(0.5, 0, 0.5, 0), ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 89, 255)), ColorSequenceKeypoint.new(0.342, Color3.fromRGB(2, 173, 253)), ColorSequenceKeypoint.new(1, Color3.fromRGB(151, 250, 255)) }))
+v64("Highest Win Streak Ever", nil, "Best Win Streaks", "rbxassetid://17175092502", "rbxassetid://17175117593", nil, nil, UDim2.new(0.5, 0, 0.65, 0), ColorSequence.new(Color3.fromRGB(255, 0, 0), Color3.fromRGB(255, 157, 0)))
+v64("Highest ELO", "RankedLB", "Top Players                        ", "rbxassetid://117835427046796", "rbxassetid://89838302386905", true, true)
+v64("Most Ranked Wins", "RankedLB", "Ranked Wins                      ", "rbxassetid://17175095665", "rbxassetid://17175117401", true, true, UDim2.new(0.5, 0, 0.4, 0), ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(121, 20, 236)), ColorSequenceKeypoint.new(0.75, Color3.fromRGB(210, 81, 237)), ColorSequenceKeypoint.new(1, Color3.fromRGB(246, 106, 237)) }))
+return v_u_4

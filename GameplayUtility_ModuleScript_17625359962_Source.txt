@@ -1,0 +1,516 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("CollectionService")
+local v_u_3 = game:GetService("ServerStorage")
+local v_u_4 = game:GetService("Players")
+local v_u_5 = require(v1.Modules.CONSTANTS)
+local v_u_6 = require(v1.Modules.BetterDebris)
+local v_u_7 = require(v1.Modules.ItemLibrary)
+local v_u_8 = require(v1.Modules.ShopLibrary)
+local v_u_9 = require(v1.Modules.Utility)
+local v_u_10 = v1.Assets.Misc.AttackWarning
+local v_u_11 = v1.Assets.Temp.Maps
+local v_u_12 = {}
+v_u_12.__index = v_u_12
+function v_u_12._new() -- name: _new
+	-- upvalues: (copy) v_u_12, (copy) v_u_11
+	local v13 = v_u_12
+	local v14 = setmetatable({}, v13)
+	v14.TEMP_MAPS_FOLDER = v_u_11
+	v14.OOB_DEFAULT_WARN_DELAY = 1
+	v14.OOB_DEFAULT_KILL_DELAY = 4
+	v14:_Init()
+	return v14
+end
+function v_u_12.IsThingInWorkspace(_, p15) -- name: IsThingInWorkspace
+	-- upvalues: (copy) v_u_11
+	return p15:IsDescendantOf(workspace) or p15:IsDescendantOf(v_u_11)
+end
+function v_u_12.IsEntity(_, p16) -- name: IsEntity
+	-- upvalues: (copy) v_u_2
+	while p16 and p16 ~= workspace do
+		if v_u_2:HasTag(p16, "Entity") then
+			return p16
+		end
+		p16 = p16.Parent
+	end
+	return false
+end
+function v_u_12.GetEnvironmentID(_, p17) -- name: GetEnvironmentID
+	while p17 and p17:IsDescendantOf(workspace) do
+		local v18 = p17:GetAttribute("EnvironmentID")
+		if v18 then
+			return v18
+		end
+		p17 = p17.Parent
+	end
+	return nil
+end
+function v_u_12.GetSmokeCloudBetweenPoints(_, p19, p20) -- name: GetSmokeCloudBetweenPoints
+	-- upvalues: (copy) v_u_2, (copy) v_u_9
+	for _, v21 in pairs(v_u_2:GetTagged("SmokeCloud")) do
+		if not v_u_9:SphereLineIntersection(v21.Position, v21.Size.X / 2, p19, p20) then
+			continue
+		end
+		return v21
+	end
+end
+function v_u_12.GetSmokeCloudsInSphere(_, p22, p23, p24, p25) -- name: GetSmokeCloudsInSphere
+	-- upvalues: (copy) v_u_2, (copy) v_u_9
+	local v26 = p23 or 0
+	local v27 = {}
+	for _, v28 in pairs(v_u_2:GetTagged("SmokeCloud")) do
+		if (p22 - v28.Position).Magnitude > v28.Size.X / 2 + v26 or p24 and (p25 and p25 < v_u_9:AngleBetweenVectors(p24, v28.Position - p22)) then
+			continue
+		end
+		table.insert(v27, v28)
+	end
+	return v27
+end
+function v_u_12.GetEquippedItems(_, p29, p30, p31) -- name: GetEquippedItems
+	if not p29 then
+		return {}
+	end
+	local v32 = nil
+	local v33 = nil
+	for v34, v35 in pairs(p30) do
+		if v35:Get("ObjectID") ~= p29 then
+			continue
+		end
+		v33 = v34
+		v32 = v35
+	end
+	if not v32 then
+		return {}
+	end
+	local v36 = {}
+	for v37 = v33, v33 + (p31 or 0) do
+		v36[p30[(v37 - 1) % #p30 + 1]] = true
+	end
+	return v36
+end
+function v_u_12.AttackWarningEffect(_, p38, p39, p40, p41, p42) -- name: AttackWarningEffect
+	-- upvalues: (copy) v_u_10, (copy) v_u_6
+	local v43 = p41 or Color3.fromRGB(255, 0, 0)
+	local v44 = v_u_10:Clone()
+	v44:ScaleTo(v44:GetScale() * p39 / 8)
+	v44:PivotTo(CFrame.new(p38) * CFrame.Angles(0, math.random() * 3.141592653589793 * 2, 0))
+	v44.Primary.Bottom.Circle.ImageColor3 = v43
+	v44.Primary.Bottom.Icon.ImageColor3 = v43
+	v44.Primary.Bottom.Icon.Image = p42 or v44.Primary.Bottom.Icon.Image
+	v44.Primary.Top.Progress.ImageColor3 = v43
+	v44.Primary.Top.Icon.ImageColor3 = v43
+	v44.Primary.Top.Icon.Image = p42 or v44.Primary.Top.Icon.Image
+	v44.Parent = workspace
+	v_u_6:AddItem(v44, p40)
+	v44.Primary.Top.Progress:TweenSize(UDim2.new(1, 0, 1, 0), "Out", "Linear", p40, true)
+end
+function v_u_12.KnockbackTaggedParts(_, p45, p46, p47, p48, p49, p50, p51) -- name: KnockbackTaggedParts
+	-- upvalues: (copy) v_u_2, (copy) v_u_9
+	local v52 = "RaycastWhitelist" .. (p45 or "")
+	local v53 = OverlapParams.new()
+	v53.FilterType = Enum.RaycastFilterType.Include
+	v53.FilterDescendantsInstances = v_u_2:GetTagged("Knockbackable")
+	for _, v54 in pairs(workspace:GetPartBoundsInRadius(p46, p47, v53)) do
+		if v54.Anchored or (v54.Position:FuzzyEq(p46) or p50 and (p51 and p51 < v_u_9:AngleBetweenVectors(p50, v54.Position - p46))) or not v54:HasTag(v52) then
+			continue
+		end
+		if v54:HasTag("TrowelBrick") then
+			v54.CustomPhysicalProperties = PhysicalProperties.new(0.1, v54.CurrentPhysicalProperties.Friction, v54.CurrentPhysicalProperties.Elasticity)
+		end
+		v54.Velocity = p49 or (v54.Position - p46).Unit * p48 * (1 - (v54.Position - p46).Magnitude / p47)
+	end
+end
+function v_u_12.GetRaycastRedirection(p55, p56, p57, p_u_58, p_u_59, p60) -- name: GetRaycastRedirection
+	-- upvalues: (copy) v_u_9
+	if p60 <= 0 then
+		return p_u_58
+	end
+	local v_u_61 = {}
+	p55:GetEntitiesWithinSphere(p56, p57, p_u_59, 128, false, nil, nil, nil, function(p62)
+		-- upvalues: (copy) p_u_59, (ref) v_u_9, (copy) p_u_58, (copy) v_u_61
+		local v63 = CFrame.new(p_u_59, p62.RootPart.Position).LookVector
+		local v64 = {
+			["Entity"] = p62,
+			["LookDir"] = v63,
+			["Angle"] = v_u_9:AngleBetweenVectors(p_u_58, v63)
+		}
+		local v65 = v_u_61
+		table.insert(v65, v64)
+	end)
+	table.sort(v_u_61, function(p66, p67)
+		return p66.Angle < p67.Angle
+	end)
+	if v_u_61[1] and v_u_61[1].Angle < p60 then
+		p_u_58 = v_u_61[1].LookDir or p_u_58
+	end
+	return p_u_58
+end
+function v_u_12.SwitchingWeaponsMakesSense(p68, p69, p70) -- name: SwitchingWeaponsMakesSense
+	-- upvalues: (copy) v_u_7, (copy) v_u_8, (copy) v_u_5
+	local v71 = {}
+	for v72, _ in pairs(v_u_7.Classes) do
+		v71[v72] = {}
+	end
+	for _, v73 in pairs(v_u_8:GetReleasedOwnableWeapons(v_u_5.WEAPON_EARLY_ACCESS_TIME_OFFSET)) do
+		local _ = v_u_7.Items[v73].Class
+		for v74, v75 in pairs(v_u_7.Classes) do
+			if not p68:CanUseWeapon(p69, p70, v73, v75.Slot) then
+				continue
+			end
+			local v76 = v71[v74]
+			table.insert(v76, v73)
+			if #v71[v74] <= 1 then
+				continue
+			end
+			return true
+		end
+	end
+	return false
+end
+function v_u_12.CanUseWeapon(p77, p78, p79, p80, p81) -- name: CanUseWeapon
+	-- upvalues: (copy) v_u_8, (copy) v_u_5, (copy) v_u_7
+	if not (p80 and (p78 and p79)) then
+		return false
+	end
+	local v82 = p78:Get("WeaponPool")
+	local v83 = p78:Get("WeaponPoolFilterType")
+	local v84
+	if v82 then
+		if v83 == "Whitelist" then
+			v84 = table.find(v82, p80)
+		else
+			v84 = false
+		end
+	else
+		v84 = v82
+	end
+	if not (table.find(v_u_8:GetReleasedOwnableWeapons(v_u_5.WEAPON_EARLY_ACCESS_TIME_OFFSET), p80) or v84) then
+		return false
+	end
+	if not (p79:GetWeaponData(p80) or (p78:Get("IsInShootingRange") or p78:Get("CanUseLockedWeapons") or (p77:_CanUseWeaponFromFFlag(p80) or table.find(p78:Get("FreeWeaponTrials") or {}, p80)))) then
+		return false
+	end
+	if v82 then
+		if v83 == "Whitelist" and not table.find(v82, p80) then
+			return false
+		end
+		if v83 == "Blacklist" and table.find(v82, p80) then
+			return false
+		end
+	end
+	return (not p81 or (v_u_7.SlotToClass[p81].Name == v_u_7.Items[p80].Class or p78:Get("WeaponClassRestrictionDisabled"))) and true or false
+end
+function v_u_12.GetSpread(_, p85, p86, p87, p88, p89, p90, p91) -- name: GetSpread
+	local v92 = math.min(p87 and p86 and p86 or 1, p88 and 0.75 or 1)
+	local v93 = math.rad(p85) * v92
+	if p91 and (p90 and (p90 > 1 and p89 == 1)) then
+		return CFrame.identity
+	elseif p91 and (p90 and (p90 > 1 and p89 ~= nil)) then
+		local v94 = v93 / 0.75
+		if p89 % 2 == 0 then
+			return CFrame.Angles(0, 0, 6.283185307179586 / (p90 - 1) * p89) * CFrame.Angles(v94 / 2 / 2, 0, 0)
+		else
+			return CFrame.Angles(0, 0, 6.283185307179586 / (p90 - 1) * p89) * CFrame.Angles(v94 / 2, 0, 0)
+		end
+	else
+		return CFrame.Angles(0, 0, 6.283185307179586 * math.random()) * CFrame.Angles(v93 * math.random(), 0, 0)
+	end
+end
+function v_u_12.IsInWhitelist(_, p95, p96) -- name: IsInWhitelist
+	for _, v97 in pairs(p96) do
+		if p95 ~= v97 and not (v97:IsA("Instance") and p95:IsDescendantOf(v97)) then
+			continue
+		end
+		return true
+	end
+	return false
+end
+function v_u_12.GetMousePositionFromCameraData(p98, p99, p100, _, p101, p102, p103, p104) -- name: GetMousePositionFromCameraData
+	-- upvalues: (copy) v_u_5
+	if p102 then
+		p102 = p102.CFrame * (p103 or CFrame.identity)
+	end
+	if p102 then
+		p101 = CFrame.new(p101.Position, p102.Position) or p101
+	end
+	local v105 = p101 * (p104 or CFrame.identity)
+	local _, v106 = p98:GetEntitiesFromRaycast(p99, p100, v105.Position, v105.LookVector, v_u_5.MAX_RAYCAST_DISTANCE)
+	return v106.Position
+end
+function v_u_12.GetMouseLocationFromCameraData(_, p107, p108, p109, p110, p111, p112, p113) -- name: GetMouseLocationFromCameraData
+	-- upvalues: (copy) v_u_12, (copy) v_u_9
+	local v114 = v_u_12:GetRaycastWhitelist(p111, p113)
+	if p109 then
+		p109 = p109.CFrame * (p110 or CFrame.identity)
+	end
+	if p109 then
+		p108 = CFrame.new(p108.Position, p109.Position) or p108
+	end
+	local v115 = nil
+	for _ = 1, 10 do
+		local v116 = v_u_9:Raycast(p108.Position, p108.Position + p108.LookVector, p112, v114, Enum.RaycastFilterType.Include)
+		v115 = v_u_9:Raycast(p107.Position, v116.Position, p112, v114, Enum.RaycastFilterType.Include)
+		if not v115.Instance or v115.Instance.Transparency < 0.99 then
+			break
+		end
+		local v117 = v115.Instance
+		table.insert(v114, v117)
+	end
+	return v115
+end
+function v_u_12.GetRaycastWhitelist(p118, p119, p120, p121, p122) -- name: GetRaycastWhitelist
+	-- upvalues: (copy) v_u_2
+	local v123 = p122 and {} or v_u_2:GetTagged("RaycastWhitelist" .. (p119 or ""))
+	if not p120 then
+		return v123
+	end
+	local v124 = p121 or {}
+	local v125 = {}
+	for _, v126 in pairs(v_u_2:GetTagged("Entity")) do
+		local v127 = p118:GetEntityFromModel(v126)
+		if v124[v127] or (not p120:IsValidTarget(v127) or v127:Get("EnvironmentID") ~= p119) then
+			continue
+		end
+		for _, v128 in pairs(v127:GetHitboxes(p120.GrabSmallHitboxes)) do
+			table.insert(v123, v128)
+			v125[v128] = v127
+		end
+	end
+	return v123, v125
+end
+function v_u_12.GetEntityFromModel(_, p129) -- name: GetEntityFromModel
+	-- upvalues: (copy) v_u_5, (copy) v_u_3, (copy) v_u_4
+	if v_u_5.IS_SERVER then
+		local v130 = require(v_u_3.Services.FighterService)
+		local v131 = require(v_u_3.Services.EnemyService)
+		local v132 = v130:GetFighter(p129)
+		return v132 and v132.Entity or v131:GetEnemy(p129)
+	end
+	if v_u_5.IS_CLIENT then
+		local v133 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.FighterController)
+		local v134 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.EnemyController)
+		local v135 = v133:GetFighter(p129)
+		return v135 and v135.Entity or v134:GetEnemy(p129)
+	end
+end
+function v_u_12.GetEntityFromTouch(p136, p137, p138, p139) -- name: GetEntityFromTouch
+	local v140 = p136:GetEntityFromModel((p136:IsEntity(p139)))
+	if v140 and (v140:Get("EnvironmentID") == p137 and p138:IsValidTarget(v140)) then
+		return v140
+	end
+end
+function v_u_12.GetEntitiesWithinSphere(p141, p142, p143, p144, p145, p146, p147, p148, p149, p150, p151) -- name: GetEntitiesWithinSphere
+	-- upvalues: (copy) v_u_6, (copy) v_u_9
+	if p151 then
+		local v152 = tonumber(p151) or (tonumber(false) or 30)
+		local v153 = Instance.new("Part")
+		v153.Color = Color3.fromRGB(255, 0, 0)
+		v153.Material = Enum.Material.ForceField
+		v153.CanTouch = false
+		v153.CanCollide = false
+		v153.CanQuery = false
+		v153.CastShadow = false
+		v153.Anchored = true
+		v153.Shape = Enum.PartType.Ball
+		v153.Size = Vector3.new(1, 1, 1) * p145 * 2
+		v153.CFrame = CFrame.new(p144)
+		v153.Parent = workspace
+		v_u_6:AddItem(v153, v152)
+		local v154 = Instance.new("Part")
+		v154.Color = Color3.fromRGB(255, 0, 0)
+		v154.Material = Enum.Material.Neon
+		v154.CanTouch = false
+		v154.CanCollide = false
+		v154.CanQuery = false
+		v154.CastShadow = false
+		v154.Anchored = true
+		v154.Shape = Enum.PartType.Ball
+		v154.Size = Vector3.new(0.1, 0.1, 0.1)
+		v154.CFrame = CFrame.new(p144)
+		v154.Parent = workspace
+		v_u_6:AddItem(v154, v152)
+	end
+	local v155 = OverlapParams.new()
+	v155.FilterType = Enum.RaycastFilterType.Include
+	v155.FilterDescendantsInstances = p141:GetRaycastWhitelist(p142, p143, nil, true)
+	local v156 = not p146
+	if v156 then
+		v156 = p141:GetRaycastWhitelist(p142)
+	end
+	local v157 = not p146
+	if v157 then
+		v157 = Enum.RaycastFilterType.Include
+	end
+	local v158 = {}
+	for _, v159 in pairs(workspace:GetPartBoundsInRadius(p144, p145, v155)) do
+		local v160 = v159:GetAttribute("IsAssemblyRootPart") and v159 and v159 or (v159.AssemblyRootPart or v159)
+		if v158[v160] or p147 and (p148 and ((p149 or 3) < (v159.Position - p144).Magnitude and p148 < v_u_9:AngleBetweenVectors(p147, v159.Position - p144))) then
+			continue
+		end
+		local v161 = p141:GetEntityFromTouch(p142, p143, v159)
+		if not v161 or (v158[v161] or (not v161:IsAlive() or not p146 and v_u_9:Raycast(p144, v159.Position, (p144 - v159.Position).Magnitude, v156, v157).Instance)) then
+			continue
+		end
+		v158[v161] = true
+		v158[v160] = true
+		task.spawn(p150, v161, v159)
+	end
+end
+function v_u_12.GetEntitiesFromPoint(p162, p163, p164, p165, p166) -- name: GetEntitiesFromPoint
+	local v_u_167 = {}
+	p162:GetEntitiesWithinSphere(p163, p164, p165, p166 or 0, nil, nil, nil, nil, function(p168, p169)
+		-- upvalues: (copy) v_u_167
+		local v170 = v_u_167
+		table.insert(v170, {
+			["Entity"] = p168,
+			["Hitbox"] = p169
+		})
+	end)
+	return v_u_167
+end
+function v_u_12.GetEntitiesFromRaycast(p171, p172, p173, p174, p175, p176, p177, p178, p179, p180) -- name: GetEntitiesFromRaycast
+	-- upvalues: (copy) v_u_9, (copy) v_u_6
+	local v181 = p179 and v_u_9:CloneTable(p179, true) or {}
+	local v182 = p178 or 0
+	local v183 = 1
+	local v184 = p177 or 0
+	local v_u_185 = {}
+	local v_u_186 = nil
+	local v187 = nil
+	while v183 <= 1 + v182 do
+		local v188, v189 = p171:GetRaycastWhitelist(p172, p173, v181)
+		local v190 = RaycastParams.new()
+		v190.FilterDescendantsInstances = v188
+		v190.FilterType = Enum.RaycastFilterType.Include
+		v190.IgnoreWater = true
+		local v191
+		if v184 > 0 then
+			v191 = workspace:Spherecast(p174, v184, p175 * p176, v190)
+		else
+			v191 = workspace:Raycast(p174, p175 * p176, v190)
+		end
+		v187 = v_u_9:MakeSafeRaycastResult(v191, p174, p175, p176)
+		local v192 = v189[v187.Instance]
+		v_u_186 = v_u_186 or v187
+		if not v192 then
+			break
+		end
+		local v193 = {
+			["Entity"] = nil,
+			["Hitbox"] = nil,
+			["RaycastResult"] = nil,
+			["IsFromPoint"] = nil,
+			["Entity"] = v192,
+			["Hitbox"] = v187.Instance,
+			["RaycastResult"] = v187
+		}
+		table.insert(v_u_185, v193)
+		v181[v192] = true
+		if v192.Model:GetAttribute("PierceThrough") then
+			v182 = v182 + 1
+		end
+		v183 = v183 + 1
+	end
+	p171:GetEntitiesWithinSphere(p172, p173, p174, v184, nil, nil, nil, nil, function(p194, p195)
+		-- upvalues: (copy) v_u_185, (ref) v_u_186
+		local v196 = v_u_185
+		local v197 = {
+			["Entity"] = nil,
+			["Hitbox"] = nil,
+			["RaycastResult"] = nil,
+			["IsFromPoint"] = true,
+			["Entity"] = p194,
+			["Hitbox"] = p195,
+			["RaycastResult"] = v_u_186
+		}
+		table.insert(v196, v197)
+	end)
+	if v187 and p180 then
+		local v198 = (v187.Position - p174).Magnitude
+		local v199 = Instance.new("Part")
+		v199.Color = Color3.fromRGB(255, 0, 0)
+		v199.Material = Enum.Material.ForceField
+		v199.CanTouch = false
+		v199.CanCollide = false
+		v199.CanQuery = false
+		v199.CastShadow = false
+		v199.Anchored = true
+		v199.Size = Vector3.new(0.1, 0.1, v198)
+		v199.CFrame = CFrame.new(p174, v187.Position) * CFrame.new(0, 0, -v198 / 2)
+		v199.Parent = workspace
+		v_u_6:AddItem(v199, 10)
+	end
+	return v_u_185, v187
+end
+function v_u_12.GetJumpPadPlacement(p200, p201, p202, p203, p204, p205, p206) -- name: GetJumpPadPlacement
+	-- upvalues: (copy) v_u_9, (copy) v_u_5, (copy) v_u_12
+	local v207 = p200:GetRaycastWhitelist(p201)
+	if p205 then
+		p205 = p205.CFrame * (p206 or CFrame.identity)
+	end
+	local v208
+	if p205 then
+		v208 = CFrame.new(p204.Position, p205.Position) or p204
+	else
+		v208 = p204
+	end
+	if v208 ~= v208 then
+		v208 = CFrame.new(p204.Position)
+	end
+	local v209 = v_u_9:Raycast(v208.Position, v208.Position + v208.LookVector * v_u_5.MAX_RAYCAST_DISTANCE, v_u_5.MAX_RAYCAST_DISTANCE, v207, Enum.RaycastFilterType.Include)
+	local v210 = v_u_9:Raycast(p203.Position, p203.Position + (v209.Position - p203.Position).Unit * p202, p202, v207, Enum.RaycastFilterType.Include)
+	if v210.Instance and not (v210.Instance:HasTag("Barrier") or (v210.Instance:HasTag("DontAllowPlaceables") or (v_u_9:IsWithinTaggedParts("Barrier", v210.Position) or v_u_12:IsWithinOOBPart(v210.Position)))) then
+		return v210, CFrame.new(v210.Position, v210.Position + v210.Normal) * CFrame.Angles(-1.5707963267948966, 0, 0) * CFrame.new(p203.Position * Vector3.new(1, 0, 1), v210.Position * Vector3.new(1, 0, 1)).Rotation * CFrame.Angles(1.5707963267948966, 0, 0)
+	else
+		return v210, nil
+	end
+end
+function v_u_12.GetSubspaceTripminePlacement(_, p211, p212, p213) -- name: GetSubspaceTripminePlacement
+	if not (p212:FuzzyEq(p213) and p212) then
+		local v214 = (p212 - p213).Unit
+		local v215 = (p212 - p213).Magnitude
+		p212 = p213 + v214 * math.min(p211, v215)
+	end
+	local v216 = p212:FuzzyEq(p213) and CFrame.identity or CFrame.new(p212 * Vector3.new(1, 0, 1), p213 * Vector3.new(1, 0, 1))
+	return CFrame.new(p212) * v216.Rotation
+end
+function v_u_12.GetOOBWarnDelay(p217, p218) -- name: GetOOBWarnDelay
+	local v219 = p218 or p217.OOB_DEFAULT_WARN_DELAY
+	return v219 == -1 and (1 / 0) or v219
+end
+function v_u_12.GetOOBKillDelay(p220, p221) -- name: GetOOBKillDelay
+	local v222 = p221 or p220.OOB_DEFAULT_KILL_DELAY
+	return v222 == -1 and (1 / 0) or v222
+end
+function v_u_12.IsWithinOOBPart(p_u_223, p224, p225) -- name: IsWithinOOBPart
+	-- upvalues: (copy) v_u_9
+	if v_u_9:IsWithinTaggedParts("OutOfBoundsSafePart", p224) then
+		return nil
+	end
+	local v226 = v_u_9:IsWithinTaggedParts("OutOfBoundsPart", p224, p225, true)
+	table.sort(v226, function(p227, p228)
+		-- upvalues: (copy) p_u_223
+		return p_u_223:GetOOBWarnDelay(p227:GetAttribute("WarnDelay")) + p_u_223:GetOOBKillDelay(p227:GetAttribute("KillDelay")) < p_u_223:GetOOBWarnDelay(p228:GetAttribute("WarnDelay")) + p_u_223:GetOOBKillDelay(p228:GetAttribute("KillDelay"))
+	end)
+	return v226[1]
+end
+function v_u_12._CanUseWeaponFromFFlag(_, p_u_229) -- name: _CanUseWeaponFromFFlag
+	-- upvalues: (copy) v_u_5, (copy) v_u_3, (copy) v_u_4, (copy) v_u_7
+	local function v231()
+		-- upvalues: (ref) v_u_5, (ref) v_u_3, (ref) v_u_4, (ref) v_u_7, (copy) p_u_229
+		local v230
+		if v_u_5.IS_SERVER then
+			v230 = require(v_u_3.Services.FFlagService)
+		else
+			v230 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.FFlagController)
+		end
+		return v230:GetFFlag("FreeToUse" .. v_u_7.Items[p_u_229].Status .. "Weapons")
+	end
+	local v232, v233 = pcall(v231)
+	if not v232 then
+		warn("Failed to fetch FreeWeapons FFlag")
+	end
+	return v232 and v233
+end
+function v_u_12._Init(_) -- name: _Init end
+return v_u_12._new()

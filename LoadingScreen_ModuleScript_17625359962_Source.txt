@@ -1,0 +1,237 @@
+local v_u_1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("GuiService")
+local v_u_3 = game:GetService("RunService")
+local v_u_4 = game:GetService("Lighting")
+local v_u_5 = game:GetService("Players")
+local v_u_6 = require(v_u_1:WaitForChild("Modules"):WaitForChild("Utility"):WaitForChild("RenderstepForLoop"))
+local v_u_7 = require(v_u_1:WaitForChild("Modules"):WaitForChild("BetterDebris"))
+local v_u_8 = require(v_u_1:WaitForChild("Modules"):WaitForChild("EventLibrary"))
+local v_u_9 = require(v_u_1:WaitForChild("Modules"):WaitForChild("Signal"))
+local v_u_10 = require(v_u_5.LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Modules"):WaitForChild("GlowyBackground"))
+local v_u_11 = require(v_u_5.LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("Modules"):WaitForChild("ChickenFooter"))
+local v_u_12 = {}
+v_u_12.__index = v_u_12
+function v_u_12._new() -- name: _new
+	-- upvalues: (copy) v_u_12, (copy) v_u_9, (copy) v_u_11, (copy) v_u_10
+	local v13 = v_u_12
+	local v14 = setmetatable({}, v13)
+	v14.DeviceSelected = v_u_9.new()
+	v14.LoadingScreen = script:WaitForChild("LoadingScreen")
+	v14.MainFrame = v14.LoadingScreen:WaitForChild("MainFrame")
+	v14.Device = v14.MainFrame:WaitForChild("Device")
+	v14.DeviceTitle = v14.Device:WaitForChild("Title")
+	v14.ConfirmDeviceButton = v14.Device:WaitForChild("Confirm")
+	v14.Controls = v14.Device:WaitForChild("Controls")
+	v14.DesktopButton = v14.Controls:WaitForChild("Desktop")
+	v14.ConsoleButton = v14.Controls:WaitForChild("Console")
+	v14.MobileButton = v14.Controls:WaitForChild("Mobile")
+	v14.GameLogo = v14.MainFrame:WaitForChild("GameLogo")
+	v14.Logo = v14.MainFrame:WaitForChild("Logo")
+	v14.LogoN = v14.Logo:WaitForChild("N")
+	v14.ContainerN = v14.LogoN:WaitForChild("Container")
+	v14.WhiteN = v14.ContainerN:WaitForChild("White")
+	v14.BlackN = v14.ContainerN:WaitForChild("Black")
+	v14.LogoG = v14.Logo:WaitForChild("G")
+	v14.ContainerG = v14.LogoG:WaitForChild("Container")
+	v14.WhiteG = v14.ContainerG:WaitForChild("White")
+	v14.BlackG = v14.ContainerG:WaitForChild("Black")
+	v14._blur = Instance.new("BlurEffect")
+	v14._connection = nil
+	v14._chosen_device = nil
+	v14._chicken_footer = v_u_11.new()
+	v14._glowy_background = v_u_10.new("LoadingScreen")
+	v14:_Init()
+	return v14
+end
+function v_u_12.Activate(p15) -- name: Activate
+	-- upvalues: (copy) v_u_5, (copy) v_u_4
+	p15.LoadingScreen.Parent = v_u_5.LocalPlayer:WaitForChild("PlayerGui")
+	p15._blur.Parent = v_u_4
+end
+function v_u_12.PlayLogoAnimation(p16, p17) -- name: PlayLogoAnimation
+	-- upvalues: (copy) v_u_7
+	local v18 = typeof(p17) == "number"
+	local v19 = "Argument 1 invalid, expected a number, got " .. tostring(p17)
+	assert(v18, v19)
+	p16:_ResetLogo()
+	p16.Logo.Visible = true
+	local v20 = Instance.new("Sound")
+	v20.SoundId = "rbxassetid://6384899588"
+	v20.Volume = 1
+	v20.Parent = script
+	v20:Play()
+	v_u_7:AddItem(v20, 20)
+	p16:_SpiralAnimation(p17)
+end
+function v_u_12.SplitLogo(p_u_21) -- name: SplitLogo
+	-- upvalues: (copy) v_u_6
+	p_u_21.Logo:TweenPosition(UDim2.new(0.5, 0, 1, 0), "In", "Back", 0.75, true)
+	p_u_21.LogoN:TweenPosition(UDim2.new(-0.5, 0, 0.5, 0), "InOut", "Sine", 1.5, true)
+	p_u_21.LogoG:TweenPosition(UDim2.new(1.5, 0, 0.5, 0), "InOut", "Sine", 1.5, true)
+	v_u_6(0, 100, 2, function(p22)
+		-- upvalues: (copy) p_u_21
+		local v23 = (0 + 720 * (p22 / 100) ^ 2) % 360
+		p_u_21.LogoN.Rotation = -v23
+		p_u_21.LogoG.Rotation = v23
+	end)
+end
+function v_u_12.SetProgress(p24, p25, p26) -- name: SetProgress
+	local v27 = typeof(p25) == "number"
+	local v28 = "Argument 1 invalid, expected a number, got " .. tostring(p25)
+	assert(v27, v28)
+	local v29 = typeof(p26) == "number"
+	local v30 = "Argument 2 invalid, expected a number, got " .. tostring(p26)
+	assert(v29, v30)
+	local v31 = UDim2.new(1, 0, p25, 0)
+	local v32 = UDim2.new(1, 0, 1 - p25, 0)
+	p24.WhiteN:TweenSize(v31, "Out", "Quint", p26, true)
+	p24.BlackN:TweenSize(v32, "Out", "Quint", p26, true)
+	p24.WhiteG:TweenSize(v31, "Out", "Quint", p26, true)
+	p24.BlackG:TweenSize(v32, "Out", "Quint", p26, true)
+end
+function v_u_12.PickDevice(p33, p34) -- name: PickDevice
+	-- upvalues: (copy) v_u_2
+	local v35 = typeof(p34) == "table"
+	local v36 = "Argument 1 invalid, expected a table, got " .. tostring(p34)
+	assert(v35, v36)
+	p33.Device.Position = UDim2.new(0.5, 0, -0.5, 0)
+	p33.Device:TweenPosition(UDim2.new(0.5, 0, 0.5, 0), "Out", "Quint", 1, true)
+	p33.Device.Visible = true
+	p33.DesktopButton.Visible = table.find(p34, "Desktop")
+	p33.ConsoleButton.Visible = table.find(p34, "Console")
+	p33.MobileButton.Visible = table.find(p34, "Mobile")
+	local v37 = v_u_2
+	local v38
+	if p33.ConsoleButton.Visible then
+		v38 = p33.ConsoleButton or nil
+	else
+		v38 = nil
+	end
+	v37.SelectedObject = v38
+	local v39 = p33.DeviceSelected:Wait()
+	v_u_2.SelectedObject = nil
+	p33.Device.Visible = false
+	return v39
+end
+function v_u_12.PreRequireClient(p40) -- name: PreRequireClient
+	-- upvalues: (copy) v_u_7
+	p40.GameLogo.Visible = true
+	p40.GameLogo.Size = UDim2.new(1, 0, 1, 0)
+	p40.GameLogo:TweenSize(UDim2.new(0.6, 0, 0.6, 0), "Out", "Back", 0.5, true)
+	local v41 = Instance.new("Sound")
+	v41.SoundId = "rbxassetid://8483887957"
+	v41.Volume = 1
+	v41.Parent = script
+	v41:Play()
+	v_u_7:AddItem(v41, 20)
+	wait(0.5)
+end
+function v_u_12.Close(p_u_42) -- name: Close
+	-- upvalues: (copy) v_u_1, (copy) v_u_6
+	p_u_42._connection:Disconnect()
+	workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+	p_u_42.MainFrame.Active = false
+	p_u_42.GameLogo:TweenSize(UDim2.new(0, 0, 0, 0), "In", "Quint", 1.5, true)
+	p_u_42.GameLogo:TweenPosition(UDim2.new(0.5, 0, 1, 0), "In", "Quint", 1.5, true)
+	v_u_1.Remotes.Data.LoadingScreenDone:FireServer()
+	p_u_42._chicken_footer:Hide()
+	p_u_42._glowy_background:SetEnabled(false)
+	wait(0.5)
+	v_u_6(0, 100, 2, function(p43)
+		-- upvalues: (copy) p_u_42
+		local v44 = 1 - (1 - p43 / 100) ^ 3
+		p_u_42.GameLogo.ImageTransparency = (p43 / 100) ^ 3
+		p_u_42._blur.Size = 56 * (1 - v44)
+	end)
+	p_u_42:Destroy()
+end
+function v_u_12.Update(p45, _) -- name: Update
+	local v46 = tick() * 2 % 6.283185307179586
+	local v47 = math.sin(v46) * 0.05
+	local v48 = v46 - 0.7853981633974483
+	local v49 = math.sin(v48) * 0.05
+	p45.ContainerN.Position = UDim2.new(0.5, 0, v47 + 0.5, 0)
+	p45.ContainerG.Position = UDim2.new(0.5, 0, v49 + 0.5, 0)
+end
+function v_u_12.Destroy(p50) -- name: Destroy
+	p50._blur:Destroy()
+	p50._chicken_footer:Destroy()
+	p50._glowy_background:Destroy()
+	p50.LoadingScreen:Destroy()
+	p50.DeviceSelected:Destroy()
+end
+function v_u_12._ClientAlert(_) -- name: _ClientAlert
+	-- upvalues: (copy) v_u_5
+	v_u_5.LocalPlayer:WaitForChild("ClientAlert"):FireServer()
+end
+function v_u_12._ChooseDevice(p51, p52) -- name: _ChooseDevice
+	p51._chosen_device = p52
+	for _, v53 in pairs({ "Desktop", "Mobile", "Console" }) do
+		p51[v53 .. "Button"].Chosen.Visible = v53 == p51._chosen_device
+		p51[v53 .. "Button"].Icon.ImageColor3 = v53 == p51._chosen_device and Color3.fromRGB(60, 226, 31) or Color3.fromRGB(255, 255, 255)
+	end
+	p51.ConfirmDeviceButton.Visible = true
+end
+function v_u_12._SpiralAnimation(p_u_54, p55) -- name: _SpiralAnimation
+	-- upvalues: (copy) v_u_6
+	local v56 = typeof(p55) == "number"
+	local v57 = "Argument 1 invalid, expected a number, got " .. tostring(p55)
+	assert(v56, v57)
+	p_u_54.LogoN:TweenPosition(UDim2.new(0.5, 0, 0.5, 0), "Out", "Quint", p55 * 1.5, true)
+	p_u_54.LogoG:TweenPosition(UDim2.new(0.5, 0, 0.5, 0), "Out", "Quint", p55 * 1.5, true)
+	v_u_6(0, 100, 1.667 / p55, function(p58)
+		-- upvalues: (copy) p_u_54
+		local v59 = 1 - (p58 / 100 - 1) ^ 2
+		local v60 = (math.sqrt(v59) * 540 + 180) % 360
+		p_u_54.Logo.Rotation = v60
+		p_u_54.LogoN.Rotation = -v60
+		p_u_54.LogoG.Rotation = -v60
+	end)
+end
+function v_u_12._ResetLogo(p61) -- name: _ResetLogo
+	p61.LogoN.Position = UDim2.new(-1, 0, 0.5, 0)
+	p61.LogoG.Position = UDim2.new(2, 0, 0.5, 0)
+	p61.WhiteN.Size = UDim2.new(1, 0, 0, 0)
+	p61.BlackN.Size = UDim2.new(1, 0, 1, 0)
+	p61.WhiteG.Size = UDim2.new(1, 0, 0, 0)
+	p61.BlackG.Size = UDim2.new(1, 0, 1, 0)
+end
+function v_u_12._Setup(p62) -- name: _Setup
+	-- upvalues: (copy) v_u_8
+	p62._blur.Name = "LoadingScreen"
+	p62._blur.Size = 56
+	p62._chicken_footer:Show()
+	p62._chicken_footer:EnableTimer()
+	p62._chicken_footer:EnableFunFacts()
+	p62._chicken_footer:SetStatus("Loading")
+	p62._chicken_footer:SetParent(p62.MainFrame)
+	p62._glowy_background:SetParent(p62.MainFrame)
+	p62._glowy_background:SetEnabled(true, true)
+	p62.GameLogo.Image = v_u_8.IS_ACTIVE and v_u_8.EVENT_DETAILS.LOADING_SCREEN_LOGO or p62.GameLogo.Image
+end
+function v_u_12._Init(p_u_63) -- name: _Init
+	-- upvalues: (copy) v_u_3
+	p_u_63.DesktopButton.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_63
+		p_u_63:_ChooseDevice("Desktop")
+	end)
+	p_u_63.MobileButton.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_63
+		p_u_63:_ChooseDevice("Mobile")
+	end)
+	p_u_63.ConsoleButton.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_63
+		p_u_63:_ChooseDevice("Console")
+	end)
+	p_u_63.ConfirmDeviceButton.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_63
+		p_u_63.DeviceSelected:Fire(p_u_63._chosen_device)
+	end)
+	p_u_63._connection = v_u_3.RenderStepped:Connect(function()
+		workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
+	end)
+	p_u_63:_Setup()
+	p_u_63:_ResetLogo()
+	task.defer(p_u_63._ClientAlert, p_u_63)
+end
+return v_u_12._new()

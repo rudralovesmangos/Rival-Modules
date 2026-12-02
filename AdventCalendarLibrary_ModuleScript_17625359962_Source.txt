@@ -1,0 +1,28 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = require(v1.Modules.CONSTANTS)
+local v_u_3 = require(v1.Modules.ServerOsTime)
+require(v1.Modules.Utility)
+local v_u_9 = {
+	["IS_ACTIVE"] = false,
+	["VERSION"] = 4,
+	["START_TIME"] = not v2.IS_STUDIO and 1765515600 or os.time(),
+	["Rewards"] = {},
+	["NumRewards"] = 0,
+	["GetTimeUntilRefresh"] = function(_) -- name: GetTimeUntilRefresh
+		-- upvalues: (copy) v_u_3
+		local v4 = v_u_3:GetRounded() / 86400
+		return math.ceil(v4) * 86400 - v_u_3:GetRounded()
+	end,
+	["GetReward"] = function(_, p5) -- name: GetReward
+		-- upvalues: (copy) v_u_3, (copy) v_u_9
+		local v6 = (v_u_3:Get() - v_u_9.START_TIME) / 86400
+		local v7 = math.floor(v6) + 1 + (p5 or 0)
+		for _, v8 in pairs(v_u_9.Rewards) do
+			if v8.Day ~= v7 then
+				continue
+			end
+			return v8, v7
+		end
+	end
+}
+return v_u_9

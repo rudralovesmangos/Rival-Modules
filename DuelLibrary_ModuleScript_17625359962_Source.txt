@@ -1,0 +1,1387 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+local v3 = require(v1.Modules.SeasonLibrary)
+require(v1.Modules.EventLibrary)
+local v_u_4 = require(v1.Modules.ServerOsTime)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = {
+	Color3.fromRGB(255, 50, 50),
+	Color3.fromRGB(255, 150, 0),
+	Color3.fromRGB(255, 215, 0),
+	Color3.fromRGB(100, 255, 50),
+	Color3.fromRGB(0, 150, 255),
+	Color3.fromRGB(161, 53, 255),
+	Color3.fromRGB(255, 140, 244)
+}
+local v_u_50 = {
+	["MAX_TEAMS"] = 0,
+	["EMPTY_TEAM_COLOR"] = Color3.fromRGB(127, 127, 127),
+	["APRIL_FOOLS_QUEUES"] = { "ltm_easyexploits_2v2", "ltm_easyexploits_3v3" },
+	["NEW_MAP_RELEASE_DURATION"] = 1209600,
+	["Teams"] = {},
+	["TeamsByID"] = {},
+	["MapDifficulties"] = {},
+	["Maps"] = {},
+	["MapTags"] = {},
+	["MapOrder"] = {},
+	["HiddenMapOrder"] = {},
+	["PlaySourceTypes"] = {},
+	["PlaySources"] = {},
+	["PlaySourceOrder"] = {},
+	["MatchmakingQueues"] = {},
+	["MatchmakingQueueOrder"] = {},
+	["MatchmakingQueueDuelLogicToQueueName"] = {},
+	["MatchmakingQueueDisplayNameToQueueName"] = {},
+	["ArcadeModes"] = {},
+	["ArcadeModeOrder"] = {},
+	["ArcadeModeByPlaceID"] = {},
+	["_assigned_color_count"] = 0,
+	["_arcade_mode_display_names"] = nil,
+	["_arcade_mode_display_name_to_arcade_name"] = nil,
+	["GetArcadeModeDisplayNames"] = function(p7) -- name: GetArcadeModeDisplayNames
+		if not p7._arcade_mode_display_names then
+			p7._arcade_mode_display_names = {}
+			p7._arcade_mode_display_name_to_arcade_name = {}
+			for _, v8 in pairs(p7.ArcadeModeOrder) do
+				local v9 = p7.ArcadeModes[v8].DisplayName
+				local v10 = p7._arcade_mode_display_names
+				local v11 = p7.ArcadeModes[v8].DisplayName
+				table.insert(v10, v11)
+				p7._arcade_mode_display_name_to_arcade_name[v9] = v8
+			end
+		end
+		return p7._arcade_mode_display_names, p7._arcade_mode_display_name_to_arcade_name
+	end,
+	["GetTeamColor"] = function(p12, p13, p14, p15) -- name: GetTeamColor
+		return p13 and p12.TeamsByID[p13] and p12.TeamsByID[p13][p15 or "Color"] or (p14 or p12.EMPTY_TEAM_COLOR)
+	end,
+	["GetMaps"] = function(p16, p17, p18, p19, p20) -- name: GetMaps
+		-- upvalues: (copy) v_u_5
+		local v21 = p16.PlaySources[p19]
+		local v22
+		if v21 then
+			v22 = v21.MapPool
+		else
+			v22 = v21
+		end
+		local v23 = v21 and v21.IsRigidMapPool
+		if v23 then
+			local v24
+			if p20 then
+				if v21 then
+					v24 = v21.Type == "ArcadeMode"
+				else
+					v24 = v21
+				end
+			else
+				v24 = p20
+			end
+			v23 = not v24
+		end
+		if p20 then
+			p20 = not v23
+		end
+		if v22 then
+			v22 = {}
+			for _, v25 in pairs(v22) do
+				if not p16:IsMapReleased(v25) then
+					continue
+				end
+				table.insert(v22, v25)
+			end
+		end
+		if not p20 and v22 then
+			return v_u_5:CloneTable(v22)
+		end
+		if v21 then
+			v21 = v21.Type == "ArcadeMode"
+		end
+		local v26 = {}
+		for v27, v28 in pairs(p16.Maps) do
+			if v28.IsHidden or not p16:IsMapReleased(v27) then
+				continue
+			end
+			local v29
+			if p20 then
+				v29 = p20
+			elseif v28.MinimumPlayersRequired <= p17 then
+				v29 = not v28.DontAutomaticallyAddToMapPools
+			else
+				v29 = false
+			end
+			if v29 and (p18 <= v28.MaximumTeamsSupported and (not v21 or v28.SupportsArcadeMode)) then
+				table.insert(v26, v27)
+			else
+				if not (v29 and (v21 and p20)) then
+					continue
+				end
+				table.insert(v26, v27)
+			end
+		end
+		for _, v30 in pairs(v22 or {}) do
+			if table.find(v26, v30) then
+				continue
+			end
+			table.insert(v26, v30)
+		end
+		return v26
+	end,
+	["GetFirstQueueNameByDuelLogic"] = function(p31, p32) -- name: GetFirstQueueNameByDuelLogic
+		for _, v33 in pairs(p31.PlaySourceOrder) do
+			if p31.PlaySources[v33].DuelLogic ~= p32 then
+				continue
+			end
+			return v33
+		end
+	end,
+	["IsMapReleased"] = function(p34, p35) -- name: IsMapReleased
+		-- upvalues: (copy) v_u_4
+		return not p34.Maps[p35].ReleaseTime or v_u_4:Get() >= p34.Maps[p35].ReleaseTime
+	end,
+	["GetReleasedMapOrder"] = function(p36) -- name: GetReleasedMapOrder
+		local v37 = {}
+		for _, v38 in pairs(p36.MapOrder) do
+			if not p36:IsMapReleased(v38) then
+				continue
+			end
+			table.insert(v37, v38)
+		end
+		return v37
+	end,
+	["SortMaps"] = function(p39, p40, p41) -- name: SortMaps
+		-- upvalues: (copy) v_u_4, (copy) v_u_5
+		local v42 = p39.Maps[p40]
+		local v43 = p39.Maps[p41]
+		local v44 = v_u_4:Get() < (v42.ReleaseTime or 0) + p39.NEW_MAP_RELEASE_DURATION
+		local v45 = v_u_4:Get() < (v43.ReleaseTime or 0) + p39.NEW_MAP_RELEASE_DURATION
+		local v46 = v44 and (v42.ReleaseTime or 0) or -1
+		local v47 = v45 and (v43.ReleaseTime or 0) or -1
+		if v46 == v47 then
+			local v48 = p39.MapDifficulties[v42.Difficulty].Value
+			local v49 = p39.MapDifficulties[v43.Difficulty].Value
+			if v48 == v49 then
+				return v_u_5:StringLessThan(p40, p41)
+			else
+				return v48 < v49
+			end
+		else
+			return v47 < v46
+		end
+	end
+}
+local function v59(p51, p52, p53, p54, p55, p56) -- name: add_team
+	-- upvalues: (copy) v_u_50
+	local v57 = {
+		["TeamIndex"] = p51,
+		["TeamID"] = utf8.char(p51),
+		["TeamName"] = p52,
+		["Logo"] = p53 or "",
+		["Color"] = p54,
+		["PadColor"] = p55,
+		["PadColor2"] = p56
+	}
+	v_u_50.Teams[v57.TeamIndex] = v57
+	v_u_50.TeamsByID[v57.TeamID] = v57
+	local v58 = v_u_50
+	v58.MAX_TEAMS = v58.MAX_TEAMS + 1
+end
+v59(1, "Sensei Global", "rbxassetid://97418037278150", Color3.fromRGB(255, 215, 0), Color3.fromRGB(163, 135, 51), Color3.fromRGB(194, 161, 61))
+v59(2, "Nosniy Inc.", "rbxassetid://114213660098262", Color3.fromRGB(116, 61, 255), Color3.fromRGB(125, 74, 162), Color3.fromRGB(180, 115, 255))
+v59(3, "Neko Labs", "rbxassetid://126657764282293", Color3.fromRGB(0, 150, 255), Color3.fromRGB(74, 112, 161), Color3.fromRGB(0, 115, 191))
+local v60 = {
+	["Value"] = 0,
+	["Color"] = nil,
+	["Color"] = Color3.fromRGB(60, 60, 60)
+}
+v_u_50.MapDifficulties.None = v60
+local v61 = {
+	["Value"] = 1,
+	["Color"] = nil,
+	["Color"] = Color3.fromRGB(100, 255, 50)
+}
+v_u_50.MapDifficulties.Easy = v61
+local v62 = {
+	["Value"] = 2,
+	["Color"] = nil,
+	["Color"] = Color3.fromRGB(255, 215, 0)
+}
+v_u_50.MapDifficulties.Medium = v62
+local v63 = {
+	["Value"] = 3,
+	["Color"] = nil,
+	["Color"] = Color3.fromRGB(255, 50, 50)
+}
+v_u_50.MapDifficulties.Hard = v63
+local v64 = {
+	["Value"] = 4,
+	["Color"] = nil,
+	["Color"] = Color3.fromRGB(255, 255, 255)
+}
+v_u_50.MapDifficulties.Secret = v64
+local v65, v66 = Color3.fromRGB(255, 50, 50)
+local v67 = {
+	["Name"] = "tag_newrelease",
+	["DisplayName"] = "NEW RELEASE",
+	["Color"] = nil,
+	["SecondaryColor"] = nil,
+	["Color"] = v65,
+	["SecondaryColor"] = v66 or Color3.fromRGB(255, 255, 255)
+}
+v_u_50.MapTags.tag_newrelease = v67
+local v68 = {
+	["Name"] = "tag_experimental",
+	["DisplayName"] = "Experimental",
+	["Color"] = nil,
+	["SecondaryColor"] = nil,
+	["Color"] = Color3.fromRGB(44, 255, 248),
+	["SecondaryColor"] = Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
+}
+v_u_50.MapTags.tag_experimental = v68
+local function v85(p69, p70, p71, p72, p73, _, p74, p75, p76, p77, p78, p79, p80, p81) -- name: add_map
+	-- upvalues: (copy) v_u_50, (copy) v_u_2
+	local v82 = {
+		["IsHidden"] = nil,
+		["ReleaseTime"] = nil,
+		["Image"] = nil,
+		["Description"] = nil,
+		["Difficulty"] = nil,
+		["MinimumPlayersRequired"] = 1,
+		["MaximumTeamsSupported"] = nil,
+		["ShuffleSpawnsUniversally"] = nil,
+		["DontAutomaticallyAddToMapPools"] = nil,
+		["SupportsArcadeMode"] = nil,
+		["Creators"] = nil,
+		["Contributors"] = nil,
+		["MapTag"] = nil,
+		["PlaySources"] = nil,
+		["IsHidden"] = p69,
+		["ReleaseTime"] = p70,
+		["Image"] = p72,
+		["Description"] = p81,
+		["Difficulty"] = p73,
+		["MaximumTeamsSupported"] = p74,
+		["ShuffleSpawnsUniversally"] = p75,
+		["DontAutomaticallyAddToMapPools"] = p76,
+		["SupportsArcadeMode"] = p77,
+		["Creators"] = p78 or {},
+		["Contributors"] = p79 or {},
+		["MapTag"] = p80,
+		["PlaySources"] = {}
+	}
+	v_u_50.Maps[p71] = v82
+	local v83 = v_u_50.HiddenMapOrder
+	table.insert(v83, p71)
+	if not v82.IsHidden or v_u_2.IS_TESTING_SERVER then
+		local v84 = v_u_50.MapOrder
+		table.insert(v84, p71)
+	end
+end
+v85(nil, 1766548800, "Village", "rbxassetid://78458667507109", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil)
+v85(nil, 1766548800, "Iceberg", "rbxassetid://110713820813038", "Medium", 1, 2, nil, nil, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Backrooms", "rbxassetid://78425568447137", "Easy", 1, 2, nil, nil, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Arena", "rbxassetid://108088064658436", "Easy", 1, 2, nil, nil, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Dimension", "rbxassetid://78851598956506", "Hard", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil)
+v85(nil, nil, "Bridge", "rbxassetid://110835255645526", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil)
+v85(nil, 1777003200, "Museum", "rbxassetid://80495049076353", "Medium", 5, 3, nil, nil, true, { "GreatGuyBoom" }, nil)
+v85(nil, nil, "Graveyard", "rbxassetid://129215409539945", "Medium", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil)
+v85(nil, 1777003200, "Studio", "rbxassetid://113589926222762", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil)
+v85(nil, nil, "Playground", "rbxassetid://133164748672681", "Easy", 1, 2, nil, nil, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Splash", "rbxassetid://73768743857232", "Medium", 1, 2, nil, nil, nil, { "Nosniy" }, nil)
+v85(nil, 1770958800, "Chess", "rbxassetid://88015580366583", "Easy", 1, 2, nil, nil, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Construction", "rbxassetid://92127692376940", "Hard", 1, 2, nil, nil, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Station", "rbxassetid://118067445717885", "Medium", 1, 2, nil, nil, true, { "Nosniy" }, { "GreatGuyBoom" })
+v85(nil, nil, "Onyx", "rbxassetid://103965007372841", "Hard", 1, 3, nil, nil, nil, { "ShadowTrojan" }, nil)
+v85(nil, nil, "Crossroads", "rbxassetid://137051465958454", "Medium", 1, 3, true, nil, nil, { "ShadowTrojan" }, nil)
+v85(nil, nil, "Docks", "rbxassetid://118450909242865", "Medium", 1, 2, nil, nil, true, { "Nosniy" }, nil)
+v85(nil, 1777003200, "Westown", "rbxassetid://77717157639300", "Medium", 1, 2, nil, nil, true, { "Nosniy" }, nil)
+v85(nil, nil, "Big Arena", "rbxassetid://86783307295205", "Easy", 5, 3, nil, nil, true, { "Nosniy" }, nil)
+v85(nil, nil, "Big Onyx", "rbxassetid://102960591046810", "Hard", 5, 3, nil, nil, nil, { "ShadowTrojan" }, nil)
+v85(nil, nil, "Big Splash", "rbxassetid://129106276364955", "Medium", 5, 3, nil, nil, true, { "Nosniy" }, nil)
+v85(nil, nil, "Big Backrooms", "rbxassetid://70941797176675", "Easy", 5, 3, nil, nil, true, { "Nosniy" }, nil)
+v85(nil, nil, "Big Crossroads", "rbxassetid://73141606762048", "Medium", 5, 3, true, nil, true, { "ShadowTrojan" }, nil)
+v85(nil, nil, "Big Graveyard", "rbxassetid://93673011647821", "Medium", 5, 3, true, nil, true, { "GreatGuyBoom" }, nil)
+v85(nil, 1770958800, "Big Station", "rbxassetid://115320285934414", "Medium", 5, 3, true, nil, true, { "GreatGuyBoom" }, nil)
+v85(nil, nil, "Shooting Range", "rbxassetid://80094199312443", "Easy", 9, 2, nil, nil, true, { "Nosniy" }, nil)
+v85(nil, nil, "Battleground", "rbxassetid://102473488579867", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, { "ShadowTrojan" })
+v85(nil, 1782446400, "Sandbox", "rbxassetid://129581948881572", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, { "ShadowTrojan" })
+v85(nil, nil, "Legacy Backrooms", "rbxassetid://16780257607", "Secret", 1, 2, nil, true, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Legacy Big Splash", "rbxassetid://112550674762781", "Secret", 1, 2, nil, true, true, { "Nosniy" }, nil)
+v85(nil, nil, "Legacy Splash", "rbxassetid://77611360382000", "Secret", 1, 2, nil, true, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Legacy Docks", "rbxassetid://17619338260", "Secret", 1, 2, nil, true, true, { "Nosniy" }, nil)
+v85(nil, nil, "Legacy Onyx", "rbxassetid://73585862572119", "Secret", 1, 2, nil, true, nil, { "ShadowTrojan" }, nil)
+v85(nil, nil, "Legacy Crossroads", "rbxassetid://75089226416040", "Secret", 1, 2, nil, true, nil, { "ShadowTrojan" }, nil)
+v85(nil, nil, "Legacy Battleground", "rbxassetid://92092855485574", "Secret", 1, 2, nil, true, nil, { "ShadowTrojan" }, nil)
+v85(nil, nil, "Legacy Sandbox", "rbxassetid://84468237347412", "Secret", 1, 2, nil, nil, nil, { "ShadowTrojan" }, nil)
+v85(nil, nil, "Baseplate", "rbxassetid://70533987337950", "Secret", 1, 3, nil, true, nil, nil, nil)
+v85(true, nil, "Boss Arena", "rbxassetid://75072389675461", "Secret", 1, 3, nil, true, nil, { "Nosniy" }, nil)
+v85(true, nil, "Obby", "rbxassetid://84725536967912", "Secret", 1, 3, nil, true, nil, { "Nosniy" }, nil)
+v85(true, nil, "Zombie Tower", "rbxassetid://129926572026365", "Secret", 1, 1, nil, true, nil, { "Nosniy", "GreatGuyBoom" }, nil)
+v85(true, nil, "Gargoyle Tower", "rbxassetid://127402825315980", "Secret", 1, 1, nil, true, nil, { "Nosniy", "GreatGuyBoom" }, nil)
+v85(true, nil, "Spleef", "rbxassetid://92639076087223", "Secret", 1, 1, nil, true, nil, { "Nosniy" }, nil)
+v85(nil, nil, "Gate", "rbxassetid://93979105537133", "Easy", 1, 2, nil, nil, nil, { "ShadowTrojan" }, nil, "tag_experimental")
+v85(nil, nil, "Brawl", "rbxassetid://106729414106780", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil, "tag_experimental")
+v85(nil, 1795226400, "Clash", "rbxassetid://82319377523431", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil, "tag_experimental")
+v85(nil, 1795831200, "Delta", "rbxassetid://106566753520466", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil, "tag_experimental")
+v85(nil, 1796436000, "Split", "rbxassetid://123209181809384", "Easy", 1, 2, nil, nil, nil, { "GreatGuyBoom" }, nil, "tag_experimental")
+if v_u_2.IS_TESTING_SERVER then
+	v85(nil, nil, "Front", "rbxassetid://110072622389604", "None", 1, 3, nil, nil, nil, nil, nil, "tag_experimental")
+	v85(nil, nil, "Skyscraper", "rbxassetid://110072622389604", "None", 1, 3, nil, nil, nil, nil, nil, "tag_experimental")
+end
+v_u_50.PlaySourceTypes.MatchmakingQueue = {}
+v_u_50.PlaySourceTypes.ArcadeMode = {}
+local function v_u_88(p86) -- name: verify_map_pool
+	-- upvalues: (copy) v_u_50
+	if p86 then
+		for v87 = #p86, 1, -1 do
+			if v_u_50.Maps[p86[v87]] then
+				continue
+			end
+			table.remove(p86, v87)
+		end
+		return p86
+	end
+end
+local function v89() -- name: iaf
+	-- upvalues: (copy) v_u_5
+	return v_u_5:IsAprilFoolsGamemodesEnabled()
+end
+local function v_u_104(p90, p91, p92, p93, p94, p95, p96) -- name: add_play_source
+	-- upvalues: (copy) v_u_50, (copy) v_u_6, (copy) v_u_88
+	local v97 = v_u_50.PlaySourceTypes[p90]
+	assert(v97)
+	local v98 = not v_u_50.PlaySourceTypes[p91]
+	assert(v98)
+	v_u_50._assigned_color_count = v_u_50._assigned_color_count % #v_u_6 + 1
+	local v99 = {
+		["Type"] = p90,
+		["DisplayName"] = p93,
+		["DuelLogic"] = p92,
+		["DatabaseInfo"] = p94,
+		["IsRigidMapPool"] = p95,
+		["MapPool"] = v_u_88(p96),
+		["AssignedColor"] = v_u_6[v_u_50._assigned_color_count]
+	}
+	v_u_50.PlaySources[p91] = v99
+	local v100 = v_u_50.PlaySourceOrder
+	table.insert(v100, p91)
+	if v99.Type ~= "MatchmakingQueue" or v99.DatabaseInfo.CanBeStartedFromClient then
+		local v101
+		if v99.Type == "MatchmakingQueue" then
+			v101 = v_u_50:GetMaps(v99.DatabaseInfo.NumTeams * v99.DatabaseInfo.PlayersPerTeam, v99.DatabaseInfo.NumTeams, p91)
+		elseif v99.Type == "ArcadeMode" then
+			v101 = v_u_50:GetMaps(nil, nil, p91)
+		else
+			v101 = assert(false, "???")
+		end
+		for _, v102 in pairs(v101 or {}) do
+			local v103 = v_u_50.Maps[v102].PlaySources
+			table.insert(v103, p91)
+		end
+	end
+end
+local function v126(p105, p106, p107, p108, p109, p110, p_u_111, p112, p_u_113, p114, p115, p116, p117, p118, p119, p120, p121) -- name: add_queue
+	-- upvalues: (copy) v_u_2, (copy) v_u_5, (copy) v_u_50, (copy) v_u_104
+	local v122 = p105 and p105 < 0 and (1 / 0) or p105
+	local v124 = {
+		["TerminalsReleaseTime"] = v_u_2.IS_TESTING_SERVER and (not v122 or v122 < (1 / 0)) and 0 or (v122 or 0),
+		["Name"] = p106,
+		["NumTeams"] = p108,
+		["PlayersPerTeam"] = p109,
+		["CanBeStartedFromClient"] = p110,
+		["AreStreaksDisabled"] = function() -- name: AreStreaksDisabled
+			-- upvalues: (copy) p_u_111, (ref) v_u_5, (copy) p_u_113
+			local v123 = not p_u_111 and v_u_5:IsAprilFools()
+			if v123 then
+				v123 = not p_u_113
+			end
+			return v123
+		end,
+		["StatisticsDisabled"] = p112,
+		["IsSafeFromAprilFools"] = p_u_113,
+		["DisplayName"] = p114 or "???",
+		["TitleName"] = p115,
+		["Image"] = p116 or "rbxassetid://18523763487",
+		["Thumbnail"] = p117 or "rbxassetid://117875704523935",
+		["Description"] = p118 or "",
+		["Tooltip"] = p119
+	}
+	v_u_50.MatchmakingQueues[p106] = v124
+	v_u_50.MatchmakingQueueDisplayNameToQueueName[p114] = p106
+	local v125 = v_u_50.MatchmakingQueueOrder
+	table.insert(v125, p106)
+	if p107 then
+		v_u_50.MatchmakingQueueDuelLogicToQueueName[p107] = v_u_50.MatchmakingQueueDuelLogicToQueueName[p107] or v124
+	end
+	v_u_104("MatchmakingQueue", p106, p107, p114, v124, p120, p121)
+end
+v126(-1, "2v2_beginner", nil, 2, 1, true, nil, nil, nil, "Beginner 2v2", "Beginner", nil, "rbxassetid://86693110079054", nil, nil, nil, { "Arena" })
+v126(nil, "1v1", nil, 2, 1, true, nil, nil, nil, "1v1", nil, "rbxassetid://18525954682", "rbxassetid://110648887575668", nil, nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Sandbox",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Gate",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "2v2", nil, 2, 2, true, nil, nil, nil, "2v2", nil, "rbxassetid://18525954682", "rbxassetid://75765063500610", nil, nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Sandbox",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Gate",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "3v3", nil, 2, 3, true, nil, nil, nil, "3v3", nil, "rbxassetid://18525954682", "rbxassetid://115188828715635", nil, nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(nil, "4v4", nil, 2, 4, true, nil, nil, nil, "4v4", nil, "rbxassetid://18525954682", "rbxassetid://78144981625266", nil, nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Docks",
+	"Station",
+	"Big Onyx",
+	"Big Splash",
+	"Big Graveyard",
+	"Battleground",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Split"
+})
+v126(nil, "5v5", nil, 2, 5, true, nil, nil, nil, "5v5", nil, "rbxassetid://18525954682", "rbxassetid://100769223566900", nil, nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Docks",
+	"Big Onyx",
+	"Big Splash",
+	"Big Graveyard",
+	"Shooting Range",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum"
+})
+v126(nil, "ranked_1v1", "Ranked", 2, 1, true, true, nil, true, "Ranked 1v1", "Ranked", "rbxassetid://117835427046796", v3.CurrentSeason.ThumbnailRanked1v1, nil, nil, nil, {
+	"Arena",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Westown",
+	"Studio",
+	"Museum",
+	"Battleground",
+	"Village",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ranked_2v2", "Ranked", 2, 2, true, true, nil, true, "Ranked 2v2", "Ranked", "rbxassetid://117835427046796", v3.CurrentSeason.ThumbnailRanked2v2, nil, nil, nil, {
+	"Arena",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Battleground",
+	"Westown",
+	"Studio",
+	"Museum",
+	"Crossroads",
+	"Village",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ranked_3v3", "Ranked", 2, 3, true, true, nil, true, "Ranked 3v3", "Ranked", "rbxassetid://117835427046796", v3.CurrentSeason.ThumbnailRanked3v3, nil, nil, nil, {
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Battleground",
+	"Big Arena",
+	"Westown",
+	"Museum"
+})
+v126(nil, "ltm_doubletrouble_1v1", "Double Trouble", 2, 1, nil, true, nil, nil, "Double Trouble 1v1", "Double Trouble", "rbxassetid://132073690319347", "rbxassetid://137424181577897", "Dual wield your favorite weapons!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Iceberg",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ltm_doubletrouble", "Double Trouble", 2, 2, nil, true, nil, nil, "Double Trouble 2v2", "Double Trouble", "rbxassetid://132073690319347", "rbxassetid://137424181577897", "Dual wield your favorite weapons!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ltm_doubletrouble_3v3", "Double Trouble", 2, 3, nil, true, nil, nil, "Double Trouble 3v3", "Double Trouble", "rbxassetid://132073690319347", "rbxassetid://137424181577897", "Dual wield your favorite weapons!", nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(nil, "ltm_mirrormatchup_1v1", "Mirror Matchup", 2, 1, nil, true, nil, nil, "Mirror Matchup 1v1", "Mirror Matchup", "rbxassetid://132073690319347", "rbxassetid://105092869907244", "Everyone has to use the same random weapons!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ltm_mirrormatchup_2v2", "Mirror Matchup", 2, 2, nil, true, nil, nil, "Mirror Matchup 2v2", "Mirror Matchup", "rbxassetid://132073690319347", "rbxassetid://105092869907244", "Everyone has to use the same random weapons!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ltm_mirrormatchup_3v3", "Mirror Matchup", 2, 3, nil, true, nil, nil, "Mirror Matchup 3v3", "Mirror Matchup", "rbxassetid://132073690319347", "rbxassetid://105092869907244", "Everyone has to use the same random weapons!", nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(nil, "ltm_easyexploits_2v2", "Easy Exploits", 2, 2, v89, true, nil, nil, "Easy Exploits 2v2", "Easy Exploits", "rbxassetid://132073690319347", "rbxassetid://131530572287607", "Fake cheating \226\128\148 actual cheaters get banned!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ltm_easyexploits_3v3", "Easy Exploits", 2, 3, v89, true, nil, nil, "Easy Exploits 3v3", "Easy Exploits", "rbxassetid://132073690319347", "rbxassetid://131530572287607", "Fake cheating \226\128\148 actual cheaters get banned!", nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(nil, "ltm_limitlessloadout_1v1", "Limitless Loadout", 2, 1, nil, true, nil, nil, "Limitless Loadout 1v1", "Limitless Loadout", "rbxassetid://132073690319347", "rbxassetid://132019868240159", "Equip any weapon in any slot!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ltm_limitlessloadout_2v2", "Limitless Loadout", 2, 2, nil, true, nil, nil, "Limitless Loadout 2v2", "Limitless Loadout", "rbxassetid://132073690319347", "rbxassetid://132019868240159", "Equip any weapon in any slot!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(nil, "ltm_limitlessloadout_3v3", "Limitless Loadout", 2, 3, nil, true, nil, nil, "Limitless Loadout 3v3", "Limitless Loadout", "rbxassetid://132073690319347", "rbxassetid://132019868240159", "Equip any weapon in any slot!", nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(1749182400, "ltm_juggernaut_1v7", "Juggernaut", 2, 4, nil, true, nil, nil, "Juggernaut 1v7", "Juggernaut", "rbxassetid://132073690319347", "rbxassetid://111131964001261", "Will you be the raid boss?", nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Bridge",
+	"Graveyard",
+	"Playground",
+	"Construction",
+	"Onyx",
+	"Dimension",
+	"Iceberg",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio"
+})
+v126(1749787200, "ltm_swiftstandoff_1v1", "Swift Standoff", 2, 1, nil, true, nil, nil, "Swift Standoff 1v1", "Swift Standoff", "rbxassetid://132073690319347", "rbxassetid://97275583028575", "Slash & dash with just 1 bullet in the chamber!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1749787200, "ltm_swiftstandoff_2v2", "Swift Standoff", 2, 2, nil, true, nil, nil, "Swift Standoff 2v2", "Swift Standoff", "rbxassetid://132073690319347", "rbxassetid://97275583028575", "Slash & dash with just 1 bullet in the chamber!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1749787200, "ltm_swiftstandoff_3v3", "Swift Standoff", 2, 3, nil, true, nil, nil, "Swift Standoff 3v3", "Swift Standoff", "rbxassetid://132073690319347", "rbxassetid://97275583028575", "Slash & dash with just 1 bullet in the chamber!", nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(1750392000, "ltm_defaultduel_1v1", "Default Duel", 2, 1, nil, nil, nil, nil, "Default Duel 1v1", "Default Duel", "rbxassetid://132073690319347", "rbxassetid://97514791083427", "A true test of skill \226\128\148 default weapons only!", nil, nil, {
+	"Arena",
+	"Station",
+	"Legacy Backrooms",
+	"Legacy Docks",
+	"Legacy Onyx",
+	"Legacy Crossroads"
+})
+v126(1750392000, "ltm_defaultduel_2v2", "Default Duel", 2, 2, nil, nil, nil, nil, "Default Duel 2v2", "Default Duel", "rbxassetid://132073690319347", "rbxassetid://97514791083427", "A true test of skill \226\128\148 default weapons only!", nil, nil, {
+	"Arena",
+	"Station",
+	"Legacy Backrooms",
+	"Legacy Docks",
+	"Legacy Onyx",
+	"Legacy Crossroads"
+})
+v126(1750392000, "ltm_bunnysniping_2v2", "Bunny Sniping", 2, 2, nil, true, nil, nil, "Bunny Sniping 2v2", "Bunny Sniping", "rbxassetid://132073690319347", "rbxassetid://111836104944441", "Snipe enemies in low gravity!", nil, nil, {
+	"Arena",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Iceberg",
+	"Chess",
+	"Westown",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1750392000, "ltm_bunnysniping_3v3", "Bunny Sniping", 2, 3, nil, true, nil, nil, "Bunny Sniping 3v3", "Bunny Sniping", "rbxassetid://132073690319347", "rbxassetid://81786315504458", "Snipe enemies in low gravity!", nil, nil, {
+	"Arena",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Delta",
+	"Split"
+})
+v126(1750996800, "ltm_tagteam_3v3", "Tag Team", 2, 3, nil, true, nil, nil, "Tag Team 3v3", "Tag Team", "rbxassetid://132073690319347", "rbxassetid://98049823970129", "Sweep the enemy team as your teammates watch you!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Iceberg",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(1750996800, "ltm_tagteam_5v5", "Tag Team", 2, 5, nil, true, nil, nil, "Tag Team 5v5", "Tag Team", "rbxassetid://132073690319347", "rbxassetid://98049823970129", "Sweep the enemy team as your teammates watch you!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Iceberg",
+	"Chess",
+	"Westown",
+	"Museum"
+})
+v126(1751601600, "ltm_chickengames_1v1", "Chicken Game", 2, 1, nil, true, nil, nil, "Chicken Game 1v1", "Chicken Game", "rbxassetid://132073690319347", "rbxassetid://130631351253585", "Red Light \240\159\154\166 Green Light", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1751601600, "ltm_chickengames_2v2", "Chicken Game", 2, 2, nil, true, nil, nil, "Chicken Game 2v2", "Chicken Game", "rbxassetid://132073690319347", "rbxassetid://130631351253585", "Red Light \240\159\154\166 Green Light", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1751601600, "ltm_chickengames_3v3", "Chicken Game", 2, 3, nil, true, nil, nil, "Chicken Game 3v3", "Chicken Game", "rbxassetid://132073690319347", "rbxassetid://130631351253585", "Red Light \240\159\154\166 Green Light", nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(1751601600, "ltm_chickengames_4v4", "Chicken Game", 2, 4, nil, true, nil, nil, "Chicken Game 4v4", "Chicken Game", "rbxassetid://132073690319347", "rbxassetid://130631351253585", "Red Light \240\159\154\166 Green Light", nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Docks",
+	"Big Onyx",
+	"Big Splash",
+	"Station",
+	"Big Graveyard",
+	"Battleground",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Split"
+})
+v126(1752206400, "ltm_rivalsrng_1v1", "RIVALS RNG", 2, 1, nil, true, nil, nil, "RIVALS RNG 1v1", "RIVALS RNG", "rbxassetid://132073690319347", "rbxassetid://77265684173552", "Roll for a random weapon!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1752206400, "ltm_rivalsrng_2v2", "RIVALS RNG", 2, 2, nil, true, nil, nil, "RIVALS RNG 2v2", "RIVALS RNG", "rbxassetid://132073690319347", "rbxassetid://77265684173552", "Roll for a random weapon!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1752206400, "ltm_rivalsrng_3v3", "RIVALS RNG", 2, 3, nil, true, nil, nil, "RIVALS RNG 3v3", "RIVALS RNG", "rbxassetid://132073690319347", "rbxassetid://77265684173552", "Roll for a random weapon!", nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(1752811200, "ltm_headhoncho_3v3", "Head Honcho", 2, 3, nil, true, nil, nil, "Head Honcho 3v3", "Head Honcho", "rbxassetid://132073690319347", "rbxassetid://129701707427431", "Eliminate the rival company\'s leader!", nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Docks",
+	"Big Onyx",
+	"Big Splash",
+	"Big Graveyard",
+	"Shooting Range",
+	"Iceberg",
+	"Big Station",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(1752811200, "ltm_headhoncho_4v4", "Head Honcho", 2, 4, nil, true, nil, nil, "Head Honcho 4v4", "Head Honcho", "rbxassetid://132073690319347", "rbxassetid://129701707427431", "Eliminate the rival company\'s leader!", nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Docks",
+	"Big Onyx",
+	"Big Splash",
+	"Big Graveyard",
+	"Shooting Range",
+	"Iceberg",
+	"Big Station",
+	"Westown",
+	"Museum",
+	"Split"
+})
+v126(1752811200, "ltm_headhoncho_5v5", "Head Honcho", 2, 5, nil, true, nil, nil, "Head Honcho 5v5", "Head Honcho", "rbxassetid://132073690319347", "rbxassetid://111031080770975", "Eliminate the rival company\'s leader!", nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Docks",
+	"Big Onyx",
+	"Big Splash",
+	"Big Graveyard",
+	"Shooting Range",
+	"Iceberg",
+	"Big Station",
+	"Westown",
+	"Museum"
+})
+v126(1753416000, "ltm_hardcoreparkour_1v1", "Hardcore Parkour", 2, 1, nil, true, nil, nil, "Hardcore Parkour 1v1", "Hardcore Parkour", "rbxassetid://132073690319347", "rbxassetid://104911032041491", "Obby but you\'re in RIVALS!", nil, true, { "Obby" })
+v126(1753416000, "ltm_hardcoreparkour_2v2", "Hardcore Parkour", 2, 2, nil, true, nil, nil, "Hardcore Parkour 2v2", "Hardcore Parkour", "rbxassetid://132073690319347", "rbxassetid://104911032041491", "Obby but you\'re in RIVALS!", nil, true, { "Obby" })
+v126(1753416000, "ltm_hardcoreparkour_5v5", "Hardcore Parkour", 2, 5, nil, true, nil, nil, "Hardcore Parkour 5v5", "Hardcore Parkour", "rbxassetid://132073690319347", "rbxassetid://104911032041491", "Obby but you\'re in RIVALS!", nil, true, { "Obby" })
+v126(nil, "1v1v1", nil, 3, 1, nil, true, nil, nil, "1v1v1", nil, "rbxassetid://132073690319347", "rbxassetid://105588944981527", "Classic duels but with 3 teams!", nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Shooting Range",
+	"Onyx",
+	"Big Graveyard",
+	"Station",
+	"Docks",
+	"Crossroads",
+	"Big Onyx",
+	"Iceberg",
+	"Big Station",
+	"Museum",
+	"Westown"
+})
+v126(nil, "2v2v2", nil, 3, 2, nil, true, nil, nil, "2v2v2", nil, "rbxassetid://132073690319347", "rbxassetid://105588944981527", "Classic duels but with 3 teams!", nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Shooting Range",
+	"Oynx",
+	"Big Graveyard",
+	"Station",
+	"Docks",
+	"Crossroads",
+	"Big Onyx",
+	"Iceberg",
+	"Big Station",
+	"Museum",
+	"Westown"
+})
+v126(nil, "3v3v3", nil, 3, 3, nil, true, nil, nil, "3v3v3", nil, "rbxassetid://132073690319347", "rbxassetid://105588944981527", "Classic duels but with 3 teams!", nil, nil, {
+	"Big Arena",
+	"Big Backrooms",
+	"Big Crossroads",
+	"Shooting Range",
+	"Oynx",
+	"Big Graveyard",
+	"Station",
+	"Docks",
+	"Crossroads",
+	"Big Onyx",
+	"Iceberg",
+	"Big Station",
+	"Museum",
+	"Westown"
+})
+v126(nil, "ltm_spleef_8v8", "Spleef", 2, 8, nil, true, nil, nil, "Spleef 8v8", "Spleef", "rbxassetid://132073690319347", "rbxassetid://136079282184880", "Don\'t fall into the chark-infested waters!", nil, true, { "Spleef" })
+v126(-1, "ltm_monstertower_zombietower", "Zombie Tower", 1, 5, true, true, true, nil, "Zombie Tower", "Zombie Tower", "rbxassetid://132073690319347", "rbxassetid://79328971751595", "Can you reach the top?", nil, true, { "Zombie Tower" })
+v126(-1, "ltm_monstertower_zombietower_solo", "Zombie Tower", 1, 1, true, true, true, nil, "SOLO", "Zombie Tower", "rbxassetid://132073690319347", "rbxassetid://79328971751595", "", nil, true, { "Zombie Tower" })
+v126(-1, "ltm_monstertower_gargoyletower", "Gargoyle Tower", 1, 5, true, true, true, nil, "Gargoyle Tower", "Gargoyle Tower", "rbxassetid://132073690319347", "rbxassetid://102542384323553", "There\'s.. more?", nil, true, { "Gargoyle Tower" })
+v126(-1, "ltm_monstertower_gargoyletower_solo", "Gargoyle Tower", 1, 1, true, true, true, nil, "SOLO", "Gargoyle Tower", "rbxassetid://132073690319347", "rbxassetid://102542384323553", "", nil, true, { "Gargoyle Tower" })
+v126(1795226400, "ltm_shieldsurge_1v1", "Shield Surge", 2, 1, nil, true, nil, nil, "Shield Surge 1v1", "Shield Surge", "rbxassetid://132073690319347", "rbxassetid://82297684442457", "Play risky with a recharging shield!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1795226400, "ltm_shieldsurge_2v2", "Shield Surge", 2, 2, nil, true, nil, nil, "Shield Surge 2v2", "Shield Surge", "rbxassetid://132073690319347", "rbxassetid://82297684442457", "Play risky with a recharging shield!", nil, nil, {
+	"Arena",
+	"Backrooms",
+	"Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Dimension",
+	"Village",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Studio",
+	"Brawl",
+	"Clash",
+	"Delta"
+})
+v126(1795226400, "ltm_shieldsurge_3v3", "Shield Surge", 2, 3, nil, true, nil, nil, "Shield Surge 3v3", "Shield Surge", "rbxassetid://132073690319347", "rbxassetid://82297684442457", "Play risky with a recharging shield!", nil, nil, {
+	"Big Arena",
+	"Backrooms",
+	"Crossroads",
+	"Big Crossroads",
+	"Docks",
+	"Splash",
+	"Station",
+	"Construction",
+	"Onyx",
+	"Bridge",
+	"Playground",
+	"Graveyard",
+	"Battleground",
+	"Village",
+	"Iceberg",
+	"Big Station",
+	"Chess",
+	"Westown",
+	"Museum",
+	"Delta",
+	"Split"
+})
+v126(-1, "evt_senseibot", "Boss Battle", 1, 1, nil, true, true, true, "Sensei Bot", "Sensei Bot", "rbxassetid://132073690319347", "rbxassetid://110648887575668", nil, nil, true, { "Boss Arena" })
+v126(-1, "evt_nosniybot", "Boss Battle", 1, 1, nil, true, true, true, "Nosniy Bot", "Nosniy Bot", "rbxassetid://132073690319347", "rbxassetid://110648887575668", nil, nil, true, { "Boss Arena" })
+local function v138(p127, p128, p129, p130, p131, p132, p133) -- name: add_arcade_mode
+	-- upvalues: (copy) v_u_50, (copy) v_u_104
+	local v134 = {
+		["Name"] = p127,
+		["DisplayName"] = p129,
+		["Thumbnail"] = p130,
+		["Description"] = p131,
+		["PlaceID"] = p132
+	}
+	v_u_50.ArcadeModes[p127] = v134
+	local v135 = v_u_50.ArcadeModeByPlaceID
+	local v136 = v134.PlaceID
+	v135[tostring(v136)] = v134
+	local v137 = v_u_50.ArcadeModeOrder
+	table.insert(v137, p127)
+	v_u_104("ArcadeMode", p127, p128, p129, v134, true, p133)
+end
+v138("arc_gungame", "Gun Game", "Gun Game", "rbxassetid://126712308378143", "Race to the final weapon to win!", v_u_2.ARCADE_GUNGAME_PLACE_ID, {
+	"Big Crossroads",
+	"Shooting Range",
+	"Station",
+	"Big Arena",
+	"Big Backrooms",
+	"Big Graveyard",
+	"Big Splash",
+	"Docks",
+	"Iceberg",
+	"Big Station",
+	"Westown",
+	"Museum"
+})
+v138("arc_teamdeathmatch", "Deathmatch", "Team Deathmatch", "rbxassetid://117499628913182", "The team with the most points wins!", v_u_2.ARCADE_TEAMDEATHMATCH_PLACE_ID, {
+	"Big Crossroads",
+	"Shooting Range",
+	"Station",
+	"Big Arena",
+	"Big Backrooms",
+	"Big Graveyard",
+	"Big Splash",
+	"Docks",
+	"Iceberg",
+	"Chess",
+	"Big Station",
+	"Westown",
+	"Museum"
+})
+v138("arc_freeforall", "Deathmatch", "Free For All", "rbxassetid://86903206151694", "The player with the most points wins!", v_u_2.ARCADE_FREEFORALL_PLACE_ID, {
+	"Big Crossroads",
+	"Shooting Range",
+	"Station",
+	"Big Arena",
+	"Big Backrooms",
+	"Big Graveyard",
+	"Big Splash",
+	"Docks",
+	"Iceberg",
+	"Big Station",
+	"Westown"
+})
+return v_u_50

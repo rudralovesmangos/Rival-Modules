@@ -1,0 +1,2039 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+local v_u_3 = require(v1.Modules.CosmeticLibrary)
+local v4 = require(v1.Modules.CurrencyLibrary)
+local v5 = require(v1.Modules.SeasonLibrary)
+local v6 = require(v1.Modules.EventLibrary)
+local v_u_7 = require(v1.Modules.ShopLibrary)
+local v_u_8 = require(v1.Modules.ItemLibrary)
+require(v1.Modules.Utility)
+local v_u_9 = {
+	["\\"] = true,
+	["|"] = true,
+	[" "] = true,
+	["q"] = true,
+	["w"] = true,
+	["e"] = true,
+	["r"] = true,
+	["t"] = true,
+	["y"] = true,
+	["u"] = true,
+	["i"] = true,
+	["o"] = true,
+	["p"] = true,
+	["a"] = true,
+	["s"] = true,
+	["d"] = true,
+	["f"] = true,
+	["g"] = true,
+	["h"] = true,
+	["j"] = true,
+	["k"] = true,
+	["l"] = true,
+	["z"] = true,
+	["x"] = true,
+	["c"] = true,
+	["v"] = true,
+	["b"] = true,
+	["n"] = true,
+	["m"] = true,
+	["1"] = true,
+	["2"] = true,
+	["3"] = true,
+	["4"] = true,
+	["5"] = true,
+	["6"] = true,
+	["7"] = true,
+	["8"] = true,
+	["9"] = true,
+	["0"] = true,
+	["`"] = true,
+	["-"] = true,
+	["="] = true,
+	["["] = true,
+	["]"] = true,
+	[";"] = true,
+	["\'"] = true,
+	[","] = true,
+	["."] = true,
+	["/"] = true,
+	["~"] = true,
+	["!"] = true,
+	["@"] = true,
+	["#"] = true,
+	["$"] = true,
+	["%"] = true,
+	["^"] = true,
+	["&"] = true,
+	["*"] = true,
+	["("] = true,
+	[")"] = true,
+	["_"] = true,
+	["+"] = true,
+	["{"] = true,
+	["}"] = true,
+	[":"] = true,
+	["\""] = true,
+	["<"] = true,
+	[">"] = true,
+	["?"] = true
+}
+local v_u_51 = {
+	["NUM_KEY_BUNDLES"] = 5,
+	["NUM_EVENT_CURRENCY_BUNDLES"] = 5,
+	["GIFT_REWARD_DATA"] = "Bubbles",
+	["BATTLE_PASS_LEVELS"] = {
+		"BattlePassLevels1",
+		"BattlePassLevels5",
+		"BattlePassLevels10",
+		"BattlePassLevels20",
+		"BattlePassLevels30",
+		"BattlePassLevels40",
+		"BattlePassLevels50",
+		"BattlePassLevels60",
+		"BattlePassLevels70"
+	},
+	["MAX_GIFTING_NOTE_CHARACTER_COUNT"] = 128,
+	["VIDEO_AD_REWARDS_ENABLED"] = true,
+	["VIDEO_AD_REWARDS_MAX_SCALE_FACTOR"] = 2,
+	["VIDEO_ADS_SHOP_OFFER_PLACEMENT_ID"] = v_u_2.IS_TESTING_SERVER and 539056999862972 or 329421439571920,
+	["MAX_FREE_WEAPON_TRIALS_PER_DAY"] = 5,
+	["VIDEO_ADS_WEAPON_TRIAL_PLACEMENT_ID"] = v_u_2.IS_TESTING_SERVER and 711043139604582 or 755928445335559,
+	["MAX_BILLBOARD_VIDEO_ADS_PER_DAY"] = 2,
+	["BILLBOARD_KEYS_REWARD_DATA"] = {
+		["Name"] = "Key",
+		["Quantity"] = 1
+	},
+	["BILLBOARD_WRAPS_REWARD_DATA"] = {
+		["Name"] = "Brimstone",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	},
+	["BILLBOARD_KEYS_VIDEO_AD_PLACEMENT_ID"] = v_u_2.IS_TESTING_SERVER and 329647288529142 or 118857322168446,
+	["BILLBOARD_WRAPS_VIDEO_AD_PLACEMENT_ID"] = v_u_2.IS_TESTING_SERVER and 842581759201595 or 345653440933702,
+	["SUPER_STARTER_BUNDLE_OFFER_DURATION"] = 604800,
+	["Gamepasses"] = {},
+	["Products"] = {},
+	["Bundles"] = {},
+	["CosmeticBundlesOrder"] = {},
+	["Gifts"] = {},
+	["GiftOrder"] = {},
+	["VideoAdRewards"] = {},
+	["UGCs"] = {},
+	["UGCAssetIDToName"] = {},
+	["UGCOrder"] = {},
+	["UGCMilestones"] = {},
+	["UGCMilestoneOrder"] = {},
+	["GetGiftRewardRobuxSpentRequirement"] = function(_, p10) -- name: GetGiftRewardRobuxSpentRequirement
+		local v11 = 25 + 25 * p10
+		return math.min(500, v11)
+	end,
+	["GetGamepassName"] = function(p12, p13) -- name: GetGamepassName
+		for v14, v15 in pairs(p12.Gamepasses) do
+			if p13 ~= v15.GamepassID then
+				continue
+			end
+			return v14
+		end
+	end,
+	["GetProductName"] = function(p16, p17) -- name: GetProductName
+		for v18, v19 in pairs(p16.Products) do
+			if p17 ~= v19.ProductID then
+				continue
+			end
+			return v18
+		end
+	end,
+	["GetBundleByProductID"] = function(_, p20) -- name: GetBundleByProductID
+		-- upvalues: (copy) v_u_51
+		for v21, v22 in pairs(v_u_51.Bundles) do
+			if v22.ProductID ~= p20 then
+				continue
+			end
+			return v21
+		end
+	end,
+	["GetBundleContainingReward"] = function(_, p23) -- name: GetBundleContainingReward
+		-- upvalues: (copy) v_u_51
+		for v24, v25 in pairs(v_u_51.Bundles) do
+			for _, v26 in pairs(v25.Rewards) do
+				if v26.Name ~= p23 then
+					continue
+				end
+				return v24
+			end
+		end
+	end,
+	["GetStandardWeaponBundleWeapons"] = function(_) -- name: GetStandardWeaponBundleWeapons
+		-- upvalues: (copy) v_u_7, (copy) v_u_2, (copy) v_u_8
+		local v27 = {}
+		for _, v28 in pairs(v_u_7:GetReleasedOwnableWeapons(v_u_2.WEAPON_EARLY_ACCESS_TIME_OFFSET, v_u_7.OwnableWeaponsAlphabetized)) do
+			if table.find(v_u_2.DEFAULT_WEAPONS, v28) or (v_u_8.Items[v28].Status ~= "Standard" or not v_u_7.Weapons[v28].KeyPrice) then
+				continue
+			end
+			table.insert(v27, v28)
+		end
+		return v27
+	end,
+	["SanitizeGiftNote"] = function(p29, p30) -- name: SanitizeGiftNote
+		-- upvalues: (copy) v_u_9
+		if typeof(p30) ~= "string" or #p30 == 0 then
+			return nil
+		end
+		local v31 = #p30
+		local v32 = p29.MAX_GIFTING_NOTE_CHARACTER_COUNT
+		local v33 = math.min(v31, v32)
+		local v34 = string.sub(p30, 1, v33)
+		local v35 = ""
+		for v36 = 1, #v34 do
+			local v37 = string.sub(v34, v36, v36)
+			v35 = v35 .. (not v_u_9[string.lower(v37)] and "#" or v37)
+		end
+		return v35
+	end,
+	["GetNextUGCMilestone"] = function(p38, p39) -- name: GetNextUGCMilestone
+		for v40, v41 in pairs(p38.UGCMilestoneOrder) do
+			local v42 = p38.UGCMilestones[v41]
+			if v42.PurchaseRequirement <= p39 then
+				continue
+			end
+			local v43 = p38.UGCMilestoneOrder[v40 - 1]
+			local v44
+			if v43 then
+				v44 = p38.UGCMilestones[v43]
+			else
+				v44 = nil
+			end
+			return v42, v44
+		end
+	end,
+	["GetNumVideoAdsForFreeWeaponTrial"] = function(_, p45) -- name: GetNumVideoAdsForFreeWeaponTrial
+		-- upvalues: (copy) v_u_8, (copy) v_u_7
+		local v46 = v_u_8.Items[p45]
+		local v47 = v_u_7:IsWeaponReleased(p45)
+		if v47 then
+			v47 = v_u_7.Weapons[p45].KeyPrice
+		end
+		if not v46 or (v46.Status ~= "Standard" or not v47) then
+			return nil
+		end
+		local v48 = v47 / 7.5
+		local v49 = math.floor(v48)
+		return math.max(2, v49)
+	end,
+	["GetNumVideoAdsForBillboardReward"] = function(_, p50) -- name: GetNumVideoAdsForBillboardReward
+		return 3 + 1 * p50
+	end
+}
+v_u_51.Gamepasses.StandardWeaponsBundle = {
+	["GamepassID"] = 838203071,
+	["DisplayName"] = "Standard Weapons Bundle",
+	["StaticRobuxPrice"] = 999,
+	["BundleName"] = nil
+}
+v_u_51.Gamepasses.ClassicBundle = {
+	["GamepassID"] = 838160059,
+	["DisplayName"] = "Classic Bundle",
+	["StaticRobuxPrice"] = 1149,
+	["BundleName"] = nil
+}
+v_u_51.Gamepasses.HeavyDutyBundle = {
+	["GamepassID"] = 838198043,
+	["DisplayName"] = "Heavy Duty Bundle",
+	["StaticRobuxPrice"] = 1899,
+	["BundleName"] = nil
+}
+v_u_51.Gamepasses.ExogunBundle = {
+	["GamepassID"] = 838087219,
+	["DisplayName"] = "Exogun Bundle",
+	["StaticRobuxPrice"] = 649,
+	["BundleName"] = nil
+}
+v_u_51.Gamepasses.MedkitBundle = {
+	["GamepassID"] = 837904767,
+	["DisplayName"] = "Medkit Bundle",
+	["StaticRobuxPrice"] = 249,
+	["BundleName"] = nil
+}
+v_u_51.Gamepasses.StarterBundle = {
+	["GamepassID"] = 839491390,
+	["DisplayName"] = "Starter Bundle",
+	["StaticRobuxPrice"] = 49,
+	["BundleName"] = nil
+}
+v_u_51.Gamepasses.EnergyBundle = {
+	["GamepassID"] = 977061826,
+	["DisplayName"] = "Energy Bundle",
+	["StaticRobuxPrice"] = 1299,
+	["BundleName"] = nil
+}
+v_u_51.Gamepasses.RPGBundle = {
+	["GamepassID"] = 1162134376,
+	["DisplayName"] = "RPG Bundle",
+	["StaticRobuxPrice"] = 124,
+	["BundleName"] = nil
+}
+local function v59(p52, p53, p54, p55) -- name: add_product
+	-- upvalues: (copy) v_u_51
+	local v56 = {
+		["Name"] = p52,
+		["ProductID"] = p53,
+		["DisplayName"] = p54
+	}
+	for v57, v58 in pairs(p55 or {}) do
+		v56[v57] = v58
+	end
+	v_u_51.Products[p52] = v56
+end
+v59("RefreshTasks", 1852077788, "Refresh Daily Tasks")
+v59("DailySkin1Common", 1852078966, "Common Skin #1")
+v59("DailySkin1Rare", 1852080069, "Rare Skin #1")
+v59("DailySkin1Legendary", 1852068440, "Legendary Skin #1")
+v59("DailySkin2Common", 1857673571, "Common Skin #2")
+v59("DailySkin2Rare", 1857673748, "Rare Skin #2")
+v59("DailySkin2Legendary", 1857673858, "Legendary Skin #2")
+v59("DailySkin3Common", 2151911761, "Common Skin #3")
+v59("DailySkin3Rare", 2151911909, "Rare Skin #3")
+v59("DailySkin3Legendary", 2151912016, "Legendary Skin #3")
+v59("DailySkin4Common", 2151912274, "Common Skin #4")
+v59("DailySkin4Rare", 2151912453, "Rare Skin #4")
+v59("DailySkin4Legendary", 2151912592, "Legendary Skin #4")
+v59("DailySkin5Common", 2151912371, "Common Skin #5")
+v59("DailySkin5Rare", 2151912504, "Rare Skin #5")
+v59("DailySkin5Legendary", 2151912645, "Legendary Skin #5")
+v59("VideoAdRewardShopOffer", v_u_2.IS_TESTING_SERVER and 3328255161 or 3322045009, "Video Ad Reward - Shop Offer")
+v59("VideoAdRewardPlayWithReward", v_u_2.IS_TESTING_SERVER and 3592874068 or 3592870962, "Video Ad Reward - Play With Reward")
+v59("VideoAdRewardWeaponTrial", v_u_2.IS_TESTING_SERVER and 3592920078 or 3592919946, "Video Ad Reward - Free Weapon Trial")
+v59("VideoAdRewardBillboardKeys", v_u_2.IS_TESTING_SERVER and 3592980242 or 3592980112, "Video Ad Reward - Billboard Keys")
+v59("VideoAdRewardBillboardWraps", v_u_2.IS_TESTING_SERVER and 3592980378 or 3592980464, "Video Ad Reward - Billboard Wraps")
+v59("BattlePassLevels1", 3406958794, "+1 Season Pass Level", {
+	["BattlePassLevelIncrement"] = 1
+})
+v59("BattlePassLevels5", 3406958927, "+5 Season Pass Levels", {
+	["BattlePassLevelIncrement"] = 5
+})
+v59("BattlePassLevels10", 3406959039, "+10 Season Pass Levels", {
+	["BattlePassLevelIncrement"] = 10
+})
+v59("BattlePassLevels20", 3406959143, "+20 Season Pass Levels", {
+	["BattlePassLevelIncrement"] = 20
+})
+v59("BattlePassLevels30", 3406962774, "+30 Season Pass Levels", {
+	["BattlePassLevelIncrement"] = 30
+})
+v59("BattlePassLevels40", 3406959259, "+40 Season Pass Levels", {
+	["BattlePassLevelIncrement"] = 40
+})
+v59("BattlePassLevels50", 3406962880, "+50 Season Pass Levels", {
+	["BattlePassLevelIncrement"] = 50
+})
+v59("BattlePassLevels60", 3406963062, "+60 Season Pass Levels", {
+	["BattlePassLevelIncrement"] = 60
+})
+v59("BattlePassLevels70", 3406959434, "+70 Season Pass Levels", {
+	["BattlePassLevelIncrement"] = 70
+})
+local function v_u_73(p60, p61, p62, p63, p64, p65, p66, p67) -- name: add_bundle
+	-- upvalues: (copy) v_u_51
+	for _, v68 in pairs(p65) do
+		local v69 = v68.Name
+		assert(v69)
+	end
+	local v70 = {
+		["Type"] = p60,
+		["DisplayName"] = p62,
+		["ProductID"] = p63,
+		["GamepassName"] = p64,
+		["Rewards"] = p65,
+		["BubbleText"] = p66
+	}
+	for v71, v72 in pairs(p67 or {}) do
+		v70[v71] = v72
+	end
+	v_u_51.Bundles[p61] = v70
+	if p64 then
+		v_u_51.Gamepasses[p64].BundleName = p61
+	end
+end
+v_u_73("Currency", "keybundle_1", "Key Bundle", 1851594490, nil, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 10
+	}
+})
+v_u_73("Currency", "keybundle_2", "Mega Key Bundle", 1851594599, nil, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 40
+	},
+	{
+		["Name"] = "Charm Capsule",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	}
+})
+v_u_73("Currency", "keybundle_3", "Super Key Bundle", 1851594741, nil, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 90
+	},
+	{
+		["Name"] = "Charm Capsule",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 3
+	},
+	{
+		["Name"] = "Wrap Box 3",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	},
+	{
+		["Name"] = "Mini Key",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	}
+})
+v_u_73("Currency", "keybundle_4", "Ultra Key Bundle", 1851594902, nil, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 450
+	},
+	{
+		["Name"] = "Charm Capsule",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 15
+	},
+	{
+		["Name"] = "Wrap Box 3",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 5
+	},
+	{
+		["Name"] = "Mini Key",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 5
+	},
+	{
+		["Name"] = "Luxurious",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 2
+	},
+	{
+		["Name"] = "Opulent",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	},
+	{
+		["Name"] = "Enerkey Rifle",
+		["Weapon"] = "Energy Rifle"
+	}
+})
+v_u_73("Currency", "keybundle_5", "Legendary Key Bundle", 1851595031, nil, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 1100
+	},
+	{
+		["Name"] = "Charm Capsule",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 40
+	},
+	{
+		["Name"] = "Wrap Box 3",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 15
+	},
+	{
+		["Name"] = "Mini Key",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 15
+	},
+	{
+		["Name"] = "Luxurious",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 5
+	},
+	{
+		["Name"] = "Opulent",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 3
+	},
+	{
+		["Name"] = "Enerkey Pistols",
+		["Weapon"] = "Energy Pistols"
+	},
+	{
+		["Name"] = "Skin Case 3",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 1
+	}
+})
+if v6.IS_ACTIVE then
+	local v74 = v4.Info.EventCurrency.DisplayName
+	v_u_73("Currency", "eventcurrencybundle_1", v74 .. " Bundle", 2155532324, nil, {
+		{
+			["Name"] = "EventCurrency",
+			["Quantity"] = 100
+		}
+	})
+	v_u_73("Currency", "eventcurrencybundle_2", "Mega " .. v74 .. " Bundle", 2155532405, nil, {
+		{
+			["Name"] = "EventCurrency",
+			["Quantity"] = 400
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 1,
+			["Name"] = v6.SPECIAL_LOOTBOX_VARIETY
+		}
+	})
+	v_u_73("Currency", "eventcurrencybundle_3", "Super " .. v74 .. " Bundle", 2155532505, nil, {
+		{
+			["Name"] = "EventCurrency",
+			["Quantity"] = 900
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 3,
+			["Name"] = v6.SPECIAL_LOOTBOX_VARIETY
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 1,
+			["Name"] = v6.CURRENCY_BUNDLE_CHARM
+		}
+	})
+	v_u_73("Currency", "eventcurrencybundle_4", "Ultra " .. v74 .. " Bundle", 2155532614, nil, {
+		{
+			["Name"] = "EventCurrency",
+			["Quantity"] = 4500
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 15,
+			["Name"] = v6.SPECIAL_LOOTBOX_VARIETY
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 5,
+			["Name"] = v6.CURRENCY_BUNDLE_CHARM
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 2,
+			["Name"] = v6.CURRENCY_BUNDLE_WRAP
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 1,
+			["Name"] = v6.CURRENCY_BUNDLE_FINISHER
+		}
+	})
+	v_u_73("Currency", "eventcurrencybundle_5", "Legendary " .. v74 .. " Bundle", 2155532697, nil, {
+		{
+			["Name"] = "EventCurrency",
+			["Quantity"] = 11000
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 30,
+			["Name"] = v6.SPECIAL_LOOTBOX_VARIETY
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 15,
+			["Name"] = v6.CURRENCY_BUNDLE_CHARM
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 6,
+			["Name"] = v6.CURRENCY_BUNDLE_WRAP
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 3,
+			["Name"] = v6.CURRENCY_BUNDLE_FINISHER
+		},
+		{
+			["Name"] = v6.CURRENCY_BUNDLE_SKIN,
+			["Weapon"] = v_u_3.Cosmetics[v6.CURRENCY_BUNDLE_SKIN].ItemName
+		},
+		{
+			["Name"] = nil,
+			["Weapon"] = "IsRandom",
+			["Quantity"] = 1,
+			["Name"] = v6.SPECIAL_LOOTBOX_SKINS
+		}
+	})
+end
+v_u_73("Product", "superstarter_bundle", "Super Starter Bundle", 3710468157, nil, {
+	{
+		["Name"] = "Plasma Wildcat",
+		["Weapon"] = "Wildcat"
+	},
+	{
+		["Name"] = "Wildcat"
+	},
+	{
+		["Name"] = "Spray"
+	},
+	{
+		["Name"] = "Chainsaw"
+	},
+	{
+		["Name"] = "Flashbang"
+	},
+	{
+		["Name"] = "Key",
+		["Quantity"] = 25
+	}
+}, "x15 VALUE")
+v_u_73("Gamepass", "starter_bundle", "Starter Bundle", nil, "StarterBundle", {
+	{
+		["Name"] = "Standard Weapon Crate",
+		["Quantity"] = 1
+	},
+	{
+		["Name"] = "Shorty"
+	},
+	{
+		["Name"] = "Too Shorty",
+		["Weapon"] = "Shorty"
+	},
+	{
+		["Name"] = "Paint",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Emoji: Nauseated",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Stiff",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Key",
+		["Quantity"] = 10
+	}
+}, "x12 VALUE")
+v_u_73("Gamepass", "standardweapons_bundle", "Standard Weapons Bundle", nil, "StandardWeaponsBundle", {
+	{
+		["Name"] = "Disco",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Mini Disco Ball",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Boogie",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Wrap Box",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 5
+	},
+	{
+		["Name"] = "Charm Capsule",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 10
+	},
+	{
+		["Name"] = "Key",
+		["Quantity"] = 15
+	}
+}, "x3 VALUE")
+v_u_73("Gamepass", "classic_bundle", "Classic Bundle", nil, "ClassicBundle", {
+	{
+		["Name"] = "Paintball Gun"
+	},
+	{
+		["Name"] = "Slingshot"
+	},
+	{
+		["Name"] = "Trowel"
+	},
+	{
+		["Name"] = "Subspace Tripmine"
+	},
+	{
+		["Name"] = "Classic",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Mini Ban Hammer",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "OOF",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Wrap Box",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 10
+	},
+	{
+		["Name"] = "Charm Capsule",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 20
+	},
+	{
+		["Name"] = "Key",
+		["Quantity"] = 40
+	}
+}, "x7 VALUE")
+v_u_73("Gamepass", "heavyduty_bundle", "Heavy Duty Bundle", nil, "HeavyDutyBundle", {
+	{
+		["Name"] = "Grenade Launcher"
+	},
+	{
+		["Name"] = "Minigun"
+	},
+	{
+		["Name"] = "Flamethrower"
+	},
+	{
+		["Name"] = "Magma",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Explosion",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Ignite",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Wrap Box",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 10
+	},
+	{
+		["Name"] = "Charm Capsule",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 20
+	},
+	{
+		["Name"] = "Key",
+		["Quantity"] = 40
+	}
+}, "x4 VALUE")
+v_u_73("Gamepass", "exogun_bundle", "Exogun Bundle", nil, "ExogunBundle", {
+	{
+		["Name"] = "Exogun"
+	},
+	{
+		["Name"] = "Wondergun",
+		["Weapon"] = "Exogun"
+	},
+	{
+		["Name"] = "Nebula",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Alien Head",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Low Gravity",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Wrap Box",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 15
+	},
+	{
+		["Name"] = "Key",
+		["Quantity"] = 20
+	}
+}, "x4 VALUE")
+v_u_73("Gamepass", "medkit_bundle", "Medkit Bundle", nil, "MedkitBundle", {
+	{
+		["Name"] = "Medkit"
+	},
+	{
+		["Name"] = "Briefcase",
+		["Weapon"] = "Medkit"
+	},
+	{
+		["Name"] = "Aurum",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "First Aid",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Heartbeat",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Wrap Box",
+		["Weapon"] = "IsRandom",
+		["Quantity"] = 15
+	},
+	{
+		["Name"] = "Key",
+		["Quantity"] = 20
+	}
+}, "x10 VALUE")
+v_u_73("Gamepass", "energy_bundle", "Energy Bundle", nil, "EnergyBundle", {
+	{
+		["Name"] = "Energy Rifle"
+	},
+	{
+		["Name"] = "Energy Pistols"
+	},
+	{
+		["Name"] = "Apex Rifle",
+		["Weapon"] = "Energy Rifle"
+	},
+	{
+		["Name"] = "Apex Pistols",
+		["Weapon"] = "Energy Pistols"
+	},
+	{
+		["Name"] = ".dll",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Energy Cell",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Beacon",
+		["Weapon"] = "IsUniversal"
+	}
+}, "x5 VALUE")
+v_u_73("Gamepass", "rpg_bundle", "RPG Bundle", nil, "RPGBundle", {
+	{
+		["Name"] = "RPG"
+	},
+	{
+		["Name"] = "Pencil Launcher",
+		["Weapon"] = "RPG"
+	},
+	{
+		["Name"] = "Emoji: Nerd",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Cardboard",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Erased",
+		["Weapon"] = "IsUniversal"
+	},
+	{
+		["Name"] = "Key",
+		["Quantity"] = 5
+	}
+}, "x3 VALUE")
+if v5.CurrentSeason.BattlePassActive then
+	v_u_73("Product", "seasonpass_bundle", "Season Bundle", 3406969974, nil, {
+		{
+			["Name"] = "Prime Season Pass"
+		},
+		{
+			["Name"] = "Prime Nametag"
+		}
+	}, "<s>" .. utf8.char(57346) .. " 724</s>", {
+		["BattlePassMaxPassTrackNum"] = 2,
+		["UnlockNowDisplayName"] = "Prime Season Pass",
+		["UnlockNowWeaponStatusUIEffect"] = "Prime"
+	})
+	v_u_73("Product", "deluxeseasonpass_bundle", "Deluxe Season Bundle", 3406992213, nil, {
+		{
+			["Name"] = "Prime Season Pass"
+		},
+		{
+			["Name"] = "Contraband Nametag"
+		},
+		{
+			["Name"] = "Season Pass Level",
+			["Quantity"] = nil,
+			["Quantity"] = v5.SEASON_PASS_LEVELS_IN_SEASON_BUNDLE
+		},
+		{
+			["Name"] = "Prime Goodie Bag",
+			["Quantity"] = 10,
+			["Weapon"] = "IsRandom"
+		},
+		{
+			["Name"] = nil,
+			["Quantity"] = 1,
+			["Weapon"] = nil,
+			["Name"] = v5.CurrentSeason.ContrabandBundleSkinName,
+			["Weapon"] = v_u_3.Cosmetics[v5.CurrentSeason.ContrabandBundleSkinName].ItemName
+		},
+		{
+			["Name"] = nil,
+			["Quantity"] = 1,
+			["Weapon"] = "IsUniversal",
+			["Name"] = v5.CurrentSeason.ContrabandBundleWrapName
+		},
+		{
+			["Name"] = nil,
+			["Quantity"] = 1,
+			["Weapon"] = "IsUniversal",
+			["Name"] = v5.CurrentSeason.ContrabandBundleCharmName
+		},
+		{
+			["Name"] = nil,
+			["Quantity"] = 1,
+			["Weapon"] = "IsUniversal",
+			["Name"] = v5.CurrentSeason.ContrabandBundleFinisherName
+		},
+		{
+			["Name"] = nil,
+			["Quantity"] = 1,
+			["Name"] = v5.CurrentSeason.ContrabandBundleEmoteName
+		}
+	}, "<s>" .. utf8.char(57346) .. " 2,499</s>", {
+		["BattlePassMaxPassTrackNum"] = 2,
+		["BattlePassLevelIncrement"] = nil,
+		["BattlePassLevelIncrement"] = v5.SEASON_PASS_LEVELS_IN_SEASON_BUNDLE
+	})
+end
+local function v89(p75, p76, p77, p78, p79, p80) -- name: add_cosmetic_bundle
+	-- upvalues: (copy) v_u_3, (copy) v_u_73, (copy) v_u_51
+	for _, v81 in pairs(p80) do
+		v_u_3:ExternallySetCosmeticDescription(v81[3].Name, string.format(p75 and "Used to be included in the %s" or "Included in the %s", p77))
+	end
+	if not p75 then
+		local v82 = {}
+		local v83 = {}
+		for _, v84 in pairs(p80) do
+			local v85 = v84[3]
+			table.insert(v82, v85)
+			if not v84[1] then
+				continue
+			end
+			local v86 = v84[1]
+			table.insert(v83, v86)
+			local v87 = Enum.InfoType.Product
+			table.insert(v83, v87)
+		end
+		v_u_73("Product", p76, p77, p78, nil, v82, nil, {
+			["IsCosmeticBundle"] = true,
+			["RewardsWithIndividualProductIDs"] = nil,
+			["SetRobuxTextArgs"] = nil,
+			["GiftProductID"] = nil,
+			["RewardsWithIndividualProductIDs"] = p80,
+			["SetRobuxTextArgs"] = v83,
+			["GiftProductID"] = p79
+		})
+		local v88 = v_u_51.CosmeticBundlesOrder
+		table.insert(v88, p76)
+	end
+end
+v89(nil, "pixel_bundle", "Pixel Bundle", 3535136080, 2146952782, {
+	{
+		3535139215,
+		3535796474,
+		{
+			["Name"] = "Pixel Burst",
+			["Weapon"] = "Burst Rifle"
+		}
+	},
+	{
+		3535139428,
+		3535796544,
+		{
+			["Name"] = "Pixel Handgun",
+			["Weapon"] = "Handgun"
+		}
+	},
+	{
+		3535139535,
+		3535796623,
+		{
+			["Name"] = "Pixel Katana",
+			["Weapon"] = "Katana"
+		}
+	},
+	{
+		3535139628,
+		3535796722,
+		{
+			["Name"] = "Pixel Flashbang",
+			["Weapon"] = "Flashbang"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Geometric",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "EZ",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Pixel Coins",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Coin Block"
+		}
+	}
+})
+v89(nil, "balloon_bundle", "Balloon Bundle", 3535217450, 3535800297, {
+	{
+		3535217737,
+		3535800345,
+		{
+			["Name"] = "Balloon Launcher",
+			["Weapon"] = "Grenade Launcher"
+		}
+	},
+	{
+		3535217775,
+		3535800399,
+		{
+			["Name"] = "Paintballoon Gun",
+			["Weapon"] = "Paintball Gun"
+		}
+	},
+	{
+		3535217832,
+		3535800453,
+		{
+			["Name"] = "Balloon Bow",
+			["Weapon"] = "Bow"
+		}
+	},
+	{
+		3535217904,
+		3535800531,
+		{
+			["Name"] = "Balloon Axe",
+			["Weapon"] = "Battle Axe"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Balloon Dog",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Red Rubber",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Inflate",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Whimsical"
+		}
+	}
+})
+v89(nil, "nostalgia_bundle", "Nostalgia Bundle", 3535218231, 3535800586, {
+	{
+		3535218275,
+		3535800641,
+		{
+			["Name"] = "Ban Hammer",
+			["Weapon"] = "Maul"
+		}
+	},
+	{
+		3535218311,
+		3535800699,
+		{
+			["Name"] = "Rocket Launcher",
+			["Weapon"] = "RPG"
+		}
+	},
+	{
+		3535218352,
+		3535800924,
+		{
+			["Name"] = "Hyperlaser Guns",
+			["Weapon"] = "Energy Pistols"
+		}
+	},
+	{
+		3535218430,
+		3535800959,
+		{
+			["Name"] = "Linked Sword",
+			["Weapon"] = "Katana"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Happy Home",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "The Heights",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Dematerialize",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Illumina Storm"
+		}
+	}
+})
+for _, v90 in pairs({
+	{
+		3535218018,
+		3535801045,
+		{
+			["Name"] = "Beloved Bow",
+			["Weapon"] = "Bow"
+		}
+	},
+	{
+		3535218067,
+		3535801071,
+		{
+			["Name"] = "Broken Hearts",
+			["Weapon"] = "Daggers"
+		}
+	},
+	{
+		3535218104,
+		3535801113,
+		{
+			["Name"] = "Cuddle Bomb",
+			["Weapon"] = "Grenade"
+		}
+	},
+	{
+		3535218148,
+		3535801142,
+		{
+			["Name"] = "Box of Chocolates",
+			["Weapon"] = "Medkit"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Pierced Heart",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Heartfelt",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Poof",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Tango"
+		}
+	}
+}) do
+	v_u_3:ExternallySetCosmeticDescription(v90[3].Name, string.format("Used to be included in the %s", "Lovely Bundle"))
+end
+for _, v91 in pairs({
+	{
+		3549289473,
+		3549289668,
+		{
+			["Name"] = "Rainbowthrower",
+			["Weapon"] = "Flamethrower"
+		}
+	},
+	{
+		3549289501,
+		3549289722,
+		{
+			["Name"] = "Lucky Horseshoe",
+			["Weapon"] = "Slingshot"
+		}
+	},
+	{
+		3549289534,
+		3549289757,
+		{
+			["Name"] = "Caladbolg",
+			["Weapon"] = "Knife"
+		}
+	},
+	{
+		3549289575,
+		3549289804,
+		{
+			["Name"] = "Pot o\' Keys",
+			["Weapon"] = "Subspace Tripmine"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Four-Leaf Clover",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Clovers",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Leprechaunify",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Step Dancing"
+		}
+	}
+}) do
+	v_u_3:ExternallySetCosmeticDescription(v91[3].Name, string.format("Used to be included in the %s", "Lucky Bundle"))
+end
+v89(nil, "prop_bundle", "Prop Bundle", 3580412457, 3580412891, {
+	{
+		3580412515,
+		3580412913,
+		{
+			["Name"] = "Extinguisher",
+			["Weapon"] = "Flamethrower"
+		}
+	},
+	{
+		3580412541,
+		3580412953,
+		{
+			["Name"] = "Toaster",
+			["Weapon"] = "Daggers"
+		}
+	},
+	{
+		3580412562,
+		3580412985,
+		{
+			["Name"] = "Street Sign",
+			["Weapon"] = "Battle Axe"
+		}
+	},
+	{
+		3580412593,
+		3580413018,
+		{
+			["Name"] = "Pizza Box",
+			["Weapon"] = "Satchel"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Pencil",
+			["Weapon"] = "Knife"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Box TV",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "TV Error",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Goofy Brawl",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Scoot"
+		}
+	}
+})
+v89(nil, "pirate_bundle", "Pirate Bundle", 3605561386, 3605561751, {
+	{
+		3605561596,
+		3605561781,
+		{
+			["Name"] = "Kraken Sniper",
+			["Weapon"] = "Sniper"
+		}
+	},
+	{
+		3605561621,
+		3605561802,
+		{
+			["Name"] = "Cannon Shorty",
+			["Weapon"] = "Shorty"
+		}
+	},
+	{
+		3605561673,
+		3605561828,
+		{
+			["Name"] = "Pirate Hook",
+			["Weapon"] = "Fists"
+		}
+	},
+	{
+		3605561690,
+		3605561892,
+		{
+			["Name"] = "Ship In A Bottle",
+			["Weapon"] = "Molotov"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Cutlass",
+			["Weapon"] = "Katana"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Long Lost Treasure",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Dutchman",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Spectralized",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "X Marks The Spot"
+		}
+	}
+})
+for _, v92 in pairs({
+	{
+		3716730830,
+		3716731473,
+		{
+			["Name"] = "Batblade",
+			["Weapon"] = "Gunblade"
+		}
+	},
+	{
+		3716730904,
+		3716731518,
+		{
+			["Name"] = "Slingshotula",
+			["Weapon"] = "Slingshot"
+		}
+	},
+	{
+		3716730996,
+		3716731590,
+		{
+			["Name"] = "Karambat",
+			["Weapon"] = "Knife"
+		}
+	},
+	{
+		3716731074,
+		3716731685,
+		{
+			["Name"] = "Batnade",
+			["Weapon"] = "Grenade"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Bat Wing",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Bat Flock",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Become Bat",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Take Flight"
+		}
+	}
+}) do
+	v_u_3:ExternallySetCosmeticDescription(v92[3].Name, string.format("Used to be included in the %s", "Bat Bundle"))
+end
+v89(nil, "gothic_bundle", "Gothic Bundle", 3730458313, 3730458490, {
+	{
+		3730458391,
+		3730458584,
+		{
+			["Name"] = "Gothic Rifle",
+			["Weapon"] = "Assault Rifle"
+		}
+	},
+	{
+		3730458403,
+		3730458617,
+		{
+			["Name"] = "Gothic Exogun",
+			["Weapon"] = "Exogun"
+		}
+	},
+	{
+		3730458418,
+		3730458634,
+		{
+			["Name"] = "Gothic Knife",
+			["Weapon"] = "Knife"
+		}
+	},
+	{
+		3730458440,
+		3730458673,
+		{
+			["Name"] = "Gothic Horn",
+			["Weapon"] = "War Horn"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Gothic Pickaxe",
+			["Weapon"] = "Scythe"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Gothic Ring",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Black Iron",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Finial",
+			["Weapon"] = "IsUniversal"
+		}
+	},
+	{
+		nil,
+		nil,
+		{
+			["Name"] = "Gothstar"
+		}
+	}
+})
+local function v104(p93, p94, p95, p96, p97, p98, p99) -- name: add_gift
+	-- upvalues: (copy) v_u_51, (copy) v_u_7
+	local v100 = p94 == "Gamepass" and v_u_51.Gamepasses[p95] or (p94 == "Product" and v_u_51.Products[p95] or p94 == "Bundle" and v_u_51.Bundles[p95] or (p94 == "ShopEntry" and v_u_7.Entries[p95] or error("???")))
+	local v101 = {
+		["ProductID"] = nil,
+		["ProductType"] = nil,
+		["GiftType"] = nil,
+		["GiftName"] = nil,
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["ProductID"] = p93,
+		["ProductType"] = p94 == "Gamepass" and "Gamepass" or "Product",
+		["GiftType"] = p94,
+		["GiftName"] = p95,
+		["TargetProductID"] = p99 or p94 == "Gamepass" and v100.GamepassID or (p94 == "ShopEntry" and v100.ProductQuantityToID[p97 or 1] or v100.ProductID),
+		["DisplayName"] = p98 or (p94 == "ShopEntry" and v100.Rewards[1].Name .. ((not p97 or p97 == 1) and "" or " [\195\151" .. p97 .. "]") or v100.DisplayName),
+		["IsPaidRandomItem"] = p96,
+		["Quantity"] = p97
+	}
+	v_u_51.Gifts[tostring(p93)] = v101
+	local v102 = v_u_51.GiftOrder
+	local v103 = tostring(p93)
+	table.insert(v102, v103)
+end
+local function v120(p105) -- name: add_bundle_gift
+	-- upvalues: (copy) v_u_51
+	local v106 = v_u_51.Bundles[p105]
+	if v106.GiftProductID then
+		local v107 = v106.GiftProductID
+		local v108 = v_u_51.Bundles[p105] or error("???")
+		local v109 = {
+			["ProductID"] = nil,
+			["ProductType"] = "Product",
+			["GiftType"] = "Bundle",
+			["GiftName"] = nil,
+			["TargetProductID"] = nil,
+			["DisplayName"] = nil,
+			["IsPaidRandomItem"] = nil,
+			["Quantity"] = nil,
+			["ImageID"] = nil,
+			["ProductID"] = v107,
+			["GiftName"] = p105,
+			["TargetProductID"] = v108.ProductID,
+			["DisplayName"] = v108.DisplayName
+		}
+		v_u_51.Gifts[tostring(v107)] = v109
+		local v110 = v_u_51.GiftOrder
+		local v111 = tostring(v107)
+		table.insert(v110, v111)
+	end
+	for _, v112 in pairs(v106.RewardsWithIndividualProductIDs) do
+		if not (v112[1] and v112[2]) then
+			continue
+		end
+		local v113 = v112[2]
+		local v114 = v112[3].Name
+		local v115 = v112[1]
+		local v116 = v_u_51.Bundles[p105] or error("???")
+		local v117 = {
+			["ProductID"] = nil,
+			["ProductType"] = "Product",
+			["GiftType"] = "Bundle",
+			["GiftName"] = nil,
+			["TargetProductID"] = nil,
+			["DisplayName"] = nil,
+			["IsPaidRandomItem"] = nil,
+			["Quantity"] = nil,
+			["ImageID"] = nil,
+			["ProductID"] = v113,
+			["GiftName"] = p105,
+			["TargetProductID"] = v115 or v116.ProductID,
+			["DisplayName"] = v114 or v116.DisplayName
+		}
+		v_u_51.Gifts[tostring(v113)] = v117
+		local v118 = v_u_51.GiftOrder
+		local v119 = tostring(v113)
+		table.insert(v118, v119)
+	end
+end
+if v6.IS_ACTIVE then
+	if v6.PRIZE_WHEEL_NAME then
+		v104(3717335257, "ShopEntry", v6.STANDALONE_PRIZE_WHEEL_SHOP_ENTRY_NAME, true, 10)
+	end
+	if v6.STANDALONE_SHOP_SKIN then
+		v104(3605561994, "ShopEntry", v6.STANDALONE_SHOP_SKIN_SHOP_ENTRY_NAME)
+	end
+	v104(2154618268, "ShopEntry", "lootbox_" .. v6.SPECIAL_LOOTBOX_SKINS, true)
+	v104(2319690506, "ShopEntry", "lootbox_" .. v6.SPECIAL_LOOTBOX_SKINS, true, 3)
+	local v121 = v_u_51.Bundles.eventcurrencybundle_1 or error("???")
+	local v122 = {
+		["ProductID"] = 2319763472,
+		["ProductType"] = "Product",
+		["GiftType"] = "Bundle",
+		["GiftName"] = "eventcurrencybundle_1",
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["TargetProductID"] = v121.ProductID,
+		["DisplayName"] = v121.DisplayName
+	}
+	v_u_51.Gifts[tostring(2319763472)] = v122
+	local v123 = v_u_51.GiftOrder
+	local v124 = tostring(2319763472)
+	table.insert(v123, v124)
+	local v125 = v_u_51.Bundles.eventcurrencybundle_2 or error("???")
+	local v126 = {
+		["ProductID"] = 2319763545,
+		["ProductType"] = "Product",
+		["GiftType"] = "Bundle",
+		["GiftName"] = "eventcurrencybundle_2",
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["TargetProductID"] = v125.ProductID,
+		["DisplayName"] = v125.DisplayName
+	}
+	v_u_51.Gifts[tostring(2319763545)] = v126
+	local v127 = v_u_51.GiftOrder
+	local v128 = tostring(2319763545)
+	table.insert(v127, v128)
+	local v129 = v_u_51.Bundles.eventcurrencybundle_3 or error("???")
+	local v130 = {
+		["ProductID"] = 2319763627,
+		["ProductType"] = "Product",
+		["GiftType"] = "Bundle",
+		["GiftName"] = "eventcurrencybundle_3",
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["TargetProductID"] = v129.ProductID,
+		["DisplayName"] = v129.DisplayName
+	}
+	v_u_51.Gifts[tostring(2319763627)] = v130
+	local v131 = v_u_51.GiftOrder
+	local v132 = tostring(2319763627)
+	table.insert(v131, v132)
+	local v133 = v_u_51.Bundles.eventcurrencybundle_4 or error("???")
+	local v134 = {
+		["ProductID"] = 2319763722,
+		["ProductType"] = "Product",
+		["GiftType"] = "Bundle",
+		["GiftName"] = "eventcurrencybundle_4",
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["TargetProductID"] = v133.ProductID,
+		["DisplayName"] = v133.DisplayName
+	}
+	v_u_51.Gifts[tostring(2319763722)] = v134
+	local v135 = v_u_51.GiftOrder
+	local v136 = tostring(2319763722)
+	table.insert(v135, v136)
+	local v137 = v_u_51.Bundles.eventcurrencybundle_5 or error("???")
+	local v138 = {
+		["ProductID"] = 2319763802,
+		["ProductType"] = "Product",
+		["GiftType"] = "Bundle",
+		["GiftName"] = "eventcurrencybundle_5",
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["TargetProductID"] = v137.ProductID,
+		["DisplayName"] = v137.DisplayName
+	}
+	v_u_51.Gifts[tostring(2319763802)] = v138
+	local v139 = v_u_51.GiftOrder
+	local v140 = tostring(2319763802)
+	table.insert(v139, v140)
+	if v6.SKIN_BUNDLE_NAME then
+		v120(v6.SKIN_BUNDLE_NAME)
+	end
+end
+if v5.CurrentSeason.BattlePassActive then
+	local v141 = v_u_51.Products.BattlePassLevels10 or error("???")
+	local v142 = {
+		["ProductID"] = 3407624520,
+		["ProductType"] = "Product",
+		["GiftType"] = "Product",
+		["GiftName"] = "BattlePassLevels10",
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["TargetProductID"] = v141.ProductID,
+		["DisplayName"] = v141.DisplayName
+	}
+	v_u_51.Gifts[tostring(3407624520)] = v142
+	local v143 = v_u_51.GiftOrder
+	local v144 = tostring(3407624520)
+	table.insert(v143, v144)
+	local v145 = v_u_51.Bundles.seasonpass_bundle or error("???")
+	local v146 = {
+		["ProductID"] = 3407614262,
+		["ProductType"] = "Product",
+		["GiftType"] = "Bundle",
+		["GiftName"] = "seasonpass_bundle",
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["TargetProductID"] = v145.ProductID,
+		["DisplayName"] = v145.DisplayName
+	}
+	v_u_51.Gifts[tostring(3407614262)] = v146
+	local v147 = v_u_51.GiftOrder
+	local v148 = tostring(3407614262)
+	table.insert(v147, v148)
+	local v149 = v_u_51.Bundles.deluxeseasonpass_bundle or error("???")
+	local v150 = {
+		["ProductID"] = 3407615047,
+		["ProductType"] = "Product",
+		["GiftType"] = "Bundle",
+		["GiftName"] = "deluxeseasonpass_bundle",
+		["TargetProductID"] = nil,
+		["DisplayName"] = nil,
+		["IsPaidRandomItem"] = nil,
+		["Quantity"] = nil,
+		["ImageID"] = nil,
+		["TargetProductID"] = v149.ProductID,
+		["DisplayName"] = v149.DisplayName
+	}
+	v_u_51.Gifts[tostring(3407615047)] = v150
+	local v151 = v_u_51.GiftOrder
+	local v152 = tostring(3407615047)
+	table.insert(v151, v152)
+end
+v104(1890371681, "Gamepass", "StandardWeaponsBundle")
+v104(1890372364, "Gamepass", "ClassicBundle")
+v104(1890372130, "Gamepass", "HeavyDutyBundle")
+v104(1890372574, "Gamepass", "ExogunBundle")
+v104(1890372831, "Gamepass", "MedkitBundle")
+v104(1890371901, "Gamepass", "StarterBundle")
+v104(2661338143, "Gamepass", "EnergyBundle")
+v104(3277561206, "Gamepass", "RPGBundle")
+v104(1892544195, "ShopEntry", "lootbox_Skin Case", true)
+v104(2319692001, "ShopEntry", "lootbox_Skin Case", true, 3)
+v104(1892544449, "ShopEntry", "lootbox_Skin Case 2", true)
+v104(2319692175, "ShopEntry", "lootbox_Skin Case 2", true, 3)
+v104(3251887720, "ShopEntry", "lootbox_Skin Case 3", true)
+v104(3251887824, "ShopEntry", "lootbox_Skin Case 3", true, 3)
+local v153 = v_u_51.Bundles.keybundle_1 or error("???")
+local v154 = {
+	["ProductID"] = 1890374722,
+	["ProductType"] = "Product",
+	["GiftType"] = "Bundle",
+	["GiftName"] = "keybundle_1",
+	["TargetProductID"] = nil,
+	["DisplayName"] = nil,
+	["IsPaidRandomItem"] = nil,
+	["Quantity"] = nil,
+	["ImageID"] = nil,
+	["TargetProductID"] = v153.ProductID,
+	["DisplayName"] = v153.DisplayName
+}
+v_u_51.Gifts[tostring(1890374722)] = v154
+local v155 = v_u_51.GiftOrder
+local v156 = tostring(1890374722)
+table.insert(v155, v156)
+local v157 = v_u_51.Bundles.keybundle_2 or error("???")
+local v158 = {
+	["ProductID"] = 1890374959,
+	["ProductType"] = "Product",
+	["GiftType"] = "Bundle",
+	["GiftName"] = "keybundle_2",
+	["TargetProductID"] = nil,
+	["DisplayName"] = nil,
+	["IsPaidRandomItem"] = nil,
+	["Quantity"] = nil,
+	["ImageID"] = nil,
+	["TargetProductID"] = v157.ProductID,
+	["DisplayName"] = v157.DisplayName
+}
+v_u_51.Gifts[tostring(1890374959)] = v158
+local v159 = v_u_51.GiftOrder
+local v160 = tostring(1890374959)
+table.insert(v159, v160)
+local v161 = v_u_51.Bundles.keybundle_3 or error("???")
+local v162 = {
+	["ProductID"] = 1890375172,
+	["ProductType"] = "Product",
+	["GiftType"] = "Bundle",
+	["GiftName"] = "keybundle_3",
+	["TargetProductID"] = nil,
+	["DisplayName"] = nil,
+	["IsPaidRandomItem"] = nil,
+	["Quantity"] = nil,
+	["ImageID"] = nil,
+	["TargetProductID"] = v161.ProductID,
+	["DisplayName"] = v161.DisplayName
+}
+v_u_51.Gifts[tostring(1890375172)] = v162
+local v163 = v_u_51.GiftOrder
+local v164 = tostring(1890375172)
+table.insert(v163, v164)
+local v165 = v_u_51.Bundles.keybundle_4 or error("???")
+local v166 = {
+	["ProductID"] = 1890375405,
+	["ProductType"] = "Product",
+	["GiftType"] = "Bundle",
+	["GiftName"] = "keybundle_4",
+	["TargetProductID"] = nil,
+	["DisplayName"] = nil,
+	["IsPaidRandomItem"] = nil,
+	["Quantity"] = nil,
+	["ImageID"] = nil,
+	["TargetProductID"] = v165.ProductID,
+	["DisplayName"] = v165.DisplayName
+}
+v_u_51.Gifts[tostring(1890375405)] = v166
+local v167 = v_u_51.GiftOrder
+local v168 = tostring(1890375405)
+table.insert(v167, v168)
+local v169 = v_u_51.Bundles.keybundle_5 or error("???")
+local v170 = {
+	["ProductID"] = 1890375611,
+	["ProductType"] = "Product",
+	["GiftType"] = "Bundle",
+	["GiftName"] = "keybundle_5",
+	["TargetProductID"] = nil,
+	["DisplayName"] = nil,
+	["IsPaidRandomItem"] = nil,
+	["Quantity"] = nil,
+	["ImageID"] = nil,
+	["TargetProductID"] = v169.ProductID,
+	["DisplayName"] = v169.DisplayName
+}
+v_u_51.Gifts[tostring(1890375611)] = v170
+local v171 = v_u_51.GiftOrder
+local v172 = tostring(1890375611)
+table.insert(v171, v172)
+for _, v173 in pairs(v_u_51.CosmeticBundlesOrder) do
+	if v173 == v6.SKIN_BUNDLE_NAME then
+		continue
+	end
+	v120(v173)
+end
+local function v178(p174, p175, p176) -- name: add_video_ad_reward
+	-- upvalues: (copy) v_u_51
+	local v177 = v_u_51.VideoAdRewards
+	table.insert(v177, {
+		["NumAdsRequired"] = p174,
+		["RewardDatas"] = p175 or {},
+		["PreRepetitionRewardDatas"] = p176 or {}
+	})
+end
+v178(1, {
+	{
+		["Name"] = "3D Glasses",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, nil)
+v178(2, {
+	{
+		["Name"] = "Glamour",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, nil)
+v178(3, {
+	{
+		["Name"] = "Director\'s Cut",
+		["Quantity"] = 1,
+		["Weapon"] = "IsRandom"
+	}
+}, {
+	{
+		["Name"] = "Key",
+		["Quantity"] = 3
+	}
+})
+local function v186(p179, p180, p181) -- name: add_ugc
+	-- upvalues: (copy) v_u_51
+	local v182 = not v_u_51.UGCs[p179]
+	assert(v182)
+	for _, v183 in pairs(v_u_51.UGCs) do
+		local v184 = v183.AssetID ~= p180
+		assert(v184)
+	end
+	v_u_51.UGCs[p179] = {
+		["Name"] = p179,
+		["AssetID"] = p180,
+		["CanBeMisleading"] = p181
+	}
+	v_u_51.UGCAssetIDToName[tostring(p180)] = p179
+	local v185 = v_u_51.UGCOrder
+	table.insert(v185, p179)
+end
+v186("clothing_iloverivals1", 137732463728326)
+v186("clothing_iloverivals2", 90796679262086)
+v186("clothing_arenashirt", 137296265324812)
+v186("clothing_arenapants", 129512336852435)
+v186("ugc_arenamanhead", 92733410260261)
+v186("ugc_removeautoshootsign", 96099566912338)
+v186("ugc_rivalskatana", 125867270722283, true)
+v186("ugc_rivalsrpkey", 111522988085700, true)
+v186("ugc_rivalskeyvolver", 113554056154134, true)
+v186("ugc_rivalskeytana", 109723477692566, true)
+v186("ugc_rivalskeythe", 124750945461549, true)
+v186("ugc_rivalsakey", 107643383612249, true)
+v186("ugc_rivalskeyper", 115241839813934, true)
+v186("ugc_rivalskeybow", 84129786923826, true)
+v186("ugc_rivalsshotkey", 85619994948307, true)
+v186("ugc_rivalskeyttleaxe", 112664145011287, true)
+v186("ugc_rivalskeyzi", 103972049379360, true)
+v186("ugc_rivalskeylisong", 138648784848614, true)
+v186("ugc_rivalskeyrambit", 84629336575689, true)
+v186("ugc_rivalskeynais", 105245077140577, true)
+v186("ugc_rivalskeyst", 117095370466098, true)
+v186("ugc_shouldermedkitty", 103869769768832, true)
+v186("ugc_rivalsnotebook", 133770605510980, true)
+v186("ugc_targetmask", 127292540343907)
+v186("ugc_eliminatedtrollface", 121118883943056)
+v186("ugc_disconnectedtrollface", 73916910731449)
+v186("ugc_unranked", 115861376533108)
+v186("ugc_bronzerank", 101681212276850)
+v186("ugc_silverrank", 140214523497602)
+v186("ugc_goldrank", 102276356750407)
+v186("ugc_platinumrank", 110101090201266)
+v186("ugc_diamondrank", 133745283061883)
+v186("ugc_onyxrank", 85555348152612)
+v186("ugc_nemesisrank", 110806369909684)
+v186("ugc_archnemesisrank", 102797305676607)
+local function v193(p187, p188, p189) -- name: add_ugc_milestone
+	-- upvalues: (copy) v_u_51, (copy) v_u_3
+	local v190 = not v_u_51.UGCMilestones[p187]
+	assert(v190)
+	local v191 = {
+		["Name"] = p187,
+		["PurchaseRequirement"] = p188,
+		["Reward"] = p189
+	}
+	v_u_51.UGCMilestones[p187] = v191
+	local v192 = v_u_51.UGCMilestoneOrder
+	table.insert(v192, p187)
+	if v_u_3.Cosmetics[v191.Reward.Name] then
+		v_u_3:ExternallySetCosmeticDescription(v191.Reward.Name, "Earned from purchasing " .. v191.PurchaseRequirement .. " UGC item" .. (v191.PurchaseRequirement == 1 and "" or "s"))
+	end
+end
+v193("ugc_milestone0", 1, {
+	["Name"] = "Skin Ticket",
+	["Quantity"] = 1
+})
+v193("ugc_milestone1", 5, {
+	["Name"] = "Sneaker",
+	["Weapon"] = "IsUniversal"
+})
+v193("ugc_milestone2", 10, {
+	["Name"] = "Heirloom",
+	["Weapon"] = "IsUniversal"
+})
+v193("ugc_milestone3", 15, {
+	["Name"] = "Plushify",
+	["Weapon"] = "IsUniversal"
+})
+v193("ugc_milestone4", 20, {
+	["Name"] = "Busting A Move"
+})
+v193("ugc_milestone5", 25, {
+	["Name"] = "Fist",
+	["Weapon"] = "Fists"
+})
+return v_u_51

@@ -1,0 +1,88 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CurrencyLibrary)
+local v_u_3 = {}
+v_u_3.__index = v_u_3
+function v_u_3.new(p4, p5, p6, p7, p8, p9, p10, p11, p12, p13) -- name: new
+	-- upvalues: (copy) v_u_3
+	local v14 = typeof(p4) == "string"
+	local v15 = "Argument 1 invalid, expected a string, got " .. tostring(p4)
+	assert(v14, v15)
+	local v16 = typeof(p5) == "string"
+	local v17 = "Argument 2 invalid, expected a string, got " .. tostring(p5)
+	assert(v16, v17)
+	local v18 = typeof(p6) == "table"
+	local v19 = "Argument 3 invalid, expected a table, got " .. tostring(p6)
+	assert(v18, v19)
+	local v20 = not p7 or typeof(p7) == "table"
+	local v21 = "Argument 4 invalid, expected a table or nil, got " .. tostring(p7)
+	assert(v20, v21)
+	local v22 = not p8
+	if not v22 then
+		if typeof(p8) == "table" then
+			v22 = next(p8)
+		else
+			v22 = false
+		end
+	end
+	local v23 = "Argument 5 invalid, expected a table or nil, got " .. tostring(p8)
+	assert(v22, v23)
+	local v24 = not p9 or typeof(p9) == "boolean"
+	local v25 = "Argument 6 invalid, expected a boolean or nil, got " .. tostring(p9)
+	assert(v24, v25)
+	local v26 = not p10 or typeof(p10) == "number"
+	local v27 = "Argument 7 invalid, expected a number or nil, got " .. tostring(p10)
+	assert(v26, v27)
+	local v28 = not p11 or typeof(p11) == "number"
+	local v29 = "Argument 8 invalid, expected a number or nil, got " .. tostring(p11)
+	assert(v28, v29)
+	local v30 = not p12 or typeof(p12) == "number"
+	local v31 = "Argument 9 invalid, expected a number or nil, got " .. tostring(p12)
+	assert(v30, v31)
+	local v32 = not p13 or typeof(p13) == "table"
+	local v33 = "Argument 10 invalid, expected a table or nil, got " .. tostring(p13)
+	assert(v32, v33)
+	local v34 = v_u_3
+	local v35 = setmetatable({}, v34)
+	v35.EntryType = p4
+	v35.EntryName = p5
+	v35.Rewards = p6
+	v35.Prices = p7 or {}
+	v35.MainCurrency = nil
+	v35.ProductIDs = p8 or nil
+	v35.ProductQuantityToID = nil
+	v35.IsLimited = p9 or nil
+	v35.PurchaseAppearTime = p10 or -1
+	v35.PurchaseStartTime = p11 or -1
+	v35.PurchaseDuration = p12 or (1 / 0)
+	v35._temp_properties = p13
+	v35:_Init()
+	return v35
+end
+function v_u_3._Setup(p36) -- name: _Setup
+	-- upvalues: (copy) v_u_2
+	for v37 in pairs(p36.Prices) do
+		local v38 = v_u_2.Info[v37] ~= nil
+		local v39 = "Argument 4 invalid, expected a valid currency name, got " .. tostring(v37)
+		assert(v38, v39)
+		if p36.MainCurrency and v_u_2.Info[v37].OrderIndex >= v_u_2.Info[p36.MainCurrency].OrderIndex then
+			continue
+		end
+		p36.MainCurrency = v37
+	end
+	local v40 = p36.MainCurrency or p36.ProductIDs
+	assert(v40, "Currency missing")
+	if p36.ProductIDs then
+		p36.ProductQuantityToID = {}
+		for v41, v42 in pairs(p36.ProductIDs) do
+			p36.ProductQuantityToID[v42] = v41
+		end
+	end
+	for v43, v44 in pairs(p36._temp_properties or {}) do
+		p36[v43] = v44
+	end
+	p36._temp_properties = nil
+end
+function v_u_3._Init(p45) -- name: _Init
+	p45:_Setup()
+end
+return v_u_3

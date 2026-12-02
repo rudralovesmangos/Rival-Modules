@@ -1,0 +1,136 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+local v_u_3 = require(v1.Modules.ReplicatedClass)
+local v_u_4 = require(v1.Modules.ServerOsTime)
+local v_u_5 = require(v1.Modules.DuelLibrary)
+local v_u_6 = require(v1.Modules.Utility)
+local v_u_7 = setmetatable({}, v_u_3)
+v_u_7.__index = v_u_7
+function v_u_7.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_7
+	local v8 = v_u_3.new(...)
+	local v9 = v_u_7
+	local v10 = setmetatable(v8, v9)
+	v10:_Init()
+	return v10
+end
+function v_u_7.GetActualQueueName(p11) -- name: GetActualQueueName
+	-- upvalues: (copy) v_u_5
+	return v_u_5:GetFirstQueueNameByDuelLogic(p11:Get("QueueName")) or p11:Get("QueueName")
+end
+function v_u_7.GetDuelLogics(p12, p13, p14) -- name: GetDuelLogics
+	-- upvalues: (copy) v_u_5, (copy) v_u_4, (copy) v_u_2
+	local v15 = {}
+	for _, v16 in pairs(v_u_5.PlaySourceOrder) do
+		local v17 = v_u_5.PlaySources[v16]
+		if v17.Type ~= "MatchmakingQueue" then
+			continue
+		end
+		local v18 = v_u_5.MatchmakingQueues[v16]
+		local v19
+		if p14 then
+			v19 = v18.DisplayName
+		else
+			v19 = v17.DuelLogic or (v18.TitleName or v18.DisplayName)
+		end
+		if table.find(v15, v19) or v_u_4:Get() < v18.TerminalsReleaseTime then
+			continue
+		end
+		local v20
+		if v18.NumTeams == p12:Get("NumTeams") then
+			v20 = true
+		elseif v18.NumTeams == 1 then
+			v20 = p12:Get("NumTeams") == 2
+		else
+			v20 = false
+		end
+		if not v20 then
+			continue
+		end
+		local v21 = not p13 or p13.HasVerifiedBadge
+		if not v21 then
+			if #p13.DisplayName >= 2 then
+				local v22 = p13.DisplayName
+				v21 = string.sub(v22, 1, 2) == "00"
+			else
+				v21 = false
+			end
+		end
+		if v17.DuelLogic == "Easy Exploits" and (p13 and not (v21 or v_u_2.IS_STUDIO)) then
+			continue
+		end
+		table.insert(v15, v19)
+	end
+	return v15
+end
+function v_u_7.GetMapPools(p23, p24) -- name: GetMapPools
+	return p23:GetDuelLogics(p24, true)
+end
+function v_u_7.GetSortedMapNames(p25) -- name: GetSortedMapNames
+	-- upvalues: (copy) v_u_5, (copy) v_u_6
+	local v26 = v_u_5:GetMaps(p25:Get("PlayersPerTeam") * p25:Get("NumTeams"), p25:Get("NumTeams"), p25:Get("QueueName"), true)
+	table.sort(v26, function(p27, p28)
+		-- upvalues: (ref) v_u_6
+		return v_u_6:StringLessThan(p27, p28)
+	end)
+	return v26
+end
+function v_u_7.GetMatchmakingQueueInfoFromQueueName(_, p29) -- name: GetMatchmakingQueueInfoFromQueueName
+	-- upvalues: (copy) v_u_5
+	return v_u_5.MatchmakingQueueDuelLogicToQueueName[p29] or v_u_5.MatchmakingQueues[p29]
+end
+function v_u_7.GetMaxPlayersPerTeam(_) -- name: GetMaxPlayersPerTeam
+	return 16
+end
+function v_u_7.CountTeam(p30, p31) -- name: CountTeam
+	local v32 = 0
+	for _ in pairs(p30:Get("PlayersWaiting")[p31]) do
+		v32 = v32 + 1
+	end
+	return v32
+end
+function v_u_7.IsReady(p33, p34) -- name: IsReady
+	local v35 = p33:IsInQueue(p34)
+	if v35 then
+		local v36 = p33:Get("PlayersWaiting")[v35]
+		local v37 = p34.UserId
+		v35 = v36[tostring(v37)]
+	end
+	return v35
+end
+function v_u_7.IsInQueue(p38, p39) -- name: IsInQueue
+	for v40, v41 in pairs(p38:Get("PlayersWaiting")) do
+		local v42 = p39.UserId
+		if v41[tostring(v42)] == nil then
+			continue
+		end
+		return v40
+	end
+end
+function v_u_7.IsWithin(p43, p44, p45) -- name: IsWithin
+	-- upvalues: (copy) v_u_6
+	if not p45 then
+		for v46 = 1, p43:Get("NumTeams") do
+			if not p43:IsWithin(p44, v46) then
+				continue
+			end
+			return v46
+		end
+		return false
+	end
+	local v47 = p43:Get("Model"):WaitForChild("Important"):WaitForChild("Team" .. p45)
+	local v48 = p44 and (p44.Character and p44.Character:FindFirstChild("HumanoidRootPart"))
+	if v48 then
+		v48 = p44.Character.HumanoidRootPart.Position
+	end
+	if v47 then
+		if v48 then
+			v48 = v_u_6:IsWithinRotatedShape(v48, v47.CFrame, v47.Size, v47.Shape)
+		end
+	else
+		v48 = v47
+	end
+	return v48
+end
+function v_u_7._Init(_) -- name: _Init end
+return v_u_7

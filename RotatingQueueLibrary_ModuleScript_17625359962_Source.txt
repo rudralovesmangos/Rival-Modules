@@ -1,0 +1,115 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+local v_u_3 = require(v1.Modules.ServerOsTime)
+local v_u_4 = require(v1.Modules.DuelLibrary)
+local v_u_24 = {
+	["Info"] = {},
+	["Order"] = {},
+	["Premiers"] = {},
+	["GetOsTime"] = function(_) -- name: GetOsTime
+		-- upvalues: (copy) v_u_3
+		return v_u_3:Get() - -590400
+	end,
+	["GetOneCycle"] = function(_) -- name: GetOneCycle
+		-- upvalues: (copy) v_u_3
+		return v_u_3:Get() < 1795237200 and 86400 or 3600
+	end,
+	["GetCycle"] = function(p5) -- name: GetCycle
+		local v6 = p5:GetOsTime() / p5:GetOneCycle()
+		return math.floor(v6)
+	end,
+	["GetPremierInfo"] = function(p7) -- name: GetPremierInfo
+		-- upvalues: (copy) v_u_3
+		for _, v8 in pairs(p7.Premiers) do
+			if v_u_3:Get() < v8.StartTimestamp or v_u_3:Get() >= v8.FinishTimestamp then
+				continue
+			end
+			return v8
+		end
+	end,
+	["GetTimeUntilNext"] = function(p9) -- name: GetTimeUntilNext
+		-- upvalues: (copy) v_u_3
+		local v10 = p9:GetPremierInfo()
+		if v10 then
+			return v10.FinishTimestamp - v_u_3:Get()
+		else
+			return (p9:GetCycle() + 1) * p9:GetOneCycle() - p9:GetOsTime()
+		end
+	end,
+	["GetReleasedQueueOrder"] = function(p11) -- name: GetReleasedQueueOrder
+		-- upvalues: (copy) v_u_3
+		local v12 = {}
+		for _, v13 in pairs(p11.Order) do
+			local v14 = p11.Info[v13]
+			if v14.ReleaseTime and v_u_3:Get() < v14.ReleaseTime then
+				continue
+			end
+			table.insert(v12, v13)
+		end
+		return v12
+	end,
+	["GetCurrent"] = function(p15) -- name: GetCurrent
+		-- upvalues: (copy) v_u_2
+		local v16 = p15:GetPremierInfo()
+		if v16 then
+			return p15.Info[v16.Name]
+		end
+		local v17 = v_u_2.IS_STUDIO and 0 or (-1 / 0)
+		local v18 = p15:GetCycle() - 20322
+		local v19 = math.max(v17, v18)
+		local v20 = p15:GetReleasedQueueOrder()
+		local v21 = v20[v19 % #v20 + 1]
+		return p15.Info[v21]
+	end,
+	["IsValidQueueName"] = function(p22, p23) -- name: IsValidQueueName
+		return table.find(p22:GetCurrent().QueueNames, p23)
+	end
+}
+local function v31(p25, p26, ...) -- name: add_rotating_queues
+	-- upvalues: (copy) v_u_24, (copy) v_u_4
+	local v27 = {
+		["Name"] = p26,
+		["QueueNames"] = { ... },
+		["ReleaseTime"] = p25
+	}
+	v_u_24.Info[p26] = v27
+	local v28 = v_u_24.Order
+	table.insert(v28, p26)
+	for _, v29 in pairs(v27.QueueNames) do
+		local v30 = v_u_4.MatchmakingQueues[v29] ~= nil
+		assert(v30, v29)
+	end
+end
+v31(nil, "juggernaut", "ltm_juggernaut_1v7")
+v31(nil, "swiftstandoff", "ltm_swiftstandoff_1v1", "ltm_swiftstandoff_2v2", "ltm_swiftstandoff_3v3")
+v31(nil, "defaultduel_bunnysniping", "ltm_defaultduel_1v1", "ltm_defaultduel_2v2", "ltm_bunnysniping_2v2", "ltm_bunnysniping_3v3")
+v31(nil, "tagteam", "ltm_tagteam_3v3", "ltm_tagteam_5v5")
+v31(nil, "chickengame", "ltm_chickengames_1v1", "ltm_chickengames_2v2", "ltm_chickengames_3v3", "ltm_chickengames_4v4")
+v31(nil, "rivalsrng", "ltm_rivalsrng_1v1", "ltm_rivalsrng_2v2", "ltm_rivalsrng_3v3")
+v31(nil, "headhoncho", "ltm_headhoncho_3v3", "ltm_headhoncho_4v4", "ltm_headhoncho_5v5")
+v31(nil, "hardcoreparkour", "ltm_hardcoreparkour_1v1", "ltm_hardcoreparkour_2v2", "ltm_hardcoreparkour_5v5")
+v31(nil, "doubletrouble", "ltm_doubletrouble_1v1", "ltm_doubletrouble", "ltm_doubletrouble_3v3")
+v31(nil, "mirrormatchup", "ltm_mirrormatchup_1v1", "ltm_mirrormatchup_2v2", "ltm_mirrormatchup_3v3")
+v31(nil, "limitlessloadout", "ltm_limitlessloadout_1v1", "ltm_limitlessloadout_2v2", "ltm_limitlessloadout_3v3")
+v31(nil, "threeteams", "1v1v1", "2v2v2", "3v3v3")
+v31(1773460800, "spleef", "ltm_spleef_8v8")
+v31(1795226400, "shieldsurge", "ltm_shieldsurge_1v1", "ltm_shieldsurge_2v2", "ltm_shieldsurge_3v3")
+local v32 = v_u_24.Info.spleef ~= nil
+assert(v32, "spleef")
+local v33 = v_u_24.Premiers
+table.insert(v33, {
+	["Name"] = "spleef",
+	["StartTimestamp"] = 1773460800,
+	["FinishTimestamp"] = 1774065600,
+	["Title"] = "NEW RELEASE"
+})
+local v34 = v_u_24.Info.shieldsurge ~= nil
+assert(v34, "shieldsurge")
+local v35 = v_u_24.Premiers
+table.insert(v35, {
+	["Name"] = "shieldsurge",
+	["StartTimestamp"] = 1795226400,
+	["FinishTimestamp"] = 1795831200,
+	["Title"] = "NEW RELEASE"
+})
+return v_u_24

@@ -1,0 +1,402 @@
+local v4 = {
+	["NUM_ONBOARDING_LOGIN_REWARD_MILESTONES"] = 0,
+	["NUM_LOOPED_LOGIN_REWARD_MILESTONES"] = 0,
+	["OnboardingRewards"] = {},
+	["LoopedRewards"] = {},
+	["GetLoginRewardInfoFromDay"] = function(p1, p2) -- name: GetLoginRewardInfoFromDay
+		if p2 <= p1.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES then
+			return p1.OnboardingRewards[p2]
+		end
+		local v3 = (p2 - p1.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES - 1) % p1.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+		return p1.LoopedRewards[v3]
+	end
+}
+local v5 = v4.OnboardingRewards
+local v6 = #v5 + 1
+local v7 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "Welcome!",
+	["LoginRewardID"] = "LoginRewardOnboarding" .. v6,
+	["Rewards"] = {
+		{
+			["Name"] = "Key",
+			["Quantity"] = 1
+		}
+	},
+	["Title"] = "Day " .. (v6 - 1) % 7 + 1
+}
+table.insert(v5, v7)
+v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES = v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES + 1
+local v8 = v4.OnboardingRewards
+local v9 = #v8 + 1
+local v10 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardOnboarding" .. v9,
+	["Rewards"] = {
+		{
+			["Name"] = "Wrap Box",
+			["Quantity"] = 1,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v9 - 1) % 7 + 1
+}
+table.insert(v8, v10)
+v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES = v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES + 1
+local v11 = v4.OnboardingRewards
+local v12 = #v11 + 1
+local v13 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "Free weapon!",
+	["LoginRewardID"] = "LoginRewardOnboarding" .. v12,
+	["Rewards"] = {
+		{
+			["Name"] = "Standard Weapon Crate",
+			["Quantity"] = 1
+		}
+	},
+	["Title"] = "Day " .. (v12 - 1) % 7 + 1
+}
+table.insert(v11, v13)
+v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES = v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES + 1
+local v14 = v4.OnboardingRewards
+local v15 = #v14 + 1
+local v16 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardOnboarding" .. v15,
+	["Rewards"] = {
+		{
+			["Name"] = "Prize Wheel",
+			["Quantity"] = 1,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v15 - 1) % 7 + 1
+}
+table.insert(v14, v16)
+v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES = v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES + 1
+local v17 = v4.OnboardingRewards
+local v18 = #v17 + 1
+local v19 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "Super cool!",
+	["LoginRewardID"] = "LoginRewardOnboarding" .. v18,
+	["Rewards"] = {
+		{
+			["Name"] = "Finisher Pack",
+			["Quantity"] = 1,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v18 - 1) % 7 + 1
+}
+table.insert(v17, v19)
+v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES = v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES + 1
+local v20 = v4.OnboardingRewards
+local v21 = #v20 + 1
+local v22 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardOnboarding" .. v21,
+	["Rewards"] = {
+		{
+			["Name"] = "Key",
+			["Quantity"] = 10
+		}
+	},
+	["Title"] = "Day " .. (v21 - 1) % 7 + 1
+}
+table.insert(v20, v22)
+v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES = v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES + 1
+local v23 = v4.OnboardingRewards
+local v24 = #v23 + 1
+local v25 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "Free skins!",
+	["LoginRewardID"] = "LoginRewardOnboarding" .. v24,
+	["Rewards"] = {
+		{
+			["Name"] = "Skin Ticket",
+			["Quantity"] = 1
+		}
+	},
+	["Title"] = "Day " .. (v24 - 1) % 7 + 1
+}
+table.insert(v23, v25)
+v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES = v4.NUM_ONBOARDING_LOGIN_REWARD_MILESTONES + 1
+local v26 = v4.LoopedRewards
+local v27 = #v26 + 1
+local v28 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "Claim now!",
+	["LoginRewardID"] = "LoginRewardLooped" .. v27,
+	["Rewards"] = {
+		{
+			["Name"] = "Key",
+			["Quantity"] = 1
+		}
+	},
+	["Title"] = "Day " .. (v27 - 1) % 7 + 1
+}
+table.insert(v26, v28)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v29 = v4.LoopedRewards
+local v30 = #v29 + 1
+local v31 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v30,
+	["Rewards"] = {
+		{
+			["Name"] = "Goodie Bag",
+			["Quantity"] = 1,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v30 - 1) % 7 + 1
+}
+table.insert(v29, v31)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v32 = v4.LoopedRewards
+local v33 = #v32 + 1
+local v34 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v33,
+	["Rewards"] = {
+		{
+			["Name"] = "Key",
+			["Quantity"] = 3
+		}
+	},
+	["Title"] = "Day " .. (v33 - 1) % 7 + 1
+}
+table.insert(v32, v34)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v35 = v4.LoopedRewards
+local v36 = #v35 + 1
+local v37 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v36,
+	["Rewards"] = {
+		{
+			["Name"] = "Goodie Bag",
+			["Quantity"] = 2,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v36 - 1) % 7 + 1
+}
+table.insert(v35, v37)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v38 = v4.LoopedRewards
+local v39 = #v38 + 1
+local v40 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v39,
+	["Rewards"] = {
+		{
+			["Name"] = "Goodie Bag",
+			["Quantity"] = 3,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v39 - 1) % 7 + 1
+}
+table.insert(v38, v40)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v41 = v4.LoopedRewards
+local v42 = #v41 + 1
+local v43 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v42,
+	["Rewards"] = {
+		{
+			["Name"] = "Key",
+			["Quantity"] = 5
+		}
+	},
+	["Title"] = "Day " .. (v42 - 1) % 7 + 1
+}
+table.insert(v41, v43)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v44 = v4.LoopedRewards
+local v45 = #v44 + 1
+local v46 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "Grand prize!",
+	["LoginRewardID"] = "LoginRewardLooped" .. v45,
+	["Rewards"] = {
+		{
+			["Name"] = "Skin Ticket",
+			["Quantity"] = 1
+		}
+	},
+	["Title"] = "Day " .. (v45 - 1) % 7 + 1
+}
+table.insert(v44, v46)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v47 = v4.LoopedRewards
+local v48 = #v47 + 1
+local v49 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "Claim now!",
+	["LoginRewardID"] = "LoginRewardLooped" .. v48,
+	["Rewards"] = {
+		{
+			["Name"] = "Goodie Bag",
+			["Quantity"] = 1,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v48 - 1) % 7 + 1
+}
+table.insert(v47, v49)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v50 = v4.LoopedRewards
+local v51 = #v50 + 1
+local v52 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v51,
+	["Rewards"] = {
+		{
+			["Name"] = "Key",
+			["Quantity"] = 3
+		}
+	},
+	["Title"] = "Day " .. (v51 - 1) % 7 + 1
+}
+table.insert(v50, v52)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v53 = v4.LoopedRewards
+local v54 = #v53 + 1
+local v55 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v54,
+	["Rewards"] = {
+		{
+			["Name"] = "Goodie Bag",
+			["Quantity"] = 2,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v54 - 1) % 7 + 1
+}
+table.insert(v53, v55)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v56 = v4.LoopedRewards
+local v57 = #v56 + 1
+local v58 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v57,
+	["Rewards"] = {
+		{
+			["Name"] = "Key",
+			["Quantity"] = 5
+		}
+	},
+	["Title"] = "Day " .. (v57 - 1) % 7 + 1
+}
+table.insert(v56, v58)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v59 = v4.LoopedRewards
+local v60 = #v59 + 1
+local v61 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v60,
+	["Rewards"] = {
+		{
+			["Name"] = "Goodie Bag",
+			["Quantity"] = 3,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v60 - 1) % 7 + 1
+}
+table.insert(v59, v61)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v62 = v4.LoopedRewards
+local v63 = #v62 + 1
+local v64 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "",
+	["LoginRewardID"] = "LoginRewardLooped" .. v63,
+	["Rewards"] = {
+		{
+			["Name"] = "Key",
+			["Quantity"] = 7
+		}
+	},
+	["Title"] = "Day " .. (v63 - 1) % 7 + 1
+}
+table.insert(v62, v64)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+local v65 = v4.LoopedRewards
+local v66 = #v65 + 1
+local v67 = {
+	["LoginRewardID"] = nil,
+	["Rewards"] = nil,
+	["Title"] = nil,
+	["Description"] = "Grand prize!",
+	["LoginRewardID"] = "LoginRewardLooped" .. v66,
+	["Rewards"] = {
+		{
+			["Name"] = "Prime Goodie Bag",
+			["Quantity"] = 1,
+			["Weapon"] = "IsRandom"
+		}
+	},
+	["Title"] = "Day " .. (v66 - 1) % 7 + 1
+}
+table.insert(v65, v67)
+v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES = v4.NUM_LOOPED_LOGIN_REWARD_MILESTONES + 1
+return v4

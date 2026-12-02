@@ -1,0 +1,143 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Utility)
+local v_u_3 = {}
+v_u_3.__index = v_u_3
+local function v_u_5(p4) -- name: verify_confirm
+	return p4
+end
+local function v_u_7(p6) -- name: verify_boolean
+	if typeof(p6) == "boolean" then
+		return p6
+	end
+end
+local function v_u_9(p8) -- name: verify_hotkey
+	-- upvalues: (copy) v_u_2
+	if p8 == nil or p8 == "nil" then
+		return "nil"
+	end
+	if v_u_2:GetInputEnumFromName(p8) then
+		return p8
+	end
+end
+local function v_u_11(p10) -- name: verify_color
+	-- upvalues: (copy) v_u_2
+	if v_u_2:IsValidHex(p10) then
+		return p10
+	end
+end
+function v_u_3.new(p12, p13, p14, p15, p16, p17, p18, ...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5, (copy) v_u_7, (copy) v_u_9, (copy) v_u_11
+	local v19
+	if #p17 >= 7 then
+		local v20 = #p17 - 6
+		local v21 = #p17
+		v19 = string.sub(p17, v20, v21) == "Confirm"
+	else
+		v19 = false
+	end
+	if v19 and p17 ~= "Confirm" then
+		local v22 = #p17 - 7
+		p17 = string.sub(p17, 1, v22)
+	end
+	local v23 = v_u_3
+	local v_u_24 = setmetatable({}, v23)
+	v_u_24.Section = p12
+	v_u_24.Name = p13
+	v_u_24.DisplayName = p14
+	v_u_24.Image = p15
+	v_u_24.Description = p16
+	v_u_24.DefaultValue = p18
+	v_u_24.InputType = p17
+	v_u_24.IsConfirmSetting = v19
+	v_u_24.VerifyInput = nil
+	v_u_24.Options = nil
+	v_u_24.Min = nil
+	v_u_24.Max = nil
+	v_u_24.Increment = nil
+	v_u_24.IsPercent = nil
+	local v25 = { ... }
+	if v_u_24.InputType == "Confirm" then
+		v_u_24.VerifyInput = v_u_5
+	elseif v_u_24.InputType == "Toggle" or (v_u_24.InputType == "ToggleConfirm" or v_u_24.InputType == "Checkbox") then
+		v_u_24.VerifyInput = v_u_7
+	elseif v_u_24.InputType == "Hotkey" then
+		v_u_24.VerifyInput = v_u_9
+	elseif v_u_24.InputType == "Color" then
+		v_u_24.VerifyInput = v_u_11
+	elseif v_u_24.InputType == "Options" or (v_u_24.InputType == "OptionsConfirm" or (v_u_24.InputType == "Dropdown" or v_u_24.InputType == "DropdownConfirm")) then
+		local v_u_26 = table.unpack(v25)
+		v_u_24.Options = v_u_26
+		function v_u_24.VerifyInput(p27)
+			-- upvalues: (copy) v_u_26
+			if typeof(p27) ~= "string" or not (table.find(v_u_26, p27) and p27) then
+				p27 = nil
+			end
+			return p27
+		end
+	elseif v_u_24.InputType == "Slider" or v_u_24.InputType == "SliderConfirm" then
+		local v28, v29, v30, v31 = table.unpack(v25)
+		v_u_24.Min = v28
+		v_u_24.Max = v29
+		v_u_24.Increment = v30
+		v_u_24.IsPercent = v31
+		function v_u_24.VerifyInput(p32)
+			-- upvalues: (copy) v_u_24
+			local v33, v34, v35, v36
+			if not p32 or (typeof(p32) ~= "string" or #p32 <= 1) then
+				v42 = tonumber(p32)
+				if string.lower((tostring(v42))) == "nan" or typeof(v42) ~= "number" then
+					v33 = nil
+				else
+					v34 = v_u_24.Min
+					v35 = v_u_24.Max
+					v36 = math.clamp(v42, v34, v35) * v_u_24.Increment + 0.5
+					v33 = math.floor(v36) / v_u_24.Increment or nil
+				end
+				return v33
+			end
+			local v37 = #p32
+			if string.sub(p32, v37) ~= "%" then
+				v42 = tonumber(p32)
+				if string.lower((tostring(v42))) == "nan" or typeof(v42) ~= "number" then
+					v33 = nil
+				else
+					v34 = v_u_24.Min
+					v35 = v_u_24.Max
+					v36 = math.clamp(v42, v34, v35) * v_u_24.Increment + 0.5
+					v33 = math.floor(v36) / v_u_24.Increment or nil
+				end
+				return v33
+			end
+			local v38 = #p32 - 1
+			local v39 = string.sub(p32, 1, v38)
+			if not tonumber(v39) then
+				v42 = tonumber(p32)
+				if string.lower((tostring(v42))) == "nan" or typeof(v42) ~= "number" then
+					v33 = nil
+				else
+					v34 = v_u_24.Min
+					v35 = v_u_24.Max
+					v36 = math.clamp(v42, v34, v35) * v_u_24.Increment + 0.5
+					v33 = math.floor(v36) / v_u_24.Increment or nil
+				end
+				return v33
+			end
+			local v40 = #p32 - 1
+			local v41 = string.sub(p32, 1, v40)
+			local v42 = tonumber(v41) / 100
+			if string.lower((tostring(v42))) == "nan" or typeof(v42) ~= "number" then
+				v33 = nil
+			else
+				v34 = v_u_24.Min
+				v35 = v_u_24.Max
+				v36 = math.clamp(v42, v34, v35) * v_u_24.Increment + 0.5
+				v33 = math.floor(v36) / v_u_24.Increment or nil
+			end
+			return v33
+		end
+	end
+	v_u_24:_Init()
+	return v_u_24
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

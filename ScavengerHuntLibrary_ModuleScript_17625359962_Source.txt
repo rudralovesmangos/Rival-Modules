@@ -1,0 +1,43 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.ItemLibrary)
+local v_u_3 = {
+	["Info"] = {},
+	["InfoByWeapon"] = {}
+}
+(function(p4, p5, p6, p7, p8, p9, p10, p11, p12) -- name: add_scavenger_hunt
+	-- upvalues: (copy) v_u_3, (copy) v_u_2
+	local v13 = {
+		["AllowedInPrivateServers"] = p4,
+		["Name"] = p5,
+		["Color"] = p6,
+		["ObjectsName"] = p7,
+		["ObjectsNamePlural"] = p8,
+		["ObjectsImage"] = p9,
+		["Objects"] = p10,
+		["NumObjects"] = #p10,
+		["RewardOnCompletion"] = p11,
+		["Rewards"] = p12
+	}
+	v_u_3.Info[p5] = v13
+	for _, v14 in pairs(p12) do
+		if not v_u_2.Items[v14.Name] then
+			continue
+		end
+		v_u_3.InfoByWeapon[v14.Name] = v13
+	end
+end)(false, "JumpPad", Color3.fromRGB(49, 210, 255), "Jump Shard", "Jump Shards", "rbxassetid://110601089716497", {
+	"1",
+	"2",
+	"3",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9"
+}, true, {
+	{
+		["Name"] = "Jump Pad"
+	}
+})
+return v_u_3

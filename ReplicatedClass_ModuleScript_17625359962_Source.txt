@@ -1,0 +1,183 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.EnumLibrary)
+local v_u_5 = require(v1.Modules.Signal)
+local v_u_6 = v_u_3.IS_CLIENT and v2.LocalPlayer
+if v_u_6 then
+	v_u_6 = v2.LocalPlayer.PlayerScripts:WaitForChild("Modules"):WaitForChild("ClientReplicatedClasses")
+end
+local v_u_7 = 0
+local v_u_8 = {}
+v_u_8.__index = v_u_8
+function v_u_8.new(p9, p10) -- name: new
+	-- upvalues: (ref) v_u_7, (copy) v_u_8, (copy) v_u_3, (copy) v_u_5
+	local v11 = not p9 or typeof(p9) == "table"
+	assert(v11, "Argument 1 invalid, expected a table or nil")
+	v_u_7 = (v_u_7 + 1) % 1000000
+	local v12 = v_u_8
+	local v13 = setmetatable({}, v12)
+	v13.Data = {
+		["ObjectID"] = utf8.char(v_u_7)
+	}
+	v13.ReplicateToClient = v_u_3.IS_SERVER and v_u_5.new() or nil
+	v13.ReplicateToClientUnreliable = v_u_3.IS_SERVER and v_u_5.new() or nil
+	v13._value_changed_events = {}
+	v13._temp_serial = p9
+	v13._dont_compress_replication = p10
+	v13:_Init()
+	return v13
+end
+function v_u_8.GetReplicatedClass(_, p14) -- name: GetReplicatedClass
+	-- upvalues: (copy) v_u_3, (copy) v_u_6, (copy) v_u_8
+	local v15 = v_u_3.IS_CLIENT
+	assert(v15)
+	if p14 then
+		p14 = v_u_6:FindFirstChild(p14, true)
+	end
+	return p14 and require(p14) or v_u_8
+end
+function v_u_8.Get(p16, p17) -- name: Get
+	return p16.Data[p17]
+end
+function v_u_8.Set(p18, p19, p20) -- name: Set
+	p18.Data[p19] = p20
+end
+function v_u_8.GetDataChangedSignal(p21, p22) -- name: GetDataChangedSignal
+	-- upvalues: (copy) v_u_5
+	local v23 = typeof(p22) == "string"
+	assert(v23, "Argument 1 invalid, expected a string")
+	if not p21._value_changed_events[p22] then
+		p21._value_changed_events[p22] = v_u_5.new()
+	end
+	return p21._value_changed_events[p22]
+end
+function v_u_8.Replicate(p24, p25, p26) -- name: Replicate
+	local v27 = typeof(p25) == "string"
+	assert(v27, "Argument 1 invalid, expected a string")
+	local v28 = p24:Get(p25)
+	local v29 = p26 and "ReplicateToClientUnreliable" or "ReplicateToClient"
+	if p24[v29] then
+		p24[v29]:Fire("DataValueChanged", p24._dont_compress_replication and p25 and p25 or (p24:ToEnum(p25) or p25), v28)
+	end
+	if p24._value_changed_events[p25] then
+		p24._value_changed_events[p25]:Fire(v28, p25)
+	end
+end
+function v_u_8.SetReplicate(p30, p31, p32, p33) -- name: SetReplicate
+	local v34 = typeof(p31) == "string"
+	assert(v34, "Argument 1 invalid, expected a string")
+	p30:Set(p31, p32)
+	p30:Replicate(p31, p33)
+end
+function v_u_8.Increment(p35, p36, p37) -- name: Increment
+	local v38 = typeof(p36) == "string"
+	assert(v38, "Argument 1 invalid, expected a string")
+	local v39 = typeof(p37) == "number"
+	assert(v39, "Argument 2 invalid, expected a number")
+	if p37 ~= 0 then
+		p35:Set(p36, p35:Get(p36) + p37)
+	end
+end
+function v_u_8.IncrementReplicate(p40, p41, p42) -- name: IncrementReplicate
+	local v43 = typeof(p41) == "string"
+	assert(v43, "Argument 1 invalid, expected a string")
+	local v44 = typeof(p42) == "number"
+	assert(v44, "Argument 2 invalid, expected a number")
+	if p42 ~= 0 then
+		p40:Increment(p41, p42)
+		p40:Replicate(p41)
+	end
+end
+function v_u_8.ReplicateFromServer(p45, p46, ...) -- name: ReplicateFromServer
+	if p46 == "DataValueChanged" then
+		local v47, v48 = ...
+		p45:SetReplicate(p45._dont_compress_replication and v47 and v47 or (p45:FromEnum(v47) or v47), v48)
+	else
+		local v49 = "No implementation for change type: " .. tostring(p46)
+		assert(false, v49)
+	end
+end
+function v_u_8.ToEnum(_, p50) -- name: ToEnum
+	-- upvalues: (copy) v_u_4
+	return v_u_4:ToEnum(p50)
+end
+function v_u_8.FromEnum(_, p51) -- name: FromEnum
+	-- upvalues: (copy) v_u_4
+	return v_u_4:FromEnum(p51)
+end
+function v_u_8.Serialize(p52) -- name: Serialize
+	return p52:_EncodeSerial({
+		["ClientReplicatedClassType"] = nil,
+		["Data"] = p52:_SerializeData()
+	})
+end
+function v_u_8.Destroy(p53) -- name: Destroy
+	if p53.ReplicateToClient then
+		p53.ReplicateToClient:Destroy()
+	end
+	if p53.ReplicateToClientUnreliable then
+		p53.ReplicateToClientUnreliable:Destroy()
+	end
+	for _, v54 in pairs(p53._value_changed_events) do
+		v54:Destroy()
+	end
+end
+function v_u_8._DecodeSerial(p55, p56) -- name: _DecodeSerial
+	-- upvalues: (copy) v_u_4
+	if p55._dont_compress_replication then
+		return p56
+	end
+	local v57 = {}
+	for v58, v59 in pairs(p56) do
+		v57[v_u_4:ToEnum(v58, true) and v58 and v58 or p55:FromEnum(v58)] = v59
+	end
+	table.clear(p56)
+	for v60, v61 in pairs(v57) do
+		p56[v60] = v61
+	end
+	return p56
+end
+function v_u_8._EncodeSerial(p62, p63) -- name: _EncodeSerial
+	-- upvalues: (copy) v_u_4
+	if p62._dont_compress_replication then
+		return p63
+	end
+	local v64 = {}
+	for v65, v66 in pairs(p63) do
+		if not v_u_4:FromEnum(v65, true) then
+			continue
+		end
+		v64[v65] = v66
+	end
+	for v67, v68 in pairs(p63) do
+		if v_u_4:FromEnum(v67, true) then
+			continue
+		end
+		v64[p62:ToEnum(v67)] = v68
+	end
+	return v64
+end
+function v_u_8._SerializeData(p69) -- name: _SerializeData
+	if p69._dont_compress_replication then
+		return p69.Data
+	end
+	local v70 = {}
+	for v71, v72 in pairs(p69.Data) do
+		v70[p69:ToEnum(v71)] = v72
+	end
+	return v70
+end
+function v_u_8._Setup(p73) -- name: _Setup
+	if p73._temp_serial then
+		p73:_DecodeSerial(p73._temp_serial)
+		for v74, v75 in pairs(p73._temp_serial.Data) do
+			p73:SetReplicate(p73._dont_compress_replication and v74 and v74 or p73:FromEnum(v74), v75)
+		end
+	end
+	p73._temp_serial = nil
+end
+function v_u_8._Init(p76) -- name: _Init
+	p76:_Setup()
+end
+return v_u_8

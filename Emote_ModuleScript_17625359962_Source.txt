@@ -1,0 +1,347 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("ContentProvider")
+local v_u_3 = game:GetService("RunService")
+local v_u_4 = game:GetService("Players")
+local v5 = require(v1.Modules.CONSTANTS)
+local v_u_6 = require(v1.Modules.CosmeticLibrary)
+local v7 = require(v1.Modules.TestLibrary)
+local v_u_8 = require(v1.Modules.Utility)
+local v_u_9 = require(v1.Modules.Signal)
+if v5.IS_CLIENT then
+	require(v_u_4.LocalPlayer.PlayerScripts.Controllers.PlayerDataController)
+end
+local v_u_10 = v5.IS_CLIENT
+if v_u_10 then
+	v_u_10 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.SpectateController)
+end
+local v_u_11 = v7:GetTestAttribute("StudioPing")
+local v_u_12 = v5.IS_STUDIO
+local v_u_13 = {}
+v_u_13.__index = v_u_13
+v_u_13._id_counter = 0
+function v_u_13.new(p14, p15, p16) -- name: new
+	-- upvalues: (copy) v_u_6, (copy) v_u_13, (copy) v_u_9
+	local v17 = v_u_6.Cosmetics[p15]
+	if v17 then
+		v17 = v_u_6.Cosmetics[p15].Type == "Emote"
+	end
+	assert(v17, p15)
+	local v18
+	if typeof(p16) == "Instance" then
+		v18 = p16:IsA("Humanoid")
+	else
+		v18 = false
+	end
+	assert(v18, "Argument 1 invalid, expected a Humanoid")
+	local v19 = v_u_13
+	local v20 = setmetatable({}, v19)
+	v20.Destroying = v_u_9.new()
+	v20.ObjectID = v20:_NewObjectID()
+	v20.Name = p15
+	v20.Info = v_u_6.Cosmetics[p15]
+	v20.Lifetime = p14
+	v20._humanoid = p16
+	v20._destroyed = false
+	v20._destroy_these = {}
+	v20._connections = {}
+	v20._threads = {}
+	v20._animation_tracks = {}
+	v20._serial = nil
+	v20._seed = math.random(1, 1000000)
+	v20._sounds = {}
+	v20._are_sounds_hidden = false
+	v20:_Init()
+	return v20
+end
+function v_u_13.IsDestroyed(p21) -- name: IsDestroyed
+	return p21._destroyed
+end
+function v_u_13.CreateSound(p22, p23, p24, p25, p26, p27, p28, p29, p30, _, p31) -- name: CreateSound
+	-- upvalues: (copy) v_u_8
+	local v32
+	if p22._destroyed or (not p22._humanoid:IsDescendantOf(workspace) or p22._are_sounds_hidden) then
+		v32 = nil
+	else
+		v32 = p26 or p22._humanoid.RootPart
+	end
+	local v33 = v_u_8:CreateSound(p23, p24, p25, v32, p27, p28, p29, p30, p22:_GetSoundGroup(), p31)
+	local v34 = p22._destroy_these
+	table.insert(v34, v33)
+	p22._sounds[v33] = v33.Parent
+	return v33
+end
+function v_u_13.HideSounds(p_u_35, p36) -- name: HideSounds
+	if p36 ~= p_u_35._are_sounds_hidden then
+		p_u_35._are_sounds_hidden = p36
+		for v_u_37, v_u_38 in pairs(p_u_35._sounds) do
+			pcall(function()
+				-- upvalues: (copy) v_u_37, (copy) p_u_35, (copy) v_u_38
+				local v39 = v_u_37
+				local v40
+				if p_u_35._are_sounds_hidden then
+					v40 = nil
+				else
+					v40 = v_u_38
+				end
+				v39.Parent = v40
+			end)
+		end
+	end
+end
+function v_u_13.Simulate(p_u_41, p_u_42) -- name: Simulate
+	-- upvalues: (copy) v_u_12, (copy) v_u_11
+	local v_u_43 = Instance.new("BindableEvent")
+	local v44 = p_u_41._destroy_these
+	table.insert(v44, v_u_43)
+	local v_u_45 = 0
+	task.spawn(function()
+		-- upvalues: (copy) p_u_41, (copy) p_u_42, (ref) v_u_12, (ref) v_u_45, (copy) v_u_43
+		local v46 = p_u_41.PlayServer
+		local v47 = p_u_41
+		local v48, v49 = pcall(v46, v47, true)
+		if not v48 and p_u_42 then
+			p_u_42(v49)
+		end
+		if not v48 and v_u_12 then
+			error(v49)
+		end
+		v_u_45 = v_u_45 + 1
+		v_u_43:Fire()
+	end)
+	task.spawn(function()
+		-- upvalues: (ref) v_u_11, (copy) p_u_41, (copy) p_u_42, (ref) v_u_12, (ref) v_u_45, (copy) v_u_43
+		if v_u_11 and v_u_11 > 0 then
+			wait(v_u_11 / 1000)
+		end
+		local v50 = p_u_41.PlayClient
+		local v51 = p_u_41
+		local v52, v53 = pcall(v50, v51, true)
+		if not v52 and p_u_42 then
+			p_u_42(v53)
+		end
+		if not v52 and v_u_12 then
+			error(v53)
+		end
+		v_u_45 = v_u_45 + 1
+		v_u_43:Fire()
+	end)
+	while v_u_45 < 2 do
+		v_u_43.Event:Wait()
+	end
+end
+function v_u_13.PlayServer(p54, _) -- name: PlayServer
+	if p54.Lifetime then
+		task.delay(p54.Lifetime, p54.Destroy, p54)
+	end
+end
+function v_u_13.PlayClient(_, _) -- name: PlayClient end
+function v_u_13.SetSerial(p55, p56) -- name: SetSerial
+	p55._serial = p56
+	p55._seed = p56.Seed
+	p55.ObjectID = p56.ObjectID
+end
+function v_u_13.Serialize(p57) -- name: Serialize
+	return {
+		["ObjectID"] = p57.ObjectID,
+		["Name"] = p57.Name,
+		["Seed"] = p57._seed
+	}
+end
+function v_u_13.Destroy(p58) -- name: Destroy
+	if not p58._destroyed then
+		p58._destroyed = true
+		p58.Destroying:Fire()
+		task.defer(p58.Destroying.Destroy, p58.Destroying)
+		for _, v59 in pairs(p58._connections) do
+			v59:Disconnect()
+		end
+		for _, v60 in pairs(p58._destroy_these) do
+			v60:Destroy()
+		end
+		for _, v61 in pairs(p58._threads) do
+			local v62 = task.cancel
+			pcall(v62, v61)
+		end
+		for _, v63 in pairs(p58._animation_tracks) do
+			v63:Stop()
+			v63:Destroy()
+		end
+	end
+end
+function v_u_13._GetSoundGroup(p64) -- name: _GetSoundGroup
+	-- upvalues: (copy) v_u_4, (copy) v_u_10
+	local v65 = p64:_IsWorkspaceEmote() and p64._humanoid.Parent
+	if v65 then
+		v65 = v_u_4:GetPlayerFromCharacter(p64._humanoid.Parent)
+	end
+	local v66 = v_u_10 and v_u_10.CurrentSubject
+	if v66 then
+		v66 = v_u_10.CurrentSubject.Player
+	end
+	return v65 and v65 ~= v66 and "EmoteFromOthers" or "Emote"
+end
+function v_u_13._IsWorkspaceEmote(p67) -- name: _IsWorkspaceEmote
+	local v68 = p67._humanoid
+	while v68 do
+		if v68:IsA("WorldModel") then
+			return false
+		end
+		if v68 == workspace then
+			return true
+		end
+		v68 = v68.Parent
+	end
+	return false
+end
+function v_u_13._CanPlayAnimation(p69) -- name: _CanPlayAnimation
+	-- upvalues: (copy) v_u_4
+	local v70 = p69._humanoid.Parent
+	if v70 then
+		v70 = v_u_4:GetPlayerFromCharacter(p69._humanoid.Parent)
+	end
+	return not v70 or v70 == v_u_4.LocalPlayer
+end
+function v_u_13._NewObjectID(_) -- name: _NewObjectID
+	-- upvalues: (copy) v_u_13
+	local v71 = v_u_13
+	v71._id_counter = v71._id_counter + 1
+	return utf8.char(v_u_13._id_counter - 1)
+end
+function v_u_13._GetGroundPosition(_, p72, p73) -- name: _GetGroundPosition
+	-- upvalues: (copy) v_u_8
+	return v_u_8:Raycast(p72, p72 + Vector3.new(0, -100, 0), 100, p73, Enum.RaycastFilterType.Exclude).Position
+end
+function v_u_13._SetupProp(p74, p_u_75) -- name: _SetupProp
+	local function v78(p76) -- name: get_motor6d
+		-- upvalues: (copy) p_u_75
+		for _, v77 in pairs(p_u_75:GetChildren()) do
+			if v77.Name ~= p76 or not v77:IsA("Motor6D") then
+				continue
+			end
+			return v77
+		end
+	end
+	local v79 = {}
+	for _, v80 in pairs(p_u_75:GetChildren()) do
+		if not v80:IsA("BasePart") then
+			continue
+		end
+		local v81 = v80:Clone()
+		local v82 = p74._destroy_these
+		table.insert(v82, v81)
+		local v83 = v78(v81.Name):Clone()
+		local v84 = p74._destroy_these
+		table.insert(v84, v83)
+		v83.Part1 = v81
+		v83.Part0 = p74._humanoid.RootPart
+		v83.Parent = p74._humanoid.RootPart
+		for _, v85 in pairs(v81:GetDescendants()) do
+			if not v85:IsA("BasePart") then
+				continue
+			end
+			v85.CanCollide = false
+			v85.CanTouch = false
+			v85.CanQuery = false
+			v85.Massless = true
+		end
+		if v81:IsA("BasePart") then
+			v81.CanCollide = false
+			v81.CanTouch = false
+			v81.CanQuery = false
+			v81.Massless = true
+		end
+		v81:PivotTo(p74._humanoid.RootPart.CFrame)
+		v81.Parent = p74._humanoid.Parent
+		for _, v86 in pairs(v81:GetDescendants()) do
+			if not v86:IsA("ParticleEmitter") then
+				continue
+			end
+			v86:SetAttribute("IgnoreVisibilityCheck", true)
+		end
+		table.insert(v79, v81)
+	end
+	return table.unpack(v79)
+end
+function v_u_13._SetupMultipleProps(p87, ...) -- name: _SetupMultipleProps
+	local v88 = { p87:_SetupProp(...) }
+	local v89 = {}
+	for _, v90 in pairs(v88) do
+		local v91 = not v89[v90.Name]
+		local v92 = v90.Name
+		assert(v91, v92)
+		v89[v90.Name] = v90
+	end
+	return v89
+end
+function v_u_13._PlayAnimation(p_u_93, p_u_94, p_u_95, p_u_96, p97, p_u_98) -- name: _PlayAnimation
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	if p_u_93:_CanPlayAnimation() then
+		local v_u_99 = p97 or 1
+		p_u_93:_InternalThread(task.spawn, function()
+			-- upvalues: (copy) p_u_94, (copy) p_u_93, (copy) p_u_95, (ref) v_u_2, (copy) v_u_99, (copy) p_u_96, (copy) p_u_98, (ref) v_u_3
+			local v100 = Instance.new("Animation")
+			v100.AnimationId = p_u_94
+			local v101 = p_u_93._destroy_these
+			table.insert(v101, v100)
+			if p_u_95 then
+				task.spawn(pcall, v_u_2.PreloadAsync, v_u_2, { v100 })
+				local v102 = Instance.new("Animation")
+				v102.AnimationId = p_u_95
+				local v103 = p_u_93._destroy_these
+				table.insert(v103, v102)
+				local v104 = p_u_93._humanoid.LoadAnimation
+				local v105 = p_u_93._humanoid
+				local v106, v107 = pcall(v104, v105, v102)
+				if v106 then
+					local v108 = p_u_93._animation_tracks
+					table.insert(v108, v107)
+					v107:Play()
+					v107:AdjustSpeed(v_u_99)
+				end
+				wait(p_u_96 - 0.04)
+				if p_u_93._destroyed then
+					return
+				end
+			end
+			local v109 = p_u_93._humanoid.LoadAnimation
+			local v110 = p_u_93._humanoid
+			local v111, v112 = pcall(v109, v110, v100)
+			if v111 then
+				local v113 = p_u_93._animation_tracks
+				table.insert(v113, v112)
+				v112:Play(p_u_95 and 0 or 0.1)
+				v112:AdjustSpeed(v_u_99)
+				if p_u_98 then
+					while true do
+						v112:AdjustSpeed(v_u_99 * ((not p_u_93:_IsWorkspaceEmote() or p_u_93._humanoid:GetAttribute("SimulateMoving")) and 1 or (p_u_93._humanoid.RootPart.Velocity * Vector3.new(1, 0, 1)).Magnitude / p_u_98))
+						v_u_3.Heartbeat:Wait()
+					end
+				end
+			end
+		end)
+	end
+end
+function v_u_13._InternalThread(p114, p_u_115, ...) -- name: _InternalThread
+	-- upvalues: (copy) v_u_12
+	local v_u_116 = nil
+	if v_u_12 then
+		v_u_116 = p_u_115(...)
+	else
+		pcall(function(...)
+			-- upvalues: (ref) v_u_116, (copy) p_u_115
+			v_u_116 = p_u_115(...)
+		end, ...)
+	end
+	local v117 = p114._threads
+	table.insert(v117, v_u_116)
+	return v_u_116
+end
+function v_u_13._Init(p_u_118) -- name: _Init
+	local v119 = p_u_118._connections
+	local v120 = p_u_118._humanoid.Destroying
+	table.insert(v119, v120:Connect(function()
+		-- upvalues: (copy) p_u_118
+		p_u_118:Destroy()
+	end))
+end
+return v_u_13

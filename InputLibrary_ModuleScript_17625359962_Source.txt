@@ -1,0 +1,324 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("UserInputService")
+game:GetService("HttpService")
+local v3 = game:GetService("Players")
+local v4 = require(v1.Modules.CONSTANTS)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = v4.IS_CLIENT
+if v_u_6 then
+	v_u_6 = require(v3.LocalPlayer.PlayerScripts.Controllers.PlayerDataController)
+end
+local v_u_7 = v4.IS_CLIENT
+if v_u_7 then
+	v_u_7 = require(v3.LocalPlayer.PlayerScripts.Controllers.ControlsController)
+end
+local v_u_8 = {
+	["MouseWheel"] = "MouseWheel",
+	["MouseButton1"] = "MB1",
+	["MouseButton2"] = "MB2",
+	["MouseButton3"] = "MB3",
+	["LeftControl"] = "LCtrl",
+	["RightControl"] = "RCtrl",
+	["LeftShift"] = "LShift",
+	["RightShift"] = "RShift",
+	["Zero"] = "0",
+	["Tab"] = "Tab",
+	["LeftAlt"] = "LAlt",
+	["RAlt"] = "RAlt",
+	["Space"] = "Space",
+	["Up"] = "\226\172\134",
+	["Down"] = "\226\172\135",
+	["Left"] = "\226\172\133",
+	["Right"] = "\226\158\161"
+}
+local v_u_9 = {
+	"One",
+	"Two",
+	"Three",
+	"Four",
+	"Five",
+	"Six",
+	"Seven",
+	"Eight",
+	"Nine",
+	"Zero"
+}
+local v_u_10 = {
+	["MouseKeyboard"] = { "Hotkey MouseKeyboard%s1", "Hotkey MouseKeyboard%s2" },
+	["Gamepad"] = { "Hotkey Gamepad%s1", "Hotkey Gamepad%s2" }
+}
+local v_u_11 = {
+	["Short"] = {
+		["Base"] = "rbxassetid://16491694294",
+		["Pressed"] = "rbxassetid://16491693602",
+		["DisplayString"] = nil
+	},
+	["Long"] = {
+		["Base"] = "rbxassetid://16491693870",
+		["Pressed"] = "rbxassetid://16491693385",
+		["DisplayString"] = nil
+	},
+	["MB1"] = {
+		["Base"] = "rbxassetid://13194849055",
+		["Pressed"] = "rbxassetid://13194848851",
+		["DisplayString"] = ""
+	},
+	["MB2"] = {
+		["Base"] = "rbxassetid://13194848725",
+		["Pressed"] = "rbxassetid://13194848539",
+		["DisplayString"] = ""
+	},
+	["MB3"] = {
+		["Base"] = "rbxassetid://115443077181302",
+		["Pressed"] = "rbxassetid://121057755614364",
+		["DisplayString"] = ""
+	}
+}
+local v_u_58 = {
+	["HOTKEY_FORMATS"] = v_u_10,
+	["Inputs"] = {},
+	["ItemInputs"] = {},
+	["ItemInputTypeToName"] = {},
+	["MobileButtons"] = {},
+	["MobileInputNameToItemIndex"] = {},
+	["GetInputName"] = function(p12, p13) -- name: GetInputName
+		-- upvalues: (copy) v_u_58
+		for v14 in pairs(v_u_58.Inputs) do
+			if not p12:InputIs(v14, p13) then
+				continue
+			end
+			return v14
+		end
+	end,
+	["GetInputs"] = function(_, p15, p16) -- name: GetInputs
+		-- upvalues: (copy) v_u_58, (copy) v_u_10, (copy) v_u_7, (copy) v_u_5, (copy) v_u_6
+		local v17 = v_u_58.Inputs[p15]
+		if v17 then
+			if not v17.IsHotkey then
+				return v17.InputEnums[p16 or v_u_7.CurrentControls]
+			end
+			local v18 = {}
+			for _, v19 in pairs(v_u_10[p16 or v_u_7.CurrentControls] or {}) do
+				local v20 = string.format(v19, p15)
+				local v21 = v_u_5
+				local v22 = v_u_6
+				table.insert(v18, v21:GetInputEnumFromName(v22:GetSetting(v20)))
+			end
+			return v18
+		end
+	end,
+	["GetInputIcons"] = function(p23, p_u_24, p_u_25) -- name: GetInputIcons
+		-- upvalues: (copy) v_u_2, (copy) v_u_11
+		local function v26()
+			-- upvalues: (ref) v_u_2, (copy) p_u_24, (copy) p_u_25
+			return v_u_2:GetImageForKeyCode(Enum[p_u_24][p_u_25])
+		end
+		local v27, v28 = pcall(v26)
+		if v27 and v28 ~= "" then
+			return v28, v28, ""
+		end
+		local v29 = p23:GetInputString(p_u_24, p_u_25)
+		local v30 = v_u_11[v29] or v_u_11[utf8.len(v29) == 1 and "Short" or "Long"]
+		return v30.Base, v30.Pressed, v30.DisplayString or v29
+	end,
+	["GetInputString"] = function(_, p31, p32) -- name: GetInputString
+		-- upvalues: (copy) v_u_8, (copy) v_u_9, (copy) v_u_2
+		local v33 = v_u_8[p32]
+		if v33 then
+			return v33
+		else
+			local v34 = table.find(v_u_9, p32)
+			if v34 then
+				return tostring(v34)
+			else
+				local v35 = v_u_2.GetStringForKeyCode
+				local v36 = v_u_2
+				local v37 = Enum[p31][p32]
+				local v38, v39 = pcall(v35, v36, v37)
+				if v38 and utf8.len(v39) ~= 0 then
+					if #v39 > 6 and string.sub(v39, 1, 6) == "Button" then
+						return string.sub(v39, 7)
+					elseif #v39 > 4 and string.sub(v39, 1, 4) == "DPad" then
+						return string.sub(v39, 5)
+					else
+						return v39
+					end
+				else
+					return p32
+				end
+			end
+		end
+	end,
+	["GetInputIconsByInputName"] = function(p40, p41, p42) -- name: GetInputIconsByInputName
+		-- upvalues: (copy) v_u_11
+		local v43 = p40:FindFirstEnum(p41, p42)
+		if not v43 then
+			return v_u_11.Short.Base, v_u_11.Short.Pressed, ""
+		end
+		local v44 = v43.EnumType
+		return p40:GetInputIcons(tostring(v44), v43.Name)
+	end,
+	["FindFirstEnum"] = function(p45, p46, p47) -- name: FindFirstEnum
+		local v48 = p45:GetInputs(p46, p47)
+		if v48 then
+			v48 = v48[1]
+		end
+		return v48
+	end,
+	["InputIs"] = function(p49, p50, p51) -- name: InputIs
+		-- upvalues: (copy) v_u_58
+		local v52 = v_u_58.Inputs[p51]
+		local v53 = p49:GetInputs(p51)
+		if p50 == p51 or v52 and v52.MobileInputName == p50 then
+			v53 = true
+		elseif v53 then
+			v53 = table.find(v53, p50.KeyCode) or table.find(v53, p50.UserInputType)
+		end
+		return v53
+	end,
+	["IsInputDown"] = function(p54, p55, p56) -- name: IsInputDown
+		-- upvalues: (copy) v_u_7
+		if v_u_7:IsInputDown(p55) then
+			return true
+		end
+		for _, v57 in pairs(p54:GetInputs(p55) or {}) do
+			if p56 and table.find(p56, v57) or not v_u_7:IsInputDown(v57) then
+				continue
+			end
+			return true
+		end
+	end
+}
+local function v70(p59, p60, p61, p62, p63, p64, p65, p66, p67) -- name: add_input
+	-- upvalues: (copy) v_u_58
+	local v68 = {
+		["IsItemInput"] = nil,
+		["IsHotkey"] = nil,
+		["InputName"] = nil,
+		["StartName"] = nil,
+		["FinishName"] = nil,
+		["MobileInputName"] = nil,
+		["DisplayName"] = nil,
+		["Image"] = nil,
+		["InputEnums"] = nil,
+		["RestrictedToJustOneInputPerDevice"] = nil,
+		["IsItemInput"] = p59 or false,
+		["IsHotkey"] = p60 or false,
+		["InputName"] = p61,
+		["StartName"] = "Start" .. p61 .. "ing",
+		["FinishName"] = "Finish" .. p61 .. "ing",
+		["DisplayName"] = p62,
+		["Image"] = p63,
+		["InputEnums"] = {
+			["MouseKeyboard"] = p64 or {},
+			["Gamepad"] = p65 or {},
+			["Touch"] = {},
+			["VR"] = p66 or {}
+		},
+		["RestrictedToJustOneInputPerDevice"] = p67
+	}
+	v_u_58.Inputs[p61] = v68
+	if p59 then
+		local v69 = v_u_58.ItemInputs
+		table.insert(v69, p61)
+		v_u_58.ItemInputTypeToName[v68.StartName] = p61
+		v_u_58.ItemInputTypeToName[v68.FinishName] = p61
+	end
+end
+v70(true, true, "Inspect", "Inspect", "rbxassetid://17513805400", { Enum.KeyCode.V }, { Enum.KeyCode.DPadDown }, nil)
+v70(true, true, "Shoot", "Attack", "rbxassetid://17513805027", { Enum.UserInputType.MouseButton1 }, { Enum.KeyCode.ButtonR2 }, { Enum.KeyCode.ButtonR2, Enum.KeyCode.ButtonL2 })
+v70(true, true, "Aim", "Ability", "rbxassetid://17513805525", { Enum.UserInputType.MouseButton2, Enum.KeyCode.E }, { Enum.KeyCode.ButtonL2 }, { Enum.KeyCode.ButtonR1, Enum.KeyCode.ButtonL1 })
+v70(true, true, "Reload", "Reload", "rbxassetid://17513813485", { Enum.KeyCode.R }, { Enum.KeyCode.ButtonX }, { Enum.KeyCode.ButtonY })
+v70(true, true, "Sprint", "Sprint", "rbxassetid://17513821002", { Enum.KeyCode.LeftShift, Enum.KeyCode.RightShift }, { Enum.KeyCode.ButtonL3 }, { Enum.KeyCode.ButtonL3 })
+v70(nil, true, "Crouch", "Crouch", "rbxassetid://17513805623", { Enum.KeyCode.LeftControl, Enum.KeyCode.C }, { Enum.KeyCode.ButtonB }, { Enum.KeyCode.ButtonB })
+v70(nil, true, "Slide", "Slide", "rbxassetid://17524267716", nil, nil, nil)
+v70(nil, true, "SwitchCameraPOV", "Camera", "rbxassetid://17548980857", { Enum.KeyCode.B }, { Enum.KeyCode.DPadUp }, nil)
+v70(nil, true, "EquipPrimary", "Equip Primary", "rbxassetid://17539215512", { Enum.KeyCode.One }, nil, nil)
+v70(nil, true, "EquipSecondary", "Equip Secondary", "rbxassetid://17539215639", { Enum.KeyCode.Two }, nil, nil)
+v70(nil, true, "EquipMelee", "Equip Melee", "rbxassetid://17539235478", { Enum.KeyCode.Three }, nil, nil)
+v70(nil, true, "EquipUtility", "Equip Utility", "rbxassetid://17539235638", { Enum.KeyCode.Four }, nil, nil)
+v70(nil, true, "EquipLast", "Equip Previous Weapon", "rbxassetid://17513804864", nil, { Enum.KeyCode.ButtonL1 }, nil)
+v70(nil, true, "EquipNext", "Equip Next Weapon", "rbxassetid://17513804705", nil, { Enum.KeyCode.ButtonR1 }, { Enum.KeyCode.ButtonX })
+v70(nil, true, "Jump", "Jump", "rbxassetid://17513836637", { Enum.KeyCode.Space }, { Enum.KeyCode.ButtonA }, { Enum.KeyCode.ButtonA })
+v70(nil, true, "QuickMelee", "Quick Melee", "rbxassetid://17506296977", { Enum.KeyCode.F }, { Enum.KeyCode.ButtonR3 }, nil)
+v70(nil, true, "QuickUtility", "Quick Utility", "rbxassetid://17513805716", { Enum.KeyCode.G }, { Enum.KeyCode.ButtonY }, nil)
+v70(nil, true, "Ping", "Signal", "rbxassetid://17269776216", { Enum.UserInputType.MouseButton3 }, nil, nil)
+v70(nil, true, "OpenPlayerList", "Open Scoreboard", "rbxassetid://17513827700", { Enum.KeyCode.Tab, Enum.KeyCode.LeftAlt }, { Enum.KeyCode.DPadLeft }, nil)
+v70(nil, true, "SpectateLast", "Spectate Previous Player", "rbxassetid://77908042044589", { Enum.UserInputType.MouseButton1 }, nil, nil)
+v70(nil, true, "SpectateNext", "Spectate Next Player", "rbxassetid://77908042044589", { Enum.UserInputType.MouseButton2 }, { Enum.KeyCode.DPadRight }, nil)
+v70(nil, true, "SpectateExit", "Stop Spectating", "rbxassetid://77908042044589", { Enum.KeyCode.M }, { Enum.KeyCode.DPadDown }, nil)
+v70(nil, true, "SwitchItems", "Switch Weapons", "rbxassetid://13667080363", { Enum.KeyCode.M }, { Enum.KeyCode.DPadDown }, nil)
+v70(nil, true, "LeaveDuel", "Leave Duel", "rbxassetid://17498605048", { Enum.KeyCode.M }, { Enum.KeyCode.DPadDown }, nil)
+v70(nil, true, "UseEmote", "Emote", "rbxassetid://82983645557125", { Enum.KeyCode.T }, { Enum.KeyCode.DPadRight }, nil)
+v70(nil, true, "HideHUD", "Hide HUD", "rbxassetid://126633805196326", nil, nil, nil)
+v70(nil, true, "WalkForward", "Walk Forward", "rbxassetid://102807333252186", { Enum.KeyCode.W, Enum.KeyCode.Up }, nil, nil)
+v70(nil, true, "WalkBackward", "Walk Backward", "rbxassetid://92032489827936", { Enum.KeyCode.S, Enum.KeyCode.Down }, nil, nil)
+v70(nil, true, "WalkLeftward", "Strafe Left", "rbxassetid://107466029361522", { Enum.KeyCode.A }, nil, nil)
+v70(nil, true, "WalkRightward", "Strafe Right", "rbxassetid://118121732524898", { Enum.KeyCode.D }, nil, nil)
+v70(nil, true, "Interact", "Interact", "rbxassetid://109218778512573", { Enum.KeyCode.Q }, { Enum.KeyCode.ButtonX }, nil, true)
+for v71 = 1, v4.MAX_EQUIPPABLE_EMOTES do
+	v70(nil, true, "UseEmote" .. v71, "Quick Emote " .. v71, "rbxassetid://82983645557125", nil, nil, nil)
+end
+v70(nil, nil, "LeanLeft", "Lean Left", "rbxassetid://17513844569", nil, nil, nil)
+v70(nil, nil, "LeanRight", "Lean Right", "rbxassetid://17513844569", nil, nil, nil)
+v70(nil, nil, "UICancelAction", "UI Cancel Action", "rbxassetid://17136633629", { Enum.KeyCode.Backspace, Enum.KeyCode.Escape }, { Enum.KeyCode.ButtonB }, nil)
+v70(nil, nil, "UIPrimaryAction", "UI Primary Action", "rbxassetid://17136633629", nil, { Enum.KeyCode.ButtonX }, nil)
+v70(nil, nil, "UISecondaryAction", "UI Secondary Action", "rbxassetid://17136633629", nil, { Enum.KeyCode.ButtonY }, nil)
+v70(nil, nil, "UITertiaryAction", "UI Tertiary Action", "rbxassetid://17136633629", nil, { Enum.KeyCode.ButtonL1 }, nil)
+v70(nil, nil, "UIQuaternaryAction", "UI Quaternary Action", "rbxassetid://17136633629", nil, { Enum.KeyCode.ButtonR1 }, nil)
+v70(nil, nil, "UIOpenPage1", "UI Open Page 1", "rbxassetid://17136633629", nil, { Enum.KeyCode.DPadLeft }, nil)
+v70(nil, nil, "UIOpenPage2", "UI Open Page 2", "rbxassetid://17136633629", nil, { Enum.KeyCode.DPadDown }, nil)
+v70(nil, nil, "UIOpenPage3", "UI Open Page 3", "rbxassetid://17136633629", nil, { Enum.KeyCode.DPadRight }, nil)
+v70(nil, nil, "UIOpenPage4", "UI Open Page 4", "rbxassetid://17136633629", nil, { Enum.KeyCode.DPadUp }, nil)
+local function v87(p72, p73, p74, p75, p76, p77, p78, p79, p80, p81, p82, p83) -- name: add_mobile_button
+	-- upvalues: (copy) v_u_58
+	local v84 = {
+		["IsCoreInput"] = p72 or false,
+		["InputName"] = p75,
+		["Image"] = p76 or "rbxassetid://13695061446",
+		["DefaultVisibility"] = not p73,
+		["DefaultPosition"] = p77,
+		["DefaultSize"] = p78,
+		["AlwaysVisible"] = p79,
+		["AlwaysToggle"] = p80,
+		["VisibleWhileSpectatingForeignDuel"] = p82,
+		["HideIfDead"] = not p81
+	}
+	for v85, v86 in pairs(p83 or {}) do
+		v84[v85] = v86
+	end
+	v_u_58.MobileButtons[p74] = v84
+	v_u_58.Inputs[p75].MobileInputName = p74
+	if v84.ItemIndex then
+		v_u_58.MobileInputNameToItemIndex[p74] = v84.ItemIndex
+	end
+end
+v87(nil, nil, "mobile_aim", "Aim", "rbxassetid://13774376480", UDim2.new(1, -90, 1, -185), UDim2.new(0, 70, 0, 70))
+v87(nil, nil, "mobile_shoot", "Shoot", "rbxassetid://13774376715", UDim2.new(1, -160, 1, -150), UDim2.new(0, 70, 0, 70))
+v87(nil, nil, "mobile_reload", "Reload", "rbxassetid://13774376638", UDim2.new(1, -230, 1, -130), UDim2.new(0, 50, 0, 50))
+v87(nil, nil, "mobile_inspect", "Inspect", "rbxassetid://13774376564", UDim2.new(0, 90, 0, 80), UDim2.new(0, 40, 0, 40))
+v87(nil, nil, "mobile_quickmelee", "QuickMelee", "rbxassetid://13814923695", UDim2.new(1, -85, 0, 100), UDim2.new(0, 30, 0, 30), true, nil, nil, nil, {
+	["QuickAttackType"] = "Melee"
+})
+v87(nil, nil, "mobile_quickutility", "QuickUtility", "rbxassetid://16600936252", UDim2.new(1, -40, 0, 100), UDim2.new(0, 30, 0, 30), true, nil, nil, nil, {
+	["QuickAttackType"] = "Utility"
+})
+v87(true, nil, "mobile_crouch", "Crouch", "rbxassetid://13814923555", UDim2.new(1, -185, 1, -75), UDim2.new(0, 70, 0, 70), true, true)
+v87(true, true, "mobile_slide", "Slide", "rbxassetid://17674207175", UDim2.new(1, -270, 1, -75), UDim2.new(0, 70, 0, 70), true)
+v87(true, nil, "mobile_jump", "Jump", "rbxassetid://13774392305", UDim2.new(1, -90, 1, -90), UDim2.new(0, 80, 0, 80), true)
+v87(true, nil, "mobile_switchcamerapov", "SwitchCameraPOV", "rbxassetid://137766393325923", UDim2.new(0, 40, 0, 80), UDim2.new(0, 40, 0, 40), true, nil, true, true)
+v87(nil, nil, "mobile_openplayerlist", "OpenPlayerList", "rbxassetid://17319839617", UDim2.new(0, 140, 0, 80), UDim2.new(0, 40, 0, 40), true, nil, true, true)
+v87(nil, nil, "mobile_equipprimary", "EquipPrimary", "rbxassetid://124117259408457", UDim2.new(1, -175, 0, 60), UDim2.new(0, 40, 0, 40), true, nil, nil, nil, {
+	["ItemIndex"] = 1
+})
+v87(nil, nil, "mobile_equipsecondary", "EquipSecondary", "rbxassetid://87384533585497", UDim2.new(1, -130, 0, 60), UDim2.new(0, 40, 0, 40), true, nil, nil, nil, {
+	["ItemIndex"] = 2
+})
+v87(nil, nil, "mobile_equipmelee", "EquipMelee", "rbxassetid://124237418792068", UDim2.new(1, -85, 0, 60), UDim2.new(0, 40, 0, 40), true, nil, nil, nil, {
+	["ItemIndex"] = 3
+})
+v87(nil, nil, "mobile_equiputility", "EquipUtility", "rbxassetid://112565014737738", UDim2.new(1, -40, 0, 60), UDim2.new(0, 40, 0, 40), true, nil, nil, nil, {
+	["ItemIndex"] = 4
+})
+v87(nil, nil, "mobile_useemote", "UseEmote", "rbxassetid://137981590006803", UDim2.new(0, 190, 0, 80), UDim2.new(0, 40, 0, 40), true)
+return v_u_58

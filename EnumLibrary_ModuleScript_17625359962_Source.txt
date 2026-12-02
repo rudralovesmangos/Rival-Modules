@@ -1,0 +1,79 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("HttpService")
+local v_u_3 = require(v1:WaitForChild("Modules"):WaitForChild("Signal"))
+local v_u_4 = {}
+v_u_4.__index = v_u_4
+function v_u_4._new() -- name: _new
+	-- upvalues: (copy) v_u_4, (copy) v_u_3
+	local v5 = v_u_4
+	local v6 = setmetatable({}, v5)
+	v6.AlwaysReplicateToEveryone = {}
+	v6._num_enums = 0
+	v6._to_enum = {}
+	v6._from_enum = {}
+	v6._enum_builder_complete = false
+	v6._enum_builder_completed_internal = v_u_3.new()
+	v6:_Init()
+	return v6
+end
+function v_u_4.EncryptTable(_, p7) -- name: EncryptTable
+	-- upvalues: (copy) v_u_2
+	local v8 = string.reverse(v_u_2:JSONEncode(p7))
+	local v9 = ""
+	for v10 = 1, #v8 do
+		local v11 = string.sub(v8, v10, v10)
+		local v12 = string.byte(v11) - -1
+		v9 = v9 .. string.char(v12)
+	end
+	return v9
+end
+function v_u_4.DecryptTable(_, p_u_13) -- name: DecryptTable
+	-- upvalues: (copy) v_u_2
+	local function v19()
+		-- upvalues: (copy) p_u_13, (ref) v_u_2
+		local v14 = ""
+		for v15 = #p_u_13, 1, -1 do
+			local v16 = p_u_13
+			local v17 = string.sub(v16, v15, v15)
+			local v18 = string.byte(v17) + -1
+			v14 = v14 .. string.char(v18)
+		end
+		return v_u_2:JSONDecode(v14)
+	end
+	return pcall(v19)
+end
+function v_u_4.ToEnum(p20, p21, p22) -- name: ToEnum
+	if p21 then
+		local v23 = p20._to_enum[p21]
+		local v24 = p22 or v23 ~= nil
+		assert(v24, p21)
+		return v23
+	end
+end
+function v_u_4.FromEnum(p25, p26, p27) -- name: FromEnum
+	if p26 then
+		local v28 = p25._from_enum[p26]
+		local v29 = p27 or v28 ~= nil
+		assert(v29, p26)
+		return v28
+	end
+end
+function v_u_4.AddEnum(p30, p31) -- name: AddEnum
+	if not p30:ToEnum(p31, true) then
+		local v32 = utf8.char(p30._num_enums)
+		p30._num_enums = p30._num_enums + 1
+		p30._to_enum[p31] = v32
+		p30._from_enum[v32] = p31
+	end
+end
+function v_u_4.WaitForEnumBuilder(p33) -- name: WaitForEnumBuilder
+	if not p33._enum_builder_complete then
+		p33._enum_builder_completed_internal:Wait()
+	end
+end
+function v_u_4.EnumBuilderCompleted(p34) -- name: EnumBuilderCompleted
+	p34._enum_builder_complete = true
+	p34._enum_builder_completed_internal:Fire()
+end
+function v_u_4._Init(_) -- name: _Init end
+return v_u_4._new()

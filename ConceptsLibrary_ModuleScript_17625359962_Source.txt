@@ -1,0 +1,309 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CosmeticLibrary)
+local v_u_3 = {
+	["Kevin_DJiceninja"] = {
+		["UserID"] = 1544275061,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Hyper Sniper", "Apex Pistols", "Bat Daggers" }
+	},
+	["SooHui_PH2"] = {
+		["UserID"] = 1796756117,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Spaceship Launcher", "Boba Gun", "Riptide Katana" }
+	},
+	["mozzywalkstheplank"] = {
+		["UserID"] = 10763717,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = {
+			"Keyttle Axe",
+			"Spider Web",
+			"Energy Shield",
+			"Wrapped Freeze Ray",
+			"Keyshot",
+			"Waffle Cone",
+			"Fish Scales",
+			"Neapolitan",
+			"Tidal",
+			"Spectralized",
+			"Sundae Launcher",
+			"Coconut Launcher",
+			"Palm Scythe",
+			"Crab Claws",
+			"Splattered",
+			"Enerkey Rifle",
+			"Enerkey Pistols",
+			"Jeremiah",
+			"Jerm"
+		}
+	},
+	["Invicibrow"] = {
+		["UserID"] = 7207159625,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = {
+			"Gearnade Launcher",
+			"Squid Launcher",
+			"Notebook Satchel",
+			"Mega Drill",
+			"Masterpiece"
+		}
+	},
+	["NPC2Z"] = {
+		["UserID"] = 446253736,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Water Balloon", "Soul Grenade", "Bounce House" }
+	},
+	["NSK0815"] = {
+		["UserID"] = 3746614610,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Bag o\' Money", "Ban Axe" }
+	},
+	["tazd"] = {
+		["UserID"] = 343054539,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Medkitty" }
+	},
+	["TheMonkeyMasterSeb"] = {
+		["UserID"] = 4830771682,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Hourglass" }
+	},
+	["ayroyuusho123"] = {
+		["UserID"] = 4382977409,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Fighter Jet" }
+	},
+	["myxushi"] = {
+		["UserID"] = 436956865,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Mimic Axe" }
+	},
+	["S3ntraMyst1c"] = {
+		["UserID"] = 3751863229,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Cerulean Axe", "Repulsor" }
+	},
+	["StrangerHades0"] = {
+		["UserID"] = 4942063762,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Event Horizon" }
+	},
+	["ACrystalPirate"] = {
+		["UserID"] = 2592938109,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Neon Lights", "Regal" }
+	},
+	["MunchFish"] = {
+		["UserID"] = 1544233658,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Candy Apple" }
+	},
+	["BobbVX"] = {
+		["UserID"] = 301707243,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Cardboard" }
+	},
+	["Z0Z_Gaming"] = {
+		["UserID"] = 874685655,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Diamond" }
+	},
+	["nekoanims"] = {
+		["UserID"] = 780350915,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Hammered Copper", "Honeycomb" }
+	},
+	["SpunkyKatane"] = {
+		["UserID"] = 1325102532,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Jolly Man", "Plasma Distortion" }
+	},
+	["TylkonTylko"] = {
+		["UserID"] = 4192733792,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Beloved Bow" }
+	},
+	["Salllu_78"] = {
+		["UserID"] = 1142556567,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Key Spray" }
+	},
+	["EmiDrawzz"] = {
+		["UserID"] = 5010662019,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Arch Molotov" }
+	},
+	["Galaxywolfibrar"] = {
+		["UserID"] = 1511223890,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Lighthouse" }
+	},
+	["bladesof_fir3"] = {
+		["UserID"] = 5239484609,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Chark Kebab" }
+	},
+	["99kRom"] = {
+		["UserID"] = 724399676,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Palmshot" }
+	},
+	["Kisasage"] = {
+		["UserID"] = 7156056199,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Hazard Sign" }
+	},
+	["T0Wa_chan"] = {
+		["UserID"] = 1442276929,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Snowblob" }
+	},
+	["Juanicho2021"] = {
+		["UserID"] = 2660279857,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Plunger" }
+	},
+	["konenro"] = {
+		["UserID"] = 10960176795,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Arcade Claw" }
+	},
+	["fertmeny"] = {
+		["UserID"] = 660553399,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Genie Lamp", "Red Moon" }
+	},
+	["FishingFlare"] = {
+		["UserID"] = 4163861479,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Starforge Maul", "Starforge Permafrost" }
+	},
+	["0RAFO9"] = {
+		["UserID"] = 260550404,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Keythe" }
+	},
+	["zaidbeyblades"] = {
+		["UserID"] = 2591156063,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Brewery", "Ravensoul" }
+	},
+	["Jlgaspar35"] = {
+		["UserID"] = 1415379390,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Nightmare" }
+	},
+	["scaredOfFall"] = {
+		["UserID"] = 11575114164,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = {
+			"Xenofrost",
+			"Cursed Daggers",
+			"Karambat",
+			"Spider Crossbow"
+		}
+	},
+	["13ayir"] = {
+		["UserID"] = 441670695,
+		["Cosmetics"] = nil,
+		["Cosmetics"] = { "Gravelight" }
+	}
+}
+local v_u_16 = {
+	["CONCEPT_REWARD_NAME"] = "Scribble",
+	["Leaderboard"] = {},
+	["Conceptors"] = {},
+	["GetConceptors"] = function(_, p4) -- name: GetConceptors
+		-- upvalues: (copy) v_u_16
+		local v5 = {}
+		for v6, v7 in pairs(v_u_16.Conceptors) do
+			if not table.find(v7.CosmeticConcepts, p4) then
+				continue
+			end
+			table.insert(v5, v6)
+		end
+		return v5
+	end,
+	["GetConceptScore"] = function(_, p8) -- name: GetConceptScore
+		-- upvalues: (copy) v_u_16
+		local v9 = v_u_16.Conceptors[tostring(p8)]
+		if not v9 then
+			return 0
+		end
+		local v10 = 0
+		for _, v11 in pairs(v9.CosmeticConcepts) do
+			local v12 = #v_u_16:GetConceptors(v11)
+			if v12 == 0 then
+				warn("??? Conceptors for cosmetic " .. v11 .. " == 0")
+			else
+				v10 = v10 + 1 / v12
+			end
+		end
+		return v10
+	end,
+	["GetNextMilestone"] = function(_, p13) -- name: GetNextMilestone
+		-- upvalues: (copy) v_u_16
+		for v14, v15 in pairs(v_u_16.Milestones) do
+			if p13 >= v15[1] then
+				continue
+			end
+			return v15, v_u_16.Milestones[v14 - 1]
+		end
+	end
+}
+local function v30(p17, p18) -- name: add_conceptor
+	-- upvalues: (copy) v_u_2, (copy) v_u_16
+	local v19
+	if typeof(p17) == "number" then
+		v19 = p17 ~= 0
+	else
+		v19 = false
+	end
+	assert(v19)
+	local v20 = {}
+	for v21 = #p18, 1, -1 do
+		local v22 = p18[v21]
+		if v_u_2.Cosmetics[v22] then
+			local v23 = not v20[v22]
+			local v24 = "Item entered in more than once: " .. v22
+			assert(v23, v24)
+			v20[v22] = true
+		else
+			table.remove(p18, v21)
+			task.spawn(error, "Item doesnt exist: " .. v22)
+		end
+	end
+	local v25 = {
+		["UserID"] = p17,
+		["CosmeticConcepts"] = p18 or {}
+	}
+	local v26 = v_u_16.Conceptors
+	local v27 = v25.UserID
+	v26[tostring(v27)] = v25
+	local v28 = {
+		["key"] = nil,
+		["value"] = nil,
+		["key"] = tostring(p17)
+	}
+	local v29 = v_u_16.Leaderboard
+	table.insert(v29, v28)
+end
+for _, v31 in pairs(v_u_3) do
+	v30(v31.UserID, v31.Cosmetics)
+end
+(function() -- name: sort_leaderboard
+	-- upvalues: (copy) v_u_16, (copy) v_u_3
+	for _, v32 in pairs(v_u_16.Leaderboard) do
+		v32.value = v_u_16:GetConceptScore(v32.key)
+	end
+	table.sort(v_u_16.Leaderboard, function(p33, p34)
+		return p33.value > p34.value
+	end)
+	local v35 = {}
+	for _, v36 in pairs(v_u_3) do
+		if v35[v36.UserID] then
+			error("[CONCEPTS] Duplicate User ID:", v36.UserID)
+		end
+		v35[v36.UserID] = true
+	end
+end)()
+return v_u_16

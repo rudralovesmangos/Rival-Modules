@@ -1,0 +1,370 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("ServerStorage")
+local v3 = game:GetService("Players")
+local v_u_4 = require(v1.Modules.CONSTANTS)
+local v5 = require(v1.Modules.TestLibrary)
+local v_u_6 = require(v1.Modules.Utility)
+local v_u_7 = v_u_4.IS_SERVER
+if v_u_7 then
+	v_u_7 = require(v2.Services.CollisionsService)
+end
+if v_u_4.IS_CLIENT then
+	require(v3.LocalPlayer.PlayerScripts.Controllers.PlayerDataController)
+end
+local v_u_8 = v_u_4.IS_CLIENT
+if v_u_8 then
+	v_u_8 = require(v3.LocalPlayer.PlayerScripts.Controllers.SpectateController)
+end
+local v_u_9 = v5:GetTestAttribute("StudioPing")
+local v_u_10 = v_u_4.IS_STUDIO
+local v_u_11 = {}
+v_u_11.__index = v_u_11
+function v_u_11.new(p12, p13, p14) -- name: new
+	-- upvalues: (copy) v_u_11
+	local v15
+	if typeof(p12) == "Instance" then
+		v15 = p12:IsA("Humanoid") or p12:IsA("BasePart")
+	else
+		v15 = false
+	end
+	assert(v15, "Argument 1 invalid, expected a Humanoid or BasePart")
+	local v16 = v_u_11
+	local v17 = setmetatable({}, v16)
+	v17._subject = p12
+	v17._is_humanoid = v17._subject:IsA("Humanoid")
+	v17._is_final_finisher = p13
+	v17._eliminator = p14
+	v17._anchor_model_hash = 0
+	v17._destroy_these = {}
+	v17._connections = {}
+	v17._threads = {}
+	v17._destroyed = false
+	v17._serial = nil
+	v17._seed = math.random(1, 1000000)
+	v17._original_collision_groups = {}
+	v17._ragdolled = false
+	v17:_Init()
+	return v17
+end
+function v_u_11.CreateSound(p18, p19, p20, p21, p22, p23, p24, p25, p26, _, p27) -- name: CreateSound
+	-- upvalues: (copy) v_u_6
+	local v28 = not p22 and p18._is_humanoid
+	if v28 then
+		v28 = p18._subject.RootPart
+	end
+	local v29 = v_u_6:CreateSound(p19, p20, p21, v28, p23, p24, p25, p26, p18:_GetSoundGroup(), p27)
+	local v30 = p18._destroy_these
+	table.insert(v30, v29)
+	return v29
+end
+function v_u_11.Simulate(p_u_31, p_u_32) -- name: Simulate
+	-- upvalues: (copy) v_u_10, (copy) v_u_9
+	local v_u_33 = Instance.new("BindableEvent")
+	local v34 = p_u_31._destroy_these
+	table.insert(v34, v_u_33)
+	local v_u_35 = 0
+	task.spawn(function()
+		-- upvalues: (copy) p_u_31, (copy) p_u_32, (ref) v_u_10, (ref) v_u_35, (copy) v_u_33
+		local v36 = p_u_31.PlayServer
+		local v37 = p_u_31
+		local v38, v39 = pcall(v36, v37, true)
+		if not v38 and p_u_32 then
+			p_u_32(v39)
+		end
+		if not v38 and v_u_10 then
+			error(v39)
+		end
+		v_u_35 = v_u_35 + 1
+		v_u_33:Fire()
+	end)
+	task.spawn(function()
+		-- upvalues: (ref) v_u_9, (copy) p_u_31, (copy) p_u_32, (ref) v_u_10, (ref) v_u_35, (copy) v_u_33
+		if v_u_9 and v_u_9 > 0 then
+			wait(v_u_9 / 1000)
+		end
+		local v40 = p_u_31.PlayClient
+		local v41 = p_u_31
+		local v42, v43 = pcall(v40, v41, true)
+		if not v42 and p_u_32 then
+			p_u_32(v43)
+		end
+		if not v42 and v_u_10 then
+			error(v43)
+		end
+		v_u_35 = v_u_35 + 1
+		v_u_33:Fire()
+	end)
+	while v_u_35 < 2 do
+		v_u_33.Event:Wait()
+	end
+end
+function v_u_11.PlayServer(_, _) -- name: PlayServer end
+function v_u_11.PlayClient(_, _) -- name: PlayClient end
+function v_u_11.SetSerial(p44, p45) -- name: SetSerial
+	p44._serial = p45
+end
+function v_u_11.Serialize(p46) -- name: Serialize
+	return {
+		["Seed"] = p46._seed
+	}
+end
+function v_u_11.Destroy(p47) -- name: Destroy
+	p47._destroyed = true
+	for _, v48 in pairs(p47._connections) do
+		v48:Disconnect()
+	end
+	for _, v49 in pairs(p47._destroy_these) do
+		v49:Destroy()
+	end
+	for _, v50 in pairs(p47._threads) do
+		local v51 = task.cancel
+		pcall(v51, v50)
+	end
+end
+function v_u_11._SetupProp(p52, p_u_53) -- name: _SetupProp
+	if p52._is_humanoid then
+		local function v56(p54) -- name: get_motor6d
+			-- upvalues: (copy) p_u_53
+			for _, v55 in pairs(p_u_53:GetChildren()) do
+				if v55.Name ~= p54 or not v55:IsA("Motor6D") then
+					continue
+				end
+				return v55
+			end
+		end
+		local v57 = {}
+		for _, v58 in pairs(p_u_53:GetChildren()) do
+			if not v58:IsA("BasePart") then
+				continue
+			end
+			local v59 = v58:Clone()
+			local v60 = p52._destroy_these
+			table.insert(v60, v59)
+			local v61 = v56(v59.Name):Clone()
+			local v62 = p52._destroy_these
+			table.insert(v62, v61)
+			v61.Part1 = v59
+			v61.Part0 = p52._subject.RootPart
+			v61:SetAttribute("IgnoreWhenRagdolling", true)
+			v61.Parent = p52._subject.RootPart
+			for _, v63 in pairs(v59:GetDescendants()) do
+				if not v63:IsA("BasePart") then
+					continue
+				end
+				v63.CanCollide = false
+				v63.CanTouch = false
+				v63.CanQuery = false
+				v63.Massless = true
+			end
+			if v59:IsA("BasePart") then
+				v59.CanCollide = false
+				v59.CanTouch = false
+				v59.CanQuery = false
+				v59.Massless = true
+			end
+			v59:PivotTo(p52._subject.RootPart.CFrame)
+			v59.Parent = p52._subject.Parent
+			for _, v64 in pairs(v59:GetDescendants()) do
+				if not v64:IsA("ParticleEmitter") then
+					continue
+				end
+				v64:SetAttribute("IgnoreVisibilityCheck", true)
+			end
+			table.insert(v57, v59)
+		end
+		return table.unpack(v57)
+	end
+end
+function v_u_11._GetSoundGroup(p65) -- name: _GetSoundGroup
+	-- upvalues: (copy) v_u_8
+	local v66 = p65._eliminator
+	local v67
+	if typeof(v66) == "Instance" then
+		v67 = p65._eliminator
+	else
+		v67 = false
+	end
+	local v68 = v_u_8 and v_u_8.CurrentSubject
+	if v68 then
+		v68 = v_u_8.CurrentSubject.Player
+	end
+	return v67 and v67 ~= v68 and "FinisherFromOthers" or "Finisher"
+end
+function v_u_11._GetGroundPosition(_, p69, p70) -- name: _GetGroundPosition
+	-- upvalues: (copy) v_u_6
+	return v_u_6:Raycast(p69, p69 + Vector3.new(0, -100, 0), 100, p70, Enum.RaycastFilterType.Exclude).Position
+end
+function v_u_11._HideBody(p71, p72) -- name: _HideBody
+	for _, v73 in pairs(p71:_GetObjects(true)) do
+		if p72 and table.find(p72, v73) then
+			continue
+		end
+		if v73:IsA("BasePart") then
+			v73.Transparency = 1
+			v73.Size = Vector3.new(0, 0, 0)
+		else
+			if v73 == p71._subject then
+				continue
+			end
+			v73:Destroy()
+		end
+	end
+end
+function v_u_11._GetObjects(p74, p75) -- name: _GetObjects
+	return p74._is_humanoid and (not p74._subject.Parent and {} or p74._subject.Parent[p75 and "GetDescendants" or "GetChildren"](p74._subject.Parent)) or { p74._subject }
+end
+function v_u_11._SetAnimationConstraintsEnabled(p76, p77) -- name: _SetAnimationConstraintsEnabled
+	p76._are_animation_constraints_enabled = p77
+	for _, v78 in pairs(p76._subject.Parent:GetDescendants()) do
+		if not v78:IsA("AnimationConstraint") then
+			continue
+		end
+		v78.Enabled = p76._are_animation_constraints_enabled
+	end
+end
+function v_u_11._IsBodyMotor6D(_, p79) -- name: _IsBodyMotor6D
+	local v80 = p79:IsA("Motor6D")
+	if v80 then
+		v80 = not p79:GetAttribute("IgnoreWhenRagdolling")
+	end
+	return v80
+end
+function v_u_11._BreakJoints(p_u_81) -- name: _BreakJoints
+	if p_u_81._is_humanoid and p_u_81._subject.Parent then
+		for _, v82 in pairs(p_u_81._subject.Parent:GetDescendants()) do
+			if p_u_81:_IsBodyMotor6D(v82) then
+				v82.Part0 = nil
+				v82.Part1 = nil
+				v82:Destroy()
+			else
+				if not v82:IsA("MeshPart") then
+					continue
+				end
+				v82.AssemblyLinearVelocity = p_u_81._subject.RootPart.AssemblyLinearVelocity
+				v82.AssemblyAngularVelocity = p_u_81._subject.RootPart.AssemblyAngularVelocity
+				if v82.Name ~= "Head" or v82.Parent ~= p_u_81._subject.Parent then
+					continue
+				end
+				v82.CanCollide = true
+			end
+		end
+		p_u_81._subject.Parent.DescendantAdded:Connect(function(p83)
+			-- upvalues: (copy) p_u_81
+			if p_u_81:_IsBodyMotor6D(p83) then
+				p83.Part0 = nil
+				p83.Part1 = nil
+				task.defer(p83.Destroy, p83)
+			end
+		end)
+	end
+end
+function v_u_11._AnchorModel(p_u_84, p85, p86) -- name: _AnchorModel
+	-- upvalues: (copy) v_u_7
+	p_u_84._anchor_model_hash = p_u_84._anchor_model_hash + 1
+	local v_u_87 = p_u_84._anchor_model_hash
+	if p_u_84._is_humanoid then
+		local v88 = p85 or 3
+		local v_u_89 = p86 == nil and true or p86
+		local function v91() -- name: anchor
+			-- upvalues: (copy) p_u_84, (copy) v_u_87, (ref) v_u_7, (copy) v_u_89
+			if p_u_84._subject.Parent and v_u_87 == p_u_84._anchor_model_hash then
+				for _, v90 in pairs(p_u_84._subject.Parent:GetDescendants()) do
+					if not v90:IsA("BasePart") then
+						continue
+					end
+					if v_u_7 then
+						v_u_7:ClearSetDescendantsLogic(v90, true)
+					end
+					p_u_84._original_collision_groups[v90] = p_u_84._original_collision_groups[v90] or v90.CollisionGroup
+					v90.CollisionGroup = v_u_89 and "Noclip" or (p_u_84._original_collision_groups[v90] or v90.CollisionGroup)
+					v90.Anchored = v_u_89
+				end
+			end
+		end
+		if v88 <= 0 then
+			task.spawn(v91)
+		else
+			task.delay(v88 or 3, v91)
+		end
+	else
+		return
+	end
+end
+function v_u_11._Ragdoll(p_u_92) -- name: _Ragdoll
+	if p_u_92._is_humanoid and p_u_92._subject.Parent then
+		p_u_92._ragdolled = true
+		p_u_92:_SetAnimationConstraintsEnabled(false)
+		for _, v93 in pairs(p_u_92._subject.Parent:GetDescendants()) do
+			if not p_u_92:_IsBodyMotor6D(v93) then
+				continue
+			end
+			local v94 = Instance.new("Attachment")
+			v94.CFrame = v93.C0
+			v94.Name = v93.Name .. " - A0"
+			v94.Parent = v93.Part0
+			local v95 = Instance.new("Attachment")
+			v95.CFrame = v93.C1
+			v95.Name = v93.Name .. " - A1"
+			v95.Parent = v93.Part1
+			local v96 = Instance.new("BallSocketConstraint")
+			v96.Attachment0 = v94
+			v96.Attachment1 = v95
+			v96.Name = "RagdollBSC"
+			v96.LimitsEnabled = true
+			v96.TwistLimitsEnabled = true
+			v96.MaxFrictionTorque = 10
+			v96.Parent = v93.Part0
+			v93:Destroy()
+		end
+		p_u_92._subject.Parent.DescendantAdded:Connect(function(p97)
+			-- upvalues: (copy) p_u_92
+			if p_u_92:_IsBodyMotor6D(p97) then
+				task.defer(p97.Destroy, p97)
+			end
+		end)
+	end
+end
+function v_u_11._InternalThread(p98, p_u_99, ...) -- name: _InternalThread
+	-- upvalues: (copy) v_u_10
+	local v_u_100 = nil
+	if v_u_10 then
+		v_u_100 = p_u_99(...)
+	else
+		pcall(function(...)
+			-- upvalues: (ref) v_u_100, (copy) p_u_99
+			v_u_100 = p_u_99(...)
+		end, ...)
+	end
+	local v101 = p98._threads
+	table.insert(v101, v_u_100)
+	return v_u_100
+end
+function v_u_11._Setup(p_u_102) -- name: _Setup
+	-- upvalues: (copy) v_u_4
+	if p_u_102._is_humanoid and v_u_4.IS_SERVER then
+		for _, v_u_103 in pairs(p_u_102._subject.Parent:GetDescendants()) do
+			if not v_u_103:IsA("AnimationConstraint") then
+				continue
+			end
+			v_u_103:GetPropertyChangedSignal("Enabled"):Connect(function()
+				-- upvalues: (copy) v_u_103, (copy) p_u_102
+				v_u_103.Enabled = p_u_102._are_animation_constraints_enabled
+			end)
+		end
+		for _, v104 in pairs(p_u_102._subject:GetChildren()) do
+			if not v104:IsA("NumberValue") then
+				continue
+			end
+			task.defer(v104.Destroy, v104)
+		end
+	end
+end
+function v_u_11._Init(p_u_105) -- name: _Init
+	p_u_105._subject.Destroying:Connect(function()
+		-- upvalues: (copy) p_u_105
+		p_u_105:Destroy()
+	end)
+	p_u_105:_Setup()
+	p_u_105:_SetAnimationConstraintsEnabled(true)
+end
+return v_u_11

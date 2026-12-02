@@ -1,0 +1,254 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+local v3 = require(v1.Modules.TestLibrary)
+local v_u_4 = require(v1.Modules.Signal)
+local v_u_5 = require(v1.Modules.MonetizationLibrary)
+local v_u_6 = require(v1.Modules.StatisticsLibrary)
+local v_u_7 = require(v1.Modules.SettingsLibrary)
+local v_u_8 = require(v1.Modules.SeasonLibrary)
+local v_u_9 = v3:GetTestAttribute("StudioRankedUnlocked")
+local v_u_10 = {}
+v_u_10.__index = v_u_10
+function v_u_10._new() -- name: _new
+	-- upvalues: (copy) v_u_10
+	local v11 = v_u_10
+	local v12 = setmetatable({}, v11)
+	v12:_Init()
+	return v12
+end
+function v_u_10.GetRobuxSpent(_, p13, p14, p15) -- name: GetRobuxSpent
+	-- upvalues: (copy) v_u_5
+	local v16 = 0
+	for _, v17 in pairs(p13 or {}) do
+		v16 = v16 + (v17.CurrencySpent or 0)
+	end
+	for v18, v19 in pairs(p14 or {}) do
+		v16 = v16 + (v19 and (v_u_5.Gamepasses[v18] and v_u_5.Gamepasses[v18].StaticRobuxPrice) or 0)
+	end
+	for _, v20 in pairs(p15 or {}) do
+		v16 = v16 + (v20.CurrencySpentTotal or 0)
+	end
+	return v16
+end
+function v_u_10.GetSetting(_, p21, p22, p23) -- name: GetSetting
+	-- upvalues: (copy) v_u_7
+	local v24 = v_u_7:DoesExist(p22)
+	assert(v24, p22)
+	return p21:Get("Settings")[p23 or p21:Get("SettingsProfile")][p22]
+end
+function v_u_10.GetSettingChangedSignal(p_u_25, p_u_26, p27) -- name: GetSettingChangedSignal
+	-- upvalues: (copy) v_u_7, (copy) v_u_4
+	local v28 = v_u_7:DoesExist(p27)
+	assert(v28, p27)
+	if not next(p_u_26._setting_changed_events) then
+		local v_u_29 = p_u_26:Get("SettingsProfile")
+		local function v_u_38(p30) -- name: update_bulk
+			-- upvalues: (copy) p_u_26, (copy) p_u_25, (ref) v_u_29
+			local v31 = p_u_26:Get("SettingsProfile")
+			for v32, v33 in pairs(p_u_26._setting_changed_events) do
+				local v34
+				if p30 then
+					v34 = p_u_25:GetSetting(p_u_26, v32, v_u_29)
+				else
+					v34 = nil
+				end
+				local v35
+				if p30 then
+					v35 = p_u_25:GetSetting(p_u_26, v32, v31)
+				else
+					v35 = nil
+				end
+				if p30 then
+					local v36
+					if typeof(v34) == "number" and typeof(v35) == "number" then
+						local v37 = v34 - v35
+						v36 = math.abs(v37) < 0.001
+					else
+						v36 = v34 == v35
+					end
+					if v36 then
+						continue
+					end
+				end
+				v33:FireDeferred()
+			end
+			v_u_29 = v31
+		end
+		p_u_26:GetDataChangedSignal("SettingsProfile"):Connect(function()
+			-- upvalues: (copy) v_u_38
+			v_u_38(true)
+		end)
+		p_u_26:GetDataChangedSignal("Settings"):Connect(function()
+			-- upvalues: (copy) v_u_38
+			v_u_38()
+		end)
+	end
+	if not p_u_26._setting_changed_events[p27] then
+		p_u_26._setting_changed_events[p27] = v_u_4.new()
+	end
+	return p_u_26._setting_changed_events[p27]
+end
+function v_u_10.SetSetting(_, p39, p40, p41, p42) -- name: SetSetting
+	-- upvalues: (copy) v_u_7
+	local v43 = v_u_7:DoesExist(p40)
+	assert(v43, p40)
+	p39:Get("Settings")[p42 or p39:Get("SettingsProfile")][p40] = p41
+	if p39.ReplicateToClient then
+		p39.ReplicateToClient:Fire("SettingChanged", p40, p41, p42)
+	end
+	if p39._setting_changed_events[p40] then
+		p39._setting_changed_events[p40]:Fire(p41, p40)
+	end
+end
+function v_u_10.IsNosniyGamesTeamMemberRaw(_, p44) -- name: IsNosniyGamesTeamMemberRaw
+	-- upvalues: (copy) v_u_2
+	if p44 then
+		p44 = table.find(p44, v_u_2.PRIVATE_TEAM_GROUP_ROLE_ID)
+	end
+	return p44
+end
+function v_u_10.IsNosniyGamesTeamMember(p45, p46) -- name: IsNosniyGamesTeamMember
+	return p45:IsNosniyGamesTeamMemberRaw(p46:Get("GroupRoleIDs"))
+end
+function v_u_10.IsRankedUnlocked(p47, p48, p49) -- name: IsRankedUnlocked
+	-- upvalues: (copy) v_u_8, (copy) v_u_2, (copy) v_u_9
+	local v50 = p48:Get("Level")
+	local v51 = v_u_8.CurrentSeason.AccountAgeRequirement
+	local v52 = v_u_2.BEGINNER_QUEUE_WINS
+	local v53 = p48:GetStatistic("StatisticDuelsWon")
+	local v54 = v_u_8.CurrentSeason.LevelRequirement
+	local v55 = p49.AccountAge
+	local v56 = v_u_8.CurrentSeason.TasksCompletedRequirement
+	local v57 = p48:GetStatistic("StatisticTasksCompleted")
+	local v58 = v_u_8.CurrentSeason.BypassTrustworthySpendRequirement
+	local v59 = p47:GetRobuxSpent(p48:Get("Receipts"), p48:Get("Gamepasses"), p48:Get("CompressedReceipts"))
+	local v60 = p49:GetAttribute("IsAgeChecked") and 1 or 0
+	local v61 = p49:GetAttribute("IsDeviceSafe") and 1 or 0
+	local v62 = {
+		["Level"] = { v50, v54 },
+		["Wins"] = { v53, v52 },
+		["Tasks"] = { v57, v56 },
+		["AccountAge"] = { v55, v51 },
+		["Authentication"] = { p49:GetAttribute("IsHighVerifiedLevel") and 1 or 0, 1 },
+		["Attestation"] = { v61, 1 },
+		["AgeCheck"] = { v60, 1 },
+		["Robux"] = { v59, v58 }
+	}
+	local v63 = { "Level", "Wins", "Tasks" }
+	if v_u_9 then
+		return true, v62
+	end
+	for _, v64 in pairs(v63) do
+		if v62[v64][1] >= v62[v64][2] then
+			continue
+		end
+		return false, v62
+	end
+	if v62.Robux[1] < v62.Robux[2] then
+		for v65, v66 in pairs(v62) do
+			if v65 == "Robux" or (table.find(v63, v65) or v66[1] >= v66[2]) then
+				continue
+			end
+			return false, v62
+		end
+	end
+	return true, v62
+end
+function v_u_10.GetWeaponData(_, p67, p68) -- name: GetWeaponData
+	for v69, v70 in pairs(p67:Get("WeaponInventory")) do
+		if v70.Name ~= p68 then
+			continue
+		end
+		return v70, v69
+	end
+end
+function v_u_10.HasGamepass(_, p71, p72) -- name: HasGamepass
+	return p71:Get("Gamepasses")[p72]
+end
+function v_u_10.AreTasksCompleted(_, p73, p74) -- name: AreTasksCompleted
+	for _, v75 in pairs(p73:Get(p74 or "Tasks")) do
+		if v75.Completed then
+			continue
+		end
+		return false
+	end
+	return true
+end
+function v_u_10.GetUnlockedWeapons(_, p76, p77) -- name: GetUnlockedWeapons
+	local v78 = {}
+	for _, v79 in pairs(p76:Get("WeaponInventory")) do
+		v78[v79.Name] = true
+	end
+	if not p77 then
+		for v80 in pairs(p76:Get("FreeWeaponUnlockCheck")) do
+			v78[v80] = true
+		end
+	end
+	return v78
+end
+function v_u_10.GetStatistic(_, p81, p82) -- name: GetStatistic
+	-- upvalues: (copy) v_u_6
+	local v83 = v_u_6.Info[p82]
+	if not v83 then
+		local v84 = "Invalid statistic_name: " .. tostring(p82) .. ". Did you forget to put \"Statistic\" before the string?"
+		assert(false, v84)
+	end
+	return p81:Get(p82) or v83.DefaultValue
+end
+function v_u_10.GetDirectoryStatistic(_, p85, p86, p87, p88, p89) -- name: GetDirectoryStatistic
+	-- upvalues: (copy) v_u_6
+	local v90 = v_u_6.Info[p88]
+	if not v90 then
+		local v91 = "Invalid statistic_name: " .. tostring(p88) .. ". Did you forget to put \"Statistic\" before the string?"
+		assert(false, v91)
+	end
+	local v92 = 0
+	local v93 = p85:Get(p86)
+	local v94 = v93[p87] and v93[p87][p88] or v90.DefaultValue
+	local v95
+	if v90.ValueType == "number" then
+		v92 = v92 + v94
+		v95 = v92
+	else
+		v92 = v94
+		v95 = v92
+	end
+	for _, v96 in pairs(p89 or {}) do
+		local v97 = p85:Get(p86)
+		local v98 = v97[p87] and v97[p87][v96] or v90.DefaultValue
+		if v90.ValueType == "number" then
+			v92 = v95 + v98
+			v95 = v92
+		else
+			v92 = v98
+			v95 = v92
+		end
+	end
+	return v95
+end
+function v_u_10.GetSeasonInfo(_, p99, p100) -- name: GetSeasonInfo
+	-- upvalues: (copy) v_u_8
+	local v101 = p99:Get("Seasons")[p100]
+	if v101 then
+		v101 = v101.RankedPerformances[v_u_8.UNIVERSAL_ELO_NAME]
+	end
+	local v102
+	if v101 then
+		v102 = v101.CurrentELO
+	else
+		v102 = v101
+	end
+	local v103 = v101 and v101.Metadata
+	if v103 then
+		v103 = v101.Metadata.FinalLeaderboardRank
+	end
+	return v102, v103
+end
+function v_u_10.GetWeaponStatistic(p104, p105, ...) -- name: GetWeaponStatistic
+	return p104:GetDirectoryStatistic(p105, "WeaponStatistics", ...)
+end
+function v_u_10.GetMapStatistic(p106, p107, ...) -- name: GetMapStatistic
+	return p106:GetDirectoryStatistic(p107, "MapStatistics", ...)
+end
+function v_u_10._Init(_) -- name: _Init end
+return v_u_10._new()

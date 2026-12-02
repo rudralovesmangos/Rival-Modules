@@ -1,0 +1,34 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+local v_u_3 = {}
+v_u_3.__index = v_u_3
+function v_u_3._new() -- name: _new
+	-- upvalues: (copy) v_u_3
+	local v4 = v_u_3
+	local v5 = setmetatable({}, v4)
+	v5._last_fetch = tick()
+	v5._last_server_time = workspace:GetServerTimeNow()
+	v5:_Init()
+	return v5
+end
+function v_u_3.Get(_) -- name: Get
+	-- upvalues: (copy) v_u_2
+	if v_u_2.IS_SERVER then
+		return os.time()
+	else
+		return workspace:GetServerTimeNow()
+	end
+end
+function v_u_3.GetRounded(p6) -- name: GetRounded
+	-- upvalues: (copy) v_u_2
+	if v_u_2.IS_SERVER then
+		return os.time()
+	end
+	local v7 = p6:Get() + 0.5
+	return math.floor(v7)
+end
+function v_u_3.WaitUntil(p8, p9) -- name: WaitUntil
+	wait(p9 - p8:Get())
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3._new()

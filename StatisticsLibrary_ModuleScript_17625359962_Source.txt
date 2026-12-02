@@ -1,0 +1,3400 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.CONSTANTS)
+local v3 = require(v1.Modules.DuelLibrary)
+local v_u_4 = require(v1.Modules.ShopLibrary)
+local v5 = require(v1.Modules.ItemLibrary)
+local v_u_6 = require(v1.Modules.Utility)
+local v_u_7 = {
+	["Info"] = {},
+	["Order"] = {},
+	["Items"] = {},
+	["Maps"] = {},
+	["CareerStatistics"] = {}
+}
+v_u_7.STATISTICS_DIRECTORY_INFO = {
+	{ "WeaponStatistics", v_u_7.Items },
+	{ "MapStatistics", v_u_7.Maps }
+}
+function v_u_7.GetStatisticsDirectoryInfo(p8, p9) -- name: GetStatisticsDirectoryInfo
+	for v10, v11 in pairs(p8.STATISTICS_DIRECTORY_INFO) do
+		local v12, _ = table.unpack(v11)
+		if v12 ~= p9 then
+			continue
+		end
+		return v11, v10
+	end
+end
+function v_u_7.GetPercent(_, p13, p14) -- name: GetPercent
+	return p13 == 0 and -1 or p14 / p13
+end
+function v_u_7.GetCareerStatistics(_, p15) -- name: GetCareerStatistics
+	-- upvalues: (copy) v_u_7
+	local v16 = {}
+	local v17 = {}
+	local v18 = {}
+	for v19, v20 in pairs(v_u_7.Items) do
+		for _, v21 in pairs(v20.DataNames) do
+			v16[v21] = true
+			v17[v21] = v17[v21] or (p15[v19] or nil)
+		end
+	end
+	for v22, _ in pairs(v_u_7.Info) do
+		if v16[v22] then
+			continue
+		end
+		v18[v22] = true
+	end
+	local v23 = {}
+	for v24 in pairs(v17) do
+		table.insert(v23, v24)
+	end
+	for v25 in pairs(v18) do
+		table.insert(v23, v25)
+	end
+	for v26 = #v23, 1, -1 do
+		if v_u_7.Info[v23[v26]].IsCareerStatistic then
+			continue
+		end
+		table.remove(v23, v26)
+	end
+	table.sort(v23, function(p27, p28)
+		-- upvalues: (ref) v_u_7
+		return v_u_7.Info[p27].Index < v_u_7.Info[p28].Index
+	end)
+	return v23
+end
+local function v_u_32(p29) -- name: pretty_number_tostring
+	-- upvalues: (copy) v_u_6
+	local v30 = v_u_6
+	local v31 = p29 + 0.5
+	return v30:PrettyNumber((math.floor(v31)))
+end
+local function v35(p33) -- name: percent_tostring
+	if p33 == -1 then
+		return "N/A"
+	end
+	local v34 = p33 * 1000
+	return math.floor(v34) / 10 .. "%"
+end
+local function v39(p36) -- name: playtime_tostring
+	-- upvalues: (copy) v_u_6
+	local v37 = v_u_6
+	if p36 >= 60 or not p36 then
+		local v38 = p36 / 60
+		p36 = math.floor(v38) * 60
+	end
+	return v37:TimeFormat2(p36, nil, true)
+end
+local function v41(p40) -- name: playtime_precise_tostring
+	return string.format("%.3f", p40) .. "s"
+end
+local function v43(p42) -- name: raw_value
+	return p42
+end
+local function v61(p44, p45, p46, p47, p48, p49, p50, p51, p52) -- name: add_statistic
+	-- upvalues: (copy) v_u_7, (copy) v_u_32
+	local v53 = "Statistic" .. p46
+	local v54
+	if p48 == true or not p48 then
+		v54 = nil
+	else
+		v54 = "Statistic" .. p48 or nil
+	end
+	local v55
+	if v54 then
+		v55 = v_u_7.Info[v54]
+	else
+		v55 = v54
+	end
+	local v56 = p48 == true
+	local v57 = p50 or 0
+	local v58 = {
+		["Index"] = #v_u_7.Order + 1,
+		["IsCareerStatistic"] = p44,
+		["OnlyDisplayAboveZero"] = p45,
+		["DataName"] = v53,
+		["DisplayName"] = p47,
+		["FullDisplayName"] = p51 or (v55 and (v55.FullDisplayName .. " " or "") or "") .. p47,
+		["IsStatisticFolder"] = v56,
+		["ParentDataName"] = v54,
+		["DefaultValue"] = v57,
+		["ValueType"] = typeof(v57),
+		["TostringFunction"] = p52 or v_u_32,
+		["Image"] = p49 or (v55 and v55.Image or "")
+	}
+	v_u_7.Info[v58.DataName] = v58
+	local v59 = v_u_7.Order
+	local v60 = v58.DataName
+	table.insert(v59, v60)
+end
+local v63 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticJoinedTime",
+	["DisplayName"] = "Joined",
+	["FullDisplayName"] = "Joined",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = -1,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = function(p62) -- name: date_tostring
+		return p62 and (p62 > 0 and DateTime.fromUnixTimestamp(p62):FormatLocalTime("ll", "en-us")) or "???"
+	end or v_u_32
+}
+v_u_7.Info[v63.DataName] = v63
+local v64 = v_u_7.Order
+local v65 = v63.DataName
+table.insert(v64, v65)
+local v66 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticPlaytime",
+	["DisplayName"] = "Playtime",
+	["FullDisplayName"] = "Playtime",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://17156089790",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v39 or v_u_32
+}
+v_u_7.Info[v66.DataName] = v66
+local v67 = v_u_7.Order
+local v68 = v66.DataName
+table.insert(v67, v68)
+v61(nil, nil, "PlaytimeUnequipped", "while unequipped", "Playtime", nil, nil, nil, v39)
+local v69 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticTasksCompleted",
+	["DisplayName"] = "Tasks Completed",
+	["FullDisplayName"] = "Tasks Completed",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v69.DataName] = v69
+local v70 = v_u_7.Order
+local v71 = v69.DataName
+table.insert(v70, v71)
+local v72 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticContractsCompleted",
+	["DisplayName"] = "Contracts Completed",
+	["FullDisplayName"] = "Contracts Completed",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v72.DataName] = v72
+local v73 = v_u_7.Order
+local v74 = v72.DataName
+table.insert(v73, v74)
+local v75 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticFavoriteWeapon",
+	["DisplayName"] = "Most Played Weapon",
+	["FullDisplayName"] = "Most Played Weapon",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = "N/A",
+	["ValueType"] = "string",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v43 or v_u_32
+}
+v_u_7.Info[v75.DataName] = v75
+local v76 = v_u_7.Order
+local v77 = v75.DataName
+table.insert(v76, v77)
+v61(true, nil, "FavoriteWeaponPrimary", "primary", "FavoriteWeapon", nil, "N/A", nil, v43)
+v61(true, nil, "FavoriteWeaponSecondary", "secondary", "FavoriteWeapon", nil, "N/A", nil, v43)
+v61(true, nil, "FavoriteWeaponMelee", "melee", "FavoriteWeapon", nil, "N/A", nil, v43)
+v61(true, nil, "FavoriteWeaponUtility", "utility", "FavoriteWeapon", nil, "N/A", nil, v43)
+local v78 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticFavoriteMap",
+	["DisplayName"] = "Most Played Map",
+	["FullDisplayName"] = "Most Played Map",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = "N/A",
+	["ValueType"] = "string",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v43 or v_u_32
+}
+v_u_7.Info[v78.DataName] = v78
+local v79 = v_u_7.Order
+local v80 = v78.DataName
+table.insert(v79, v80)
+v61(true, nil, "FavoriteMap2", "2nd", "FavoriteMap", nil, "N/A", nil, v43)
+v61(true, nil, "FavoriteMap3", "3rd", "FavoriteMap", nil, "N/A", nil, v43)
+v61(true, nil, "FavoriteMap4", "4th", "FavoriteMap", nil, "N/A", nil, v43)
+local v81 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticDuelsPlayed",
+	["DisplayName"] = "Duels Played",
+	["FullDisplayName"] = "Duels Played",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v81.DataName] = v81
+local v82 = v_u_7.Order
+local v83 = v81.DataName
+table.insert(v82, v83)
+v61(true, nil, "DuelsWon", "wins", "DuelsPlayed")
+v61(true, nil, "DuelsLost", "losses", "DuelsPlayed")
+v61(true, nil, "DuelsWinPercent", "win %", "DuelsPlayed", nil, -1, nil, v35)
+v61(true, nil, "DuelsWonFlawless", "flawless wins", "DuelsPlayed")
+v61(true, nil, "DuelsLostFlawless", "flawless losses", "DuelsPlayed")
+v61(true, nil, "DuelsWonSuddenDeath", "sudden death wins", "DuelsPlayed")
+v61(true, nil, "DuelsLostSuddenDeath", "sudden death losses", "DuelsPlayed")
+v61(true, nil, "DuelsWinStreak", "current win streak", "DuelsPlayed")
+v61(true, nil, "DuelsWinStreakHighest", "highest ever win streak", "DuelsPlayed")
+v61(true, nil, "DuelsWinStreaksTaken", "highest win streak ended", "DuelsPlayed")
+v61(true, nil, "DuelsWinStreaksTakenTotal", "total win streaks ended", "DuelsPlayed")
+v61(true, nil, "DuelsMVPs", "MVPs", "DuelsPlayed")
+local v84 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticRoundsPlayed",
+	["DisplayName"] = "Rounds Played",
+	["FullDisplayName"] = "Rounds Played",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v84.DataName] = v84
+local v85 = v_u_7.Order
+local v86 = v84.DataName
+table.insert(v85, v86)
+local _ = v_u_7.Info.StatisticRoundsPlayed
+local v87 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticRoundsWon",
+	["DisplayName"] = "wins",
+	["FullDisplayName"] = "Rounds Won",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = "StatisticRoundsPlayed",
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://100786023219923",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v87.DataName] = v87
+local v88 = v_u_7.Order
+local v89 = v87.DataName
+table.insert(v88, v89)
+v61(true, nil, "RoundsLost", "losses", "RoundsPlayed")
+v61(true, nil, "RoundsWinPercent", "win %", "RoundsPlayed", nil, -1, nil, v35)
+local v90 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticRankedDuelsPlayed",
+	["DisplayName"] = "Ranked Duels Played",
+	["FullDisplayName"] = "Ranked Duels Played",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v90.DataName] = v90
+local v91 = v_u_7.Order
+local v92 = v90.DataName
+table.insert(v91, v92)
+v61(true, nil, "RankedDuelsWon", "ranked wins", "RankedDuelsPlayed")
+v61(true, nil, "RankedDuelsLost", "ranked losses", "RankedDuelsPlayed")
+v61(true, nil, "RankedDuelsWinPercent", "ranked win %", "RankedDuelsPlayed", nil, -1, nil, v35)
+local v93 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticRankedRoundsPlayed",
+	["DisplayName"] = "Ranked Rounds Played",
+	["FullDisplayName"] = "Ranked Rounds Played",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v93.DataName] = v93
+local v94 = v_u_7.Order
+local v95 = v93.DataName
+table.insert(v94, v95)
+v61(true, nil, "RankedRoundsWon", "ranked wins", "RankedRoundsPlayed", nil, nil, "Ranked Rounds Won")
+v61(true, nil, "RankedRoundsLost", "ranked losses", "RankedRoundsPlayed")
+v61(true, nil, "RankedRoundsWinPercent", "ranked win %", "RankedRoundsPlayed", nil, -1, nil, v35)
+local v96 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticDamageDealt",
+	["DisplayName"] = "Damage Dealt",
+	["FullDisplayName"] = "Damage Dealt",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://18404346057",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v96.DataName] = v96
+local v97 = v_u_7.Order
+local v98 = v96.DataName
+table.insert(v97, v98)
+v61(true, nil, "DamageDealtSliding", "while sliding", "DamageDealt")
+v61(true, nil, "DamageDealtCrouching", "while crouching", "DamageDealt")
+v61(true, nil, "DamageDealtAirborne", "while airborne", "DamageDealt")
+v61(true, nil, "DamageDealtBlinded", "while blinded", "DamageDealt")
+v61(true, nil, "DamageDealtDead", "while dead", "DamageDealt")
+v61(true, nil, "DamageDealtNoscope", "while noscoping", "DamageDealt")
+v61(true, nil, "DamageDealtDashing", "while dashing", "DamageDealt")
+v61(true, nil, "DamageDealtDeflecting", "from deflecting", "DamageDealt")
+v61(true, nil, "DamageDealtBouncing", "after a bounce", "DamageDealt")
+v61(true, nil, "DamageDealtGunMode", "in gun mode", "DamageDealt")
+v61(true, nil, "DamageDealtBladeMode", "in blade mode", "DamageDealt")
+local v99 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticEliminations",
+	["DisplayName"] = "Eliminations",
+	["FullDisplayName"] = "Eliminations",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://17736790660",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v99.DataName] = v99
+local v100 = v_u_7.Order
+local v101 = v99.DataName
+table.insert(v100, v101)
+v61(true, nil, "EliminationsSliding", "while sliding", "Eliminations")
+v61(true, nil, "EliminationsCrouching", "while crouching", "Eliminations")
+v61(true, nil, "EliminationsAirborne", "while airborne", "Eliminations")
+v61(true, nil, "EliminationsBlinded", "while blinded", "Eliminations")
+v61(true, nil, "EliminationsDead", "while dead", "Eliminations")
+v61(true, nil, "EliminationsNoscope", "while noscoping", "Eliminations")
+v61(true, nil, "EliminationsDashing", "while dashing", "Eliminations")
+v61(true, nil, "EliminationsDeflecting", "from deflecting", "Eliminations")
+v61(true, nil, "EliminationsBouncing", "after a bounce", "Eliminations")
+v61(true, nil, "EliminationsGunMode", "in gun mode", "Eliminations")
+v61(true, nil, "EliminationsBladeMode", "in blade mode", "Eliminations")
+local v102 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticDeaths",
+	["DisplayName"] = "Deaths",
+	["FullDisplayName"] = "Deaths",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v102.DataName] = v102
+local v103 = v_u_7.Order
+local v104 = v102.DataName
+table.insert(v103, v104)
+v61(true, nil, "DeathsRatio", "eliminations ratio", "Deaths", nil, -1, nil, function(p105)
+	return p105 == -1 and "N/A" or string.format("%.2f", p105)
+end)
+local v106 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticAssists",
+	["DisplayName"] = "Assists",
+	["FullDisplayName"] = "Assists",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v106.DataName] = v106
+local v107 = v_u_7.Order
+local v108 = v106.DataName
+table.insert(v107, v108)
+v61(true, nil, "AssistsDead", "while dead", "Assists")
+local v109 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticDamageReceived",
+	["DisplayName"] = "Damage Received",
+	["FullDisplayName"] = "Damage Received",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v109.DataName] = v109
+local v110 = v_u_7.Order
+local v111 = v109.DataName
+table.insert(v110, v111)
+local v112 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticHealsReceived",
+	["DisplayName"] = "Heals Received",
+	["FullDisplayName"] = "Heals Received",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v112.DataName] = v112
+local v113 = v_u_7.Order
+local v114 = v112.DataName
+table.insert(v113, v114)
+local v115 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticHealsGiven",
+	["DisplayName"] = "Heals Given",
+	["FullDisplayName"] = "Heals Given",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://102083156692899",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v115.DataName] = v115
+local v116 = v_u_7.Order
+local v117 = v115.DataName
+table.insert(v116, v117)
+v61(true, nil, "HealsGivenTeammates", "to teammates", "HealsGiven")
+local v118 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticUses",
+	["DisplayName"] = "Uses",
+	["FullDisplayName"] = "Uses",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://17516823503",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v118.DataName] = v118
+local v119 = v_u_7.Order
+local v120 = v118.DataName
+table.insert(v119, v120)
+v61(true, nil, "UsesQuick", "quick uses", "Uses")
+v61(true, nil, "UsesHits", "hits", "Uses")
+v61(true, nil, "UsesHitPercent", "hit %", "Uses", nil, -1, nil, v35)
+v61(true, nil, "UsesCriticalHits", "critical hits", "Uses")
+v61(true, nil, "UsesCriticalHitPercent", "critical hit %", "Uses", nil, -1, nil, v35)
+v61(true, nil, "UsesHitsSelf", "self hits", "Uses")
+v61(true, nil, "UsesHitsDirect", "direct hits", "Uses")
+local v121 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticInspects",
+	["DisplayName"] = "Inspects",
+	["FullDisplayName"] = "Inspects",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v121.DataName] = v121
+local v122 = v_u_7.Order
+local v123 = v121.DataName
+table.insert(v122, v123)
+v61(true, nil, "InspectsAfterElimination", "after an elimination", "Inspects")
+local v124 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticAmmoUsed",
+	["DisplayName"] = "Ammo Used",
+	["FullDisplayName"] = "Ammo Used",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v124.DataName] = v124
+local v125 = v_u_7.Order
+local v126 = v124.DataName
+table.insert(v125, v126)
+local v127 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticReloads",
+	["DisplayName"] = "Reloads",
+	["FullDisplayName"] = "Reloads",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v127.DataName] = v127
+local v128 = v_u_7.Order
+local v129 = v127.DataName
+table.insert(v128, v129)
+local v130 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticAirblasts",
+	["DisplayName"] = "Airblasts",
+	["FullDisplayName"] = "Airblasts",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v130.DataName] = v130
+local v131 = v_u_7.Order
+local v132 = v130.DataName
+table.insert(v131, v132)
+v61(true, nil, "AirblastsHits", "players blasted", "Airblasts")
+v61(true, nil, "AirblastsSmokesCleared", "smokes blasted", "Airblasts")
+local v133 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticDashes",
+	["DisplayName"] = "Dashes",
+	["FullDisplayName"] = "Dashes",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v133.DataName] = v133
+local v134 = v_u_7.Order
+local v135 = v133.DataName
+table.insert(v134, v135)
+local v136 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticWallsBuilt",
+	["DisplayName"] = "Walls Built",
+	["FullDisplayName"] = "Walls Built",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v136.DataName] = v136
+local v137 = v_u_7.Order
+local v138 = v136.DataName
+table.insert(v137, v138)
+v61(true, nil, "WallsBuiltBricksLayed", "bricks layed", "WallsBuilt")
+local v139 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticDeflects",
+	["DisplayName"] = "Deflects",
+	["FullDisplayName"] = "Deflects",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v139.DataName] = v139
+local v140 = v_u_7.Order
+local v141 = v139.DataName
+table.insert(v140, v141)
+v61(true, nil, "DeflectsHits", "hits", "Deflects")
+v61(true, nil, "DeflectsCriticalHits", "critical hits", "Deflects")
+local v142 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticExtinguishes",
+	["DisplayName"] = "Extinguishes",
+	["FullDisplayName"] = "Extinguishes",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v142.DataName] = v142
+local v143 = v_u_7.Order
+local v144 = v142.DataName
+table.insert(v143, v144)
+v61(true, nil, "ExtinguishesPlayers", "players", "Extinguishes")
+v61(true, nil, "ExtinguishesMolotovs", "molotovs", "Extinguishes")
+v61(true, nil, "ExtinguishesFlareGuns", "flare guns", "Extinguishes")
+v61(true, nil, "ExtinguishesFlamethrowers", "flamethrowers", "Extinguishes")
+local v145 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticBlinds",
+	["DisplayName"] = "Players Blinded",
+	["FullDisplayName"] = "Players Blinded",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://17814211801",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v145.DataName] = v145
+local v146 = v_u_7.Order
+local v147 = v145.DataName
+table.insert(v146, v147)
+v61(true, nil, "BlindsSelf", "self blinded", "Blinds")
+v61(true, nil, "BlindsEnemies", "enemies blinded", "Blinds", nil, nil, "Enemies Blinded")
+v61(true, nil, "BlindsTeammates", "teammates blinded", "Blinds")
+local v148 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticSmokeds",
+	["DisplayName"] = "Players Smoked",
+	["FullDisplayName"] = "Players Smoked",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://18387088796",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v148.DataName] = v148
+local v149 = v_u_7.Order
+local v150 = v148.DataName
+table.insert(v149, v150)
+v61(true, nil, "SmokedsSelf", "self smoked", "Smokeds")
+v61(true, nil, "SmokedsEnemies", "enemies smoked", "Smokeds", nil, nil, "Enemies Smoked")
+v61(true, nil, "SmokedsTeammates", "teammates smoked", "Smokeds")
+local v151 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticFreezes",
+	["DisplayName"] = "Players Frozen",
+	["FullDisplayName"] = "Players Frozen",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://18428668944",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v151.DataName] = v151
+local v152 = v_u_7.Order
+local v153 = v151.DataName
+table.insert(v152, v153)
+v61(true, nil, "FreezesSelf", "self freezes", "Freezes")
+v61(true, nil, "FreezesEnemies", "enemies frozen", "Freezes", nil, nil, "Enemies Frozen")
+local v154 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticEmpowers",
+	["DisplayName"] = "Players Empowered",
+	["FullDisplayName"] = "Players Empowered",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://86874311663826",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v154.DataName] = v154
+local v155 = v_u_7.Order
+local v156 = v154.DataName
+table.insert(v155, v156)
+v61(true, nil, "EmpowersSelf", "self empowers", "Empowers")
+v61(true, nil, "EmpowersTeammates", "teammates empowered", "Empowers")
+local v157 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticAbsorbs",
+	["DisplayName"] = "Damage Absorbed",
+	["FullDisplayName"] = "Damage Absorbed",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://106392169866153",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v157.DataName] = v157
+local v158 = v_u_7.Order
+local v159 = v157.DataName
+table.insert(v158, v159)
+v61(true, nil, "AbsorbsBehind", "from behind", "Absorbs")
+local v160 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticBounces",
+	["DisplayName"] = "Players Bounced",
+	["FullDisplayName"] = "Players Bounced",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://18436038478",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v160.DataName] = v160
+local v161 = v_u_7.Order
+local v162 = v160.DataName
+table.insert(v161, v162)
+v61(true, nil, "BouncesSelf", "self bounces", "Bounces")
+v61(true, nil, "BouncesTeammates", "teammates bounced", "Bounces")
+v61(true, nil, "BouncesEnemies", "enemies bounced", "Bounces")
+local v163 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticVortexesSpawned",
+	["DisplayName"] = "Vortexes Spawned",
+	["FullDisplayName"] = "Vortexes Spawned",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v163.DataName] = v163
+local v164 = v_u_7.Order
+local v165 = v163.DataName
+table.insert(v164, v165)
+local v166 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticPortalsSpawned",
+	["DisplayName"] = "Portals Spawned",
+	["FullDisplayName"] = "Portals Spawned",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://76793585944473",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v166.DataName] = v166
+local v167 = v_u_7.Order
+local v168 = v166.DataName
+table.insert(v167, v168)
+local v169 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticWarps",
+	["DisplayName"] = "Warps",
+	["FullDisplayName"] = "Warps",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://17735783844",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v169.DataName] = v169
+local v170 = v_u_7.Order
+local v171 = v169.DataName
+table.insert(v170, v171)
+local v172 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticLeaps",
+	["DisplayName"] = "Leaps",
+	["FullDisplayName"] = "Leaps",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v172.DataName] = v172
+local v173 = v_u_7.Order
+local v174 = v172.DataName
+table.insert(v173, v174)
+local v175 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticSlams",
+	["DisplayName"] = "Slams",
+	["FullDisplayName"] = "Slams",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v175.DataName] = v175
+local v176 = v_u_7.Order
+local v177 = v175.DataName
+table.insert(v176, v177)
+v61(true, nil, "SlamsHits", "hits", "Slams")
+local v178 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticHooks",
+	["DisplayName"] = "Hooks",
+	["FullDisplayName"] = "Hooks",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "rbxassetid://101933751328343",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v178.DataName] = v178
+local v179 = v_u_7.Order
+local v180 = v178.DataName
+table.insert(v179, v180)
+v61(true, nil, "HooksEnvironment", "environment", "Hooks")
+v61(true, nil, "HooksEnemies", "enemies", "Hooks", nil, nil, "Enemies Hooked")
+local v181 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticThrows",
+	["DisplayName"] = "Throws",
+	["FullDisplayName"] = "Throws",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v181.DataName] = v181
+local v182 = v_u_7.Order
+local v183 = v181.DataName
+table.insert(v182, v183)
+v61(true, nil, "ThrowsPierces", "enemies pierced", "Throws")
+v61(true, nil, "ThrowsWalls", "walls hit", "Throws")
+local v184 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticPaintGrenades",
+	["DisplayName"] = "Paint Grenades",
+	["FullDisplayName"] = "Paint Grenades",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v184.DataName] = v184
+local v185 = v_u_7.Order
+local v186 = v184.DataName
+table.insert(v185, v186)
+v61(true, nil, "PaintGrenadesHits", "hits", "PaintGrenades")
+local v187 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticBackstabs",
+	["DisplayName"] = "Backstabs",
+	["FullDisplayName"] = "Backstabs",
+	["IsStatisticFolder"] = false,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v187.DataName] = v187
+local v188 = v_u_7.Order
+local v189 = v187.DataName
+table.insert(v188, v189)
+local v190 = {
+	["Index"] = nil,
+	["IsCareerStatistic"] = true,
+	["OnlyDisplayAboveZero"] = nil,
+	["DataName"] = "StatisticZombies",
+	["DisplayName"] = "Monsters",
+	["FullDisplayName"] = "Monsters",
+	["IsStatisticFolder"] = true,
+	["ParentDataName"] = nil,
+	["DefaultValue"] = 0,
+	["ValueType"] = "number",
+	["TostringFunction"] = nil,
+	["Image"] = "",
+	["Index"] = #v_u_7.Order + 1,
+	["TostringFunction"] = v_u_32
+}
+v_u_7.Info[v190.DataName] = v190
+local v191 = v_u_7.Order
+local v192 = v190.DataName
+table.insert(v191, v192)
+v61(true, true, "ZombiesDamageDealt", "damage dealt", "Zombies")
+v61(true, true, "ZombiesEliminations", "eliminations", "Zombies")
+v61(true, true, "ZombieTowerCompletions", "Zombie Tower wins", "Zombies")
+v61(true, true, "ZombieTowerSpeedrun", "Zombie Tower speedrun", "Zombies", nil, -1, nil, v41)
+v61(true, true, "GargoyleTowerCompletions", "Gargoyle Tower wins", "Zombies")
+v61(true, true, "GargoyleTowerSpeedrun", "Gargoyle Tower speedrun", "Zombies", nil, -1, nil, v41)
+local function v199(p193, p194, p195) -- name: add_item
+	-- upvalues: (copy) v_u_7
+	local v196 = {}
+	for _, v197 in pairs(p194) do
+		local v198 = "Statistic" .. v197
+		table.insert(v196, v198)
+	end
+	v_u_7.Items[p193] = {
+		["DataNames"] = v196,
+		["Descriptions"] = p195
+	}
+end
+v199("MISSING_WEAPON", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Note to self" }
+})
+v199("Flare Gun", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Shoots a fireball that constantly burns nearby enemies" }
+})
+v199("Assault Rifle", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "A standard rifle useful in all scenarios" }
+})
+v199("Handgun", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "A reliable sidearm useful in all scenarios" }
+})
+v199("Burst Rifle", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Hit and run with this three-round burst rifle" }
+})
+v199("Sniper", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtNoscope",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsNoscope",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Long ranged rifle that can deal devastating damage" }
+})
+v199("RPG", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHitsSelf",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesHitsDirect",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "A powerful explosive launcher" }
+})
+v199("Shorty", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "A quick sidearm that can be deadly up close" }
+})
+v199("Shotgun", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Deadly up close" }
+})
+v199("Bow", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Projectile weapon that rewards accuracy" },
+	{ 2, "Charge up your arrows to deal heavy damage" },
+	{ 1, "Allows you to double jump" }
+})
+v199("Uzi", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Light enemies up with this automatic sidearm" },
+	{ 1, "Slightly inaccurate" }
+})
+v199("Revolver", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "A slow but powerful handgun" },
+	{ 2, "Fan the hammer to unload the entire chamber" }
+})
+v199("Paintball Gun", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"PaintGrenades",
+	"PaintGrenadesHits",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Splatter your enemies screens with this colorful rifle" }
+})
+v199("Slingshot", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtBouncing",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsBouncing",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Unleash a barrage of bouncy balls" }
+})
+v199("Grenade Launcher", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHitsSelf",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesHitsDirect",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Quickly rain explosives on your enemies" },
+	{ 2, "Switch between impact grenades and bouncy grenades" }
+})
+v199("Minigun", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Probably dangerous" }
+})
+v199("Exogun", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Pew pew pew" }
+})
+v199("Fists", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Allows you to double jump" }
+})
+v199("Knife", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Backstabs",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Backstab enemies for an instant elimination" }
+})
+v199("Chainsaw", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Mow enemies down at frightening speeds" }
+})
+v199("Katana", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtDeflecting",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsDeflecting",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Deflects",
+	"DeflectsHits",
+	"DeflectsCriticalHits",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Can deflect bullets back at enemies" }
+})
+v199("Scythe", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtDashing",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsDashing",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Dashes",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Allows you to quickly dash in any direction" }
+})
+v199("Trowel", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"WallsBuilt",
+	"WallsBuiltBricksLayed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Build walls to defend yourself" },
+	{ 2, "Send the bricks flying to harden them in place" }
+})
+v199("Grenade", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHitsSelf",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Quick & reliable explosive" }
+})
+v199("Molotov", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "An unethical way of setting your enemies on fire" }
+})
+v199("Flashbang", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Blinds",
+	"BlindsSelf",
+	"BlindsEnemies",
+	"BlindsTeammates",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Blinds enemies for a long time" }
+})
+v199("Smoke Grenade", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Smokeds",
+	"SmokedsSelf",
+	"SmokedsEnemies",
+	"SmokedsTeammates",
+	"Extinguishes",
+	"ExtinguishesPlayers",
+	"ExtinguishesMolotovs",
+	"ExtinguishesFlareGuns",
+	"ExtinguishesFlamethrowers",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 3, "Creates a smoke cloud which obscures vision and extinguishes all flames" }
+})
+v199("Medkit", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"Deaths",
+	"Uses",
+	"UsesQuick",
+	"Inspects",
+	"InspectsAfterElimination",
+	"HealsGiven"
+}, {
+	{ 2, "Allows you to heal in the midst of a battle" }
+})
+v199("Subspace Tripmine", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHitsSelf",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 3, "An invisible explosive that deals heavy damage and sends enemies flying" }
+})
+v199("Flamethrower", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Airblasts",
+	"AirblastsHits",
+	"AirblastsSmokesCleared",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Set your enemies on fire" },
+	{ 2, "Use the Airblast to push enemies & smoke clouds" }
+})
+v199("Freeze Ray", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Freezes",
+	"FreezesSelf",
+	"FreezesEnemies"
+}, {
+	{ 2, "Freeze your enemies with this splash projectile weapon" }
+})
+v199("Elixir", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHitsSelf",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"HealsGiven",
+	"HealsGivenTeammates",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Splash your enemies to deal damage over time" },
+	{ 2, "Splash your teammates to heal over time" }
+})
+v199("War Horn", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"Deaths",
+	"Uses",
+	"UsesQuick",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Empowers",
+	"EmpowersSelf",
+	"EmpowersTeammates"
+}, {
+	{ 2, "Charge your team into battle with this global speed boost" }
+})
+v199("Satchel", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHitsSelf",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Stick multiple explosive charges onto walls" },
+	{ 2, "Detonate or shoot the satchels to cause a chain explosion" },
+	{ 1, "Can stick to Riot Shields" }
+})
+v199("Battle Axe", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtDashing",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsDashing",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Dashes",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Use the spin attack to slice through the competition" }
+})
+v199("Riot Shield", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtDeflecting",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsDeflecting",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Absorbs",
+	"AbsorbsBehind",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Shove your enemies out of the way" },
+	{ 1, "Absorbs most damage sources" },
+	{ 2, "Absorbs damage from behind while unequipped" }
+})
+v199("Scepter", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Casts a magic spell that grows in speed & power" }
+})
+v199("Daggers", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Burst your enemies down with these nimble projectiles" },
+	{ 1, "Allows you to double jump" }
+})
+v199("Energy Pistols", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Harness the power of laser beams" }
+})
+v199("Energy Rifle", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtBouncing",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsBouncing",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Shoots a beam of energy that can bounce off walls" }
+})
+v199("Spray", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "This five-round burst pistol might be illegal" },
+	{ 3, "Loaded with illegally-modified armor-piercing-rounds that break through shields & deflects" }
+})
+v199("Crossbow", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "An agile, long-ranged weapon" }
+})
+v199("Gunblade", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtGunMode",
+	"DamageDealtBladeMode",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsGunMode",
+	"EliminationsBladeMode",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Dashes",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Shoot an enemy to switch to Blade Mode" },
+	{ 2, "Slash an enemy to switch to Gun Mode" },
+	{ 1, "Aim while in Gun Mode" },
+	{ 1, "Dash while in Blade Mode" }
+})
+v199("Jump Pad", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"Deaths",
+	"Uses",
+	"UsesQuick",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Bounces",
+	"BouncesSelf",
+	"BouncesTeammates",
+	"BouncesEnemies"
+}, {
+	{ 2, "Place down a jump pad for all players to use" }
+})
+v199("Glass Cannon", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "The weakest yet strongest weapon" }
+})
+v199("Glast Shard", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Literally a piece of glass" }
+})
+v199("RNG Dice", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"Deaths",
+	"Uses",
+	"UsesQuick",
+	"Inspects",
+	"InspectsAfterElimination"
+}, {
+	{ 2, "Is today your lucky day?" }
+})
+v199("Distortion", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"VortexesSpawned",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Trap players inside a gravitational vortex" }
+})
+v199("Warper", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"Deaths",
+	"Uses",
+	"Inspects",
+	"InspectsAfterElimination",
+	"PortalsSpawned"
+}, {
+	{ 2, "Spawn two portals and instantly warp from one place to another" }
+})
+v199("Warpstone", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Warps",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Throw this odd stone to instantly warp away from danger" }
+})
+v199("Maul", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"DamageDealtDashing",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"EliminationsDashing",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Leaps",
+	"Slams",
+	"SlamsHits",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "A slow, powerful weapon that pushes enemies" },
+	{ 2, "Use your ability while grounded to leap into the air" },
+	{ 2, "Use your ability while airborne to slam into the ground" }
+})
+v199("Permafrost", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Freezes",
+	"FreezesSelf",
+	"FreezesEnemies",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Slow your enemies down with these chilled bullets" },
+	{ 2, "Throw whatever\'s left of your magazine to freeze your enemies" }
+})
+v199("Spear", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesQuick",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Throws",
+	"ThrowsPierces",
+	"ThrowsWalls",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 1, "Poke enemies from a distance" },
+	{ 2, "Throw this at your enemies to pierce through them" },
+	{ 2, "Throw this at a wall for it to stick and help you jump over" }
+})
+v199("Grappler", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"Deaths",
+	"Uses",
+	"UsesQuick",
+	"Inspects",
+	"InspectsAfterElimination",
+	"Hooks",
+	"HooksEnvironment",
+	"HooksEnemies"
+}, {
+	{ 1, "Pull yourself towards any wall" },
+	{ 1, "Pull enemies towards you" }
+})
+v199("Wildcat", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"DamageDealt",
+	"DamageDealtSliding",
+	"DamageDealtCrouching",
+	"DamageDealtAirborne",
+	"DamageDealtBlinded",
+	"DamageDealtDead",
+	"Eliminations",
+	"EliminationsSliding",
+	"EliminationsCrouching",
+	"EliminationsAirborne",
+	"EliminationsBlinded",
+	"EliminationsDead",
+	"Deaths",
+	"DeathsRatio",
+	"Assists",
+	"AssistsDead",
+	"Uses",
+	"UsesHits",
+	"UsesHitPercent",
+	"UsesCriticalHits",
+	"UsesCriticalHitPercent",
+	"Inspects",
+	"InspectsAfterElimination",
+	"AmmoUsed",
+	"Reloads",
+	"Zombies",
+	"ZombiesDamageDealt",
+	"ZombiesEliminations"
+}, {
+	{ 2, "Pull downwards while shooting to control the recoil" },
+	{ 3, "Jungle-style magazines allow you to reload quicker than usual" }
+})
+v199("Holodome", {
+	"Playtime",
+	"PlaytimeUnequipped",
+	"RoundsPlayed",
+	"RoundsWon",
+	"RoundsLost",
+	"RoundsWinPercent",
+	"RankedRoundsPlayed",
+	"RankedRoundsWon",
+	"RankedRoundsLost",
+	"RankedRoundsWinPercent",
+	"Deaths",
+	"Uses",
+	"UsesQuick",
+	"Inspects",
+	"InspectsAfterElimination"
+}, {
+	{ 2, "Shield you and your teammates with this defensive barrier" },
+	{ 2, "Can\'t be shot through from the inside and outside" },
+	{ 2, "Break the projector to lower the barrier" }
+})
+local function v207(p200, p201) -- name: add_map
+	-- upvalues: (copy) v_u_7
+	local v202 = {
+		"Playtime",
+		"RoundsPlayed",
+		"RoundsWon",
+		"RoundsLost",
+		"RoundsWinPercent",
+		"RankedRoundsPlayed",
+		"RankedRoundsWon",
+		"RankedRoundsLost",
+		"RankedRoundsWinPercent",
+		"DamageDealt",
+		"DamageDealtSliding",
+		"DamageDealtCrouching",
+		"DamageDealtAirborne",
+		"DamageDealtBlinded",
+		"DamageDealtDead",
+		"Eliminations",
+		"EliminationsSliding",
+		"EliminationsCrouching",
+		"EliminationsAirborne",
+		"EliminationsBlinded",
+		"EliminationsDead",
+		"Deaths",
+		"DeathsRatio",
+		"Assists",
+		"AssistsDead"
+	}
+	for _, v203 in pairs(p201 or {}) do
+		table.insert(v202, v203)
+	end
+	local v204 = {}
+	for _, v205 in pairs(v202) do
+		local v206 = "Statistic" .. v205
+		table.insert(v204, v206)
+	end
+	v_u_7.Maps[p200] = {
+		["DataNames"] = v204
+	}
+end
+for v208, _ in pairs(v3.Maps) do
+	v207(v208, v208 == "Zombie Tower" and {
+		"Zombies",
+		"ZombiesDamageDealt",
+		"ZombiesEliminations",
+		"ZombiesEliminations"
+	} or nil)
+end
+(function() -- name: generate_visible_career_statistics
+	-- upvalues: (copy) v_u_4, (copy) v_u_2, (copy) v_u_7
+	local v209 = {}
+	for _, v210 in pairs(v_u_4:GetReleasedOwnableWeapons(v_u_2.WEAPON_EARLY_ACCESS_TIME_OFFSET)) do
+		v209[v210] = true
+	end
+	v_u_7.CareerStatistics = v_u_7:GetCareerStatistics(v209)
+end)()
+for v211 in pairs(v5.Items) do
+	local v212 = v_u_7.Items[v211]
+	assert(v212, v211)
+end
+return v_u_7

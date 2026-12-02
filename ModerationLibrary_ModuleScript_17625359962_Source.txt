@@ -1,0 +1,105 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.PermissionsLibrary)
+local v_u_33 = {
+	["CanViewModerationPage"] = function(_, p3) -- name: CanViewModerationPage
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_access", p3)
+	end,
+	["CanViewBanStatusAndLogs"] = function(_, p4) -- name: CanViewBanStatusAndLogs
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_viewbanned_full", p4)
+	end,
+	["CanLookupPlayers"] = function(_, p5) -- name: CanLookupPlayers
+		-- upvalues: (copy) v_u_33
+		return v_u_33:CanViewModerationPage(p5)
+	end,
+	["CanViewActionHistory"] = function(_, p6) -- name: CanViewActionHistory
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_viewactions_full", p6)
+	end,
+	["CanUseInvestigativeCommands"] = function(_, p7) -- name: CanUseInvestigativeCommands
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_investigate_full", p7)
+	end,
+	["CanPardonLimited"] = function(_, p8) -- name: CanPardonLimited
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_pardon_limited", p8)
+	end,
+	["CanPardonAnyone"] = function(_, p9) -- name: CanPardonAnyone
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_pardon_full", p9)
+	end,
+	["CanPardon"] = function(p10, p11) -- name: CanPardon
+		return p10:CanPardonLimited(p11) or p10:CanPardonAnyone(p11)
+	end,
+	["CanViewDataLimited"] = function(_, p12) -- name: CanViewDataLimited
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_viewdata_limited", p12)
+	end,
+	["CanViewDataMost"] = function(_, p13) -- name: CanViewDataMost
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_viewdata_most", p13)
+	end,
+	["CanViewDataFully"] = function(_, p14) -- name: CanViewDataFully
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_viewdata_full", p14)
+	end,
+	["CanViewData"] = function(p15, p16) -- name: CanViewData
+		return p15:CanViewDataLimited(p16) or (p15:CanViewDataMost(p16) or p15:CanViewDataFully(p16))
+	end,
+	["CanUnban"] = function(_, p17) -- name: CanUnban
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_unban", p17)
+	end,
+	["CanJoinAnyone"] = function(_, p18) -- name: CanJoinAnyone
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_teleport_full", p18)
+	end,
+	["CanEvictLimited"] = function(_, p19) -- name: CanEvictLimited
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_evict_limited", p19)
+	end,
+	["CanEvictAnyone"] = function(_, p20) -- name: CanEvictAnyone
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_evict_full", p20)
+	end,
+	["CanEvict"] = function(p21, p22) -- name: CanEvict
+		return p21:CanEvictLimited(p22) or p21:CanEvictAnyone(p22)
+	end,
+	["CanBanLimited"] = function(_, p23) -- name: CanBanLimited
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_moderate_limited", p23)
+	end,
+	["CanBanMost"] = function(_, p24) -- name: CanBanMost
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_moderate_most", p24)
+	end,
+	["CanBanAnyone"] = function(_, p25) -- name: CanBanAnyone
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_moderate_full", p25)
+	end,
+	["CanBan"] = function(p26, p27) -- name: CanBan
+		return p26:CanBanLimited(p27) or (p26:CanBanMost(p27) or p26:CanBanAnyone(p27))
+	end,
+	["CanManageBanLocks"] = function(_, p28) -- name: CanManageBanLocks
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_lock", p28)
+	end,
+	["CanRemoveFromLeaderboards"] = function(_, p29) -- name: CanRemoveFromLeaderboards
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_removelbs_limited", p29)
+	end,
+	["CanWarnTemplate"] = function(_, p30) -- name: CanWarnTemplate
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_warn_template", p30)
+	end,
+	["CanWarnCustom"] = function(_, p31) -- name: CanWarnCustom
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_warn_custom", p31)
+	end,
+	["CanRestrict"] = function(_, p32) -- name: CanRestrict
+		-- upvalues: (copy) v_u_2
+		return v_u_2:HasPermission("permission_moderation_modpanel_restrict", p32)
+	end
+}
+return v_u_33
