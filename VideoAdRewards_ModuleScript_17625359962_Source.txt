@@ -1,0 +1,221 @@
+local v_u_1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("AdService")
+local v3 = game:GetService("Players")
+local v_u_4 = require(v_u_1.Modules.MonetizationLibrary)
+local v_u_5 = require(v_u_1.Modules.Utility)
+local v_u_6 = require(v_u_1.Modules.Signal)
+local v_u_7 = require(v3.LocalPlayer.PlayerScripts.Controllers.PlayerDataController)
+local v_u_8 = require(v3.LocalPlayer.PlayerScripts.Modules.ButtonEffect)
+local v_u_9 = require(v3.LocalPlayer.PlayerScripts.Modules.RewardSlot)
+local v_u_10 = v3.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("VideoAdRewards")
+local v_u_11 = v3.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("VideoAdRewardSlot")
+local v_u_12 = {}
+v_u_12.__index = v_u_12
+function v_u_12.new(_) -- name: new
+	-- upvalues: (copy) v_u_12, (copy) v_u_6, (copy) v_u_10
+	local v13 = v_u_12
+	local v14 = setmetatable({}, v13)
+	v14.PlayedAd = v_u_6.new()
+	v14.AvailabilityChanged = v_u_6.new()
+	v14.Frame = v_u_10:Clone()
+	v14.Container = v14.Frame:WaitForChild("Container")
+	v14.Background = v14.Container:WaitForChild("Background")
+	v14.WaitingFrame = v14.Container:WaitForChild("Waiting")
+	v14.WaitingDotsFrame = v14.WaitingFrame:WaitForChild("Dots")
+	v14.UnavailableFrame = v14.Container:WaitForChild("Unavailable")
+	v14.UnavailableTitle = v14.UnavailableFrame:WaitForChild("Title")
+	v14.UnavailableDescription = v14.UnavailableFrame:WaitForChild("Description")
+	v14.UnavailableImage = v14.UnavailableFrame:WaitForChild("ImageLabel")
+	v14.AvailableFrame = v14.Container:WaitForChild("Available")
+	v14.AvailableTitle = v14.AvailableFrame:WaitForChild("Title")
+	v14.AvailableDescription = v14.AvailableFrame:WaitForChild("Description")
+	v14.RewardsFrame = v14.AvailableFrame:WaitForChild("Rewards")
+	v14._connections = {}
+	v14._cleanup = {}
+	v14._update_hash = 0
+	v14._auto_update_task = nil
+	v14._buttons_position = nil
+	v14:_Init()
+	return v14
+end
+function v_u_12.IsAvailable(p15) -- name: IsAvailable
+	return p15.AvailableFrame.Visible
+end
+function v_u_12.SetButtonsPositionY(p16, p17) -- name: SetButtonsPositionY
+	p16._buttons_position_y = p17
+end
+function v_u_12.SetRewardsSize(p18, p19) -- name: SetRewardsSize
+	p18.RewardsFrame.Size = UDim2.new(0.9, 0, p19, 0)
+end
+function v_u_12.SetBackgroundVisible(p20, p21) -- name: SetBackgroundVisible
+	p20.Background.Visible = p21
+end
+function v_u_12.SetWhiteColor(p22, p23) -- name: SetWhiteColor
+	p22.AvailableTitle.TextColor3 = p23
+	p22.AvailableDescription.TextColor3 = p23
+	p22.UnavailableTitle.TextColor3 = p23
+	p22.UnavailableDescription.TextColor3 = p23
+	p22.UnavailableImage.ImageColor3 = p23
+	for _, v24 in pairs(p22.WaitingDotsFrame:GetChildren()) do
+		if not v24:IsA("ImageLabel") then
+			continue
+		end
+		v24.ImageColor3 = p23
+	end
+end
+function v_u_12.AutoUpdate(p_u_25, p_u_26) -- name: AutoUpdate
+	p_u_25._auto_update_task = task.spawn(function()
+		-- upvalues: (copy) p_u_25, (copy) p_u_26
+		while true do
+			p_u_25:Update()
+			wait(p_u_26 or 60)
+		end
+	end)
+end
+function v_u_12.Update(p27) -- name: Update
+	task.spawn(p27._Update, p27)
+end
+function v_u_12.WeakUpdate(p28) -- name: WeakUpdate
+	if not p28.AvailableFrame.Visible then
+		p28:Update()
+	end
+end
+function v_u_12.Destroy(p29) -- name: Destroy
+	for _, v30 in pairs(p29._connections) do
+		v30:Disconnect()
+	end
+	if p29._auto_update_task then
+		task.cancel(p29._auto_update_task)
+	end
+	p29.AvailabilityChanged:Destroy()
+	p29.PlayedAd:Destroy()
+end
+function v_u_12._Update(p_u_31) -- name: _Update
+	-- upvalues: (copy) v_u_2, (copy) v_u_4, (copy) v_u_7, (copy) v_u_5, (copy) v_u_11, (copy) v_u_9, (copy) v_u_1, (copy) v_u_8
+	for _, v32 in pairs(p_u_31._cleanup) do
+		v32:Destroy()
+	end
+	p_u_31._cleanup = {}
+	p_u_31._update_hash = p_u_31._update_hash + 1
+	local v33 = p_u_31._update_hash
+	p_u_31.WaitingFrame.Visible = true
+	p_u_31.WaitingDotsFrame:AddTag("UILoadingDots")
+	p_u_31.UnavailableFrame.Visible = false
+	p_u_31.AvailableFrame.Visible = false
+	local v34 = v_u_2.GetAdAvailabilityNowAsync
+	local v35 = v_u_2
+	local v36 = Enum.AdFormat.RewardedVideo
+	local v37, v38 = pcall(v34, v35, v36)
+	if v33 == p_u_31._update_hash then
+		if v37 then
+			v37 = v38.AdAvailabilityResult == Enum.AdAvailabilityResult.IsAvailable
+		end
+		p_u_31.WaitingFrame.Visible = false
+		p_u_31.WaitingDotsFrame:RemoveTag("UILoadingDots")
+		p_u_31.UnavailableFrame.Visible = not v37
+		p_u_31.AvailableFrame.Visible = v37
+		if v37 then
+			local v39 = 0
+			for v40 = 1, #v_u_4.VideoAdRewards do
+				local v41 = v_u_7:Get("VideoAdRewardsClaimed") % #v_u_4.VideoAdRewards + v40
+				local v42 = v_u_4.VIDEO_AD_REWARDS_MAX_SCALE_FACTOR
+				local v43 = (v_u_7:Get("VideoAdRewardsClaimed") + v40) / #v_u_4.VideoAdRewards
+				local v44 = math.ceil(v43)
+				local v45 = math.min(v42, v44)
+				local v46 = v_u_4.VideoAdRewards[(v41 - 1) % #v_u_4.VideoAdRewards + 1]
+				local v_u_47 = v40 == 1
+				if v40 > 1 then
+					local v48 = p_u_31:_CreateArrow()
+					v48.LayoutOrder = v39
+					v48.Parent = p_u_31.RewardsFrame
+					local v49 = p_u_31._cleanup
+					table.insert(v49, v48)
+					v39 = v39 + 1
+				end
+				local v50 = { v46.RewardDatas }
+				if v_u_7:Get("VideoAdRewardsClaimed") + v40 <= #v_u_4.VideoAdRewards then
+					local v51 = v46.PreRepetitionRewardDatas
+					table.insert(v50, v51)
+				end
+				local v52 = 0
+				for _, v53 in pairs(v50) do
+					v52 = v52 + #v53
+				end
+				local v54 = 0
+				for _, v55 in pairs(v50) do
+					for _, v56 in pairs(v55) do
+						v54 = v54 + 1
+						v39 = v39 + 1
+						local v57 = v_u_5:CloneTable(v56)
+						v57.Quantity = (v57.Quantity or 1) * v45
+						local v_u_58 = v_u_11:Clone()
+						v_u_58.Button.Visible = v54 == 1
+						v_u_58.Button.Position = UDim2.new(v52 * 0.5, 0, p_u_31._buttons_position_y or 1.25, 0)
+						v_u_58.Button.Unlocked.Title.Text = string.format("%s <font size=\"8\">/ %s</font>", v_u_7:Get("VideoAdsWatchedBeforeClaiming"), v46.NumAdsRequired)
+						v_u_58.Button.Unlocked.Visible = v_u_47
+						v_u_58.Button.Locked.Visible = not v_u_47
+						v_u_58.LayoutOrder = v39
+						v_u_58.Parent = p_u_31.RewardsFrame
+						local v59 = p_u_31._cleanup
+						table.insert(v59, v_u_58)
+						local v60 = v_u_9.new(v57)
+						v60:SetParent(v_u_58)
+						local v61 = p_u_31._cleanup
+						table.insert(v61, v60)
+						local function v62() -- name: update
+							-- upvalues: (copy) v_u_58
+							v_u_58.Button.Unlocked.Title.Position = UDim2.new(0.5, v_u_58.Button.Unlocked.Title.Icon.AbsoluteSize.X * 0.4, 0.5, 0)
+							v_u_58.Button.Unlocked.Title.Icon.Position = UDim2.new(0.5, -v_u_58.Button.Unlocked.Title.TextBounds.X / 2, 0.5, 0)
+						end
+						v_u_58.Button.Unlocked.Title.Icon:GetPropertyChangedSignal("AbsoluteSize"):Connect(v62)
+						v_u_58.Button.Unlocked.Title:GetPropertyChangedSignal("TextBounds"):Connect(v62)
+						v62()
+						if not v_u_47 then
+							continue
+						end
+						v_u_58.Button.MouseButton1Click:Connect(function()
+							-- upvalues: (copy) v_u_47, (copy) p_u_31, (ref) v_u_1
+							if v_u_47 then
+								p_u_31.PlayedAd:Fire()
+								v_u_1.Remotes.Misc.PlayVideoAdShopOffer:FireServer()
+							end
+						end)
+						v_u_8:Add(v_u_58.Button)
+					end
+				end
+			end
+		end
+	else
+		return
+	end
+end
+function v_u_12._CreateArrow(_) -- name: _CreateArrow
+	local v63 = Instance.new("ImageLabel")
+	v63.AnchorPoint = Vector2.new(0.5, 0.5)
+	v63.BackgroundTransparency = 1
+	v63.Image = "rbxassetid://133426948634565"
+	v63.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	v63.Size = UDim2.new(0.5, 0, 0.25, 0)
+	v63.ScaleType = Enum.ScaleType.Fit
+	return v63
+end
+function v_u_12._Init(p_u_64) -- name: _Init
+	-- upvalues: (copy) v_u_7
+	p_u_64.AvailableFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+		-- upvalues: (copy) p_u_64
+		p_u_64.AvailabilityChanged:Fire()
+	end)
+	local v65 = p_u_64._connections
+	local v66 = v_u_7:GetDataChangedSignal("VideoAdRewardsClaimed")
+	table.insert(v65, v66:Connect(function()
+		-- upvalues: (copy) p_u_64
+		p_u_64:Update()
+	end))
+	local v67 = p_u_64._connections
+	local v68 = v_u_7:GetDataChangedSignal("VideoAdsWatchedBeforeClaiming")
+	table.insert(v67, v68:Connect(function()
+		-- upvalues: (copy) p_u_64
+		p_u_64:Update()
+	end))
+end
+return v_u_12

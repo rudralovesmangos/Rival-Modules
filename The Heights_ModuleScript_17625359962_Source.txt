@@ -1,0 +1,110 @@
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = {
+	"rbxassetid://2590541",
+	"rbxassetid://83032711602009",
+	"rbxassetid://128727548904352",
+	"rbxassetid://90166684921447",
+	"rbxassetid://140239100555084",
+	"rbxassetid://97272253453870",
+	"rbxassetid://126082024890331",
+	"rbxassetid://131249583090004",
+	"rbxassetid://130283158493590",
+	"rbxassetid://114556019900394",
+	"rbxassetid://112466666772902",
+	"rbxassetid://117101826648137",
+	"rbxassetid://114538468748606",
+	"rbxassetid://139873735674722",
+	"rbxassetid://103775503564962",
+	"rbxassetid://98373420251654",
+	"rbxassetid://79425698371704",
+	"rbxassetid://87166826689312",
+	"rbxassetid://90076189567688",
+	"rbxassetid://139561695601892",
+	"rbxassetid://140445824066751",
+	"rbxassetid://90343553347218",
+	"rbxassetid://80578694078644",
+	"rbxassetid://75411897165689",
+	"rbxassetid://120909749571199",
+	"rbxassetid://112084468503688",
+	"rbxassetid://126283045144965",
+	"rbxassetid://129853781030059",
+	"rbxassetid://136743858401776",
+	"rbxassetid://119486130155706",
+	"rbxassetid://132663054692921",
+	"rbxassetid://133945106822765",
+	"rbxassetid://70983245593146",
+	"rbxassetid://115582632329247",
+	"rbxassetid://129297227277092",
+	"rbxassetid://87912065660686",
+	"rbxassetid://81705944196717",
+	"rbxassetid://78878769229079"
+}
+local v_u_4 = #v_u_3 / 2
+local v_u_5 = #v_u_3 - 8
+local v_u_6 = setmetatable({}, v_u_2)
+v_u_6.__index = v_u_6
+function v_u_6.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_6
+	local v7 = v_u_2.new(...)
+	local v8 = v_u_6
+	local v9 = setmetatable(v7, v8)
+	v9._fire_ring = {}
+	v9._fire_ring_glow = {}
+	v9._last_update = 0
+	v9._last_interval = 0.04
+	v9._current_frame = 0
+	v9:_Init()
+	return v9
+end
+function v_u_6.GetPreloadedImageIDs(_) -- name: GetPreloadedImageIDs
+	-- upvalues: (copy) v_u_3
+	return v_u_3
+end
+function v_u_6.Update(p10, _) -- name: Update
+	-- upvalues: (copy) v_u_3, (copy) v_u_5, (copy) v_u_4
+	local v11 = workspace:GetServerTimeNow()
+	if v11 >= p10._last_update + p10._last_interval then
+		p10._last_update = v11
+		local v12 = 0
+		p10._last_interval = 0.04
+		p10._current_frame = p10._current_frame - 1
+		if p10._current_frame < 1 then
+			p10._current_frame = #v_u_3
+		end
+		if p10._current_frame == #v_u_3 or p10._current_frame == 1 then
+			v12 = 1
+		elseif v_u_5 <= p10._current_frame then
+			v12 = (p10._current_frame - v_u_5) / v_u_5 * 10
+		elseif p10._current_frame < v_u_4 then
+			v12 = v12 + (1 - p10._current_frame / v_u_4)
+			p10._last_interval = 0.04 / (v12 + 1)
+		end
+		local v13 = math.clamp(v12, 0, 1)
+		for _, v14 in pairs(p10._fire_ring) do
+			v14.Texture = v_u_3[p10._current_frame]
+			v14.Transparency = v13
+		end
+		for _, v15 in pairs(p10._fire_ring_glow) do
+			v15.Transparency = math.max(v13, 0.5)
+		end
+	end
+end
+function v_u_6._Setup(p16) -- name: _Setup
+	for _, v17 in pairs(p16.ExtraObjects) do
+		if v17.Name == "FireRing" then
+			local v18 = p16._fire_ring
+			table.insert(v18, v17)
+		else
+			if v17.Name ~= "FireRingGlow" then
+				continue
+			end
+			local v19 = p16._fire_ring_glow
+			table.insert(v19, v17)
+		end
+	end
+end
+function v_u_6._Init(p20) -- name: _Init
+	p20:_Setup()
+end
+return v_u_6

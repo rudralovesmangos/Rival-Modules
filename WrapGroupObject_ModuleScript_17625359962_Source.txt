@@ -1,0 +1,71 @@
+local v_u_1 = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+local v_u_2 = {}
+v_u_2.__index = v_u_2
+function v_u_2.new(p3, p4, p5) -- name: new
+	-- upvalues: (copy) v_u_2
+	local v6 = v_u_2
+	local v7 = setmetatable({}, v6)
+	v7.Name = p3
+	v7.Object = p4
+	v7.ExtraObjects = p5
+	v7.IsDestroyed = nil
+	v7._cleanup = {}
+	v7._connections = {}
+	v7._tweens = {}
+	v7._threads = {}
+	v7:_Init()
+	return v7
+end
+function v_u_2.IsActive(p8) -- name: IsActive
+	return p8:_IsAncestryVisible()
+end
+function v_u_2.Destroy(p9) -- name: Destroy
+	if not p9.IsDestroyed then
+		p9.IsDestroyed = true
+		for _, v10 in pairs(p9._connections) do
+			v10:Disconnect()
+		end
+		for _, v11 in pairs(p9._cleanup) do
+			v11:Destroy()
+		end
+		for _, v12 in pairs(p9._tweens) do
+			v12:Cancel()
+			v12:Destroy()
+		end
+		for _, v13 in pairs(p9._threads) do
+			local v14 = task.cancel
+			pcall(v14, v13)
+		end
+		p9._connections = {}
+		p9._cleanup = {}
+		p9._tweens = {}
+		p9._threads = {}
+	end
+end
+function v_u_2._IsAncestryVisible(p15) -- name: _IsAncestryVisible
+	-- upvalues: (copy) v_u_1
+	if p15.Object:IsDescendantOf(workspace) then
+		return true
+	end
+	if not p15.Object:IsDescendantOf(v_u_1) then
+		return false
+	end
+	local v16 = p15.Object.Parent
+	while v16 and v16 ~= game do
+		if v16:IsA("LayerCollector") then
+			return v16.Enabled
+		end
+		if v16:IsA("GuiBase2d") and not v16.Visible then
+			return false
+		end
+		v16 = v16.Parent
+	end
+	return false
+end
+function v_u_2._Init(p_u_17) -- name: _Init
+	p_u_17.Object.Destroying:Connect(function()
+		-- upvalues: (copy) p_u_17
+		p_u_17:Destroy()
+	end)
+end
+return v_u_2

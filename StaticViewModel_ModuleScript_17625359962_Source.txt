@@ -1,0 +1,436 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CosmeticLibrary)
+local v_u_4 = require(v1.Modules.ItemLibrary)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = require(v_u_2.LocalPlayer.PlayerScripts.Controllers.WrapController)
+local v_u_7 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.StaticModel)
+local v_u_8 = require(v_u_2.LocalPlayer.PlayerScripts.Modules.Charm)
+local v_u_9 = v_u_2.LocalPlayer.PlayerScripts.Modules.Charms
+local v_u_10 = v_u_2.LocalPlayer.PlayerScripts.Assets.ViewModels
+local v_u_11 = setmetatable({}, v_u_7)
+v_u_11.__index = v_u_11
+function v_u_11.new(p12, _) -- name: new
+	-- upvalues: (copy) v_u_7, (copy) v_u_5, (copy) v_u_10, (copy) v_u_11, (copy) v_u_3, (copy) v_u_4
+	local v13 = v_u_7.new(v_u_5:LookThrough(v_u_10, p12):Clone())
+	local v14 = v_u_11
+	local v15 = setmetatable(v13, v14)
+	v15.Name = p12
+	local v16 = v_u_3.Cosmetics[v15.Name] and v_u_3.Cosmetics[v15.Name].ItemName
+	if not v16 then
+		if v_u_4.Items[v15.Name] then
+			v16 = v15.Name or nil
+		else
+			v16 = nil
+		end
+	end
+	v15.WeaponName = v16
+	v15.Charm = nil
+	v15.Wrap = nil
+	v15._submodel_to_grip_attachment = {}
+	v15._grip_attachment_to_limb = {}
+	v15._charm_scale_multiplier = 1
+	v15._charm_attachment_model = v15.Model:FindFirstChild("_charm_attachment_model", true)
+	local v17 = v15._charm_attachment_model
+	if v17 then
+		v17 = v15._charm_attachment_model.Parent
+	end
+	v15._charm_attachment_model_parent = v17
+	v15._charm_pivot_attachment = v15._charm_attachment_model and v15._charm_attachment_model:FindFirstChild("_charm_pivot_attachment", true) or v15.Model:FindFirstChild("_charm_pivot_attachment", true)
+	v15._original_wrap_properties = {}
+	v15._wrapped_only_objects = {}
+	v15._is_locked = false
+	v15._locked_original_properties = {}
+	v15._weld_data = {}
+	v15._fake_model = v15.Model:FindFirstChild("_fake")
+	v15:_Init()
+	return v15
+end
+function v_u_11.GetCharmPivotAttachment(p18) -- name: GetCharmPivotAttachment
+	return p18._charm_pivot_attachment
+end
+function v_u_11.GetPivot(p19) -- name: GetPivot
+	return p19.Model:GetPivot()
+end
+function v_u_11.GetBoundingBox(p20) -- name: GetBoundingBox
+	return p20.Model:GetBoundingBox()
+end
+function v_u_11.IsLocked(p21) -- name: IsLocked
+	return p21._is_locked
+end
+function v_u_11.HasGripAttachment(p22) -- name: HasGripAttachment
+	return p22.Model:FindFirstChild("_grip", true)
+end
+function v_u_11.DeleteAnimationContextSubModels(p23, p24) -- name: DeleteAnimationContextSubModels
+	local v25 = {}
+	for v26 in pairs(p23._submodel_to_grip_attachment) do
+		if not v26:GetAttribute("AnimationContexts") or p24 and v26:GetAttribute(p24) then
+			continue
+		end
+		v26:Destroy()
+		table.insert(v25, v26)
+	end
+	for _, v27 in pairs(v25) do
+		p23._submodel_to_grip_attachment[v27] = nil
+	end
+end
+function v_u_11.ForceCharmAttachmentModelVisible(p28, p29) -- name: ForceCharmAttachmentModelVisible
+	p28._is_charm_attachment_model_forced_visible = p29
+	p28:_UpdateCharmAttachmentModelVisibility()
+end
+function v_u_11.SetParent(p30, p31) -- name: SetParent
+	p30.Model.Parent = p31
+	if p30.Charm then
+		p30.Charm:SetParent(p31)
+	end
+end
+function v_u_11.SetLocked(p32, p33) -- name: SetLocked
+	if p33 ~= p32._is_locked then
+		p32._is_locked = p33
+		if p32._is_locked then
+			p32:_Lock()
+		else
+			p32:_Unlock()
+		end
+		p32:_UpdateWrap()
+	end
+end
+function v_u_11.SetCharm(p34, p35) -- name: SetCharm
+	-- upvalues: (copy) v_u_9, (copy) v_u_8
+	if p34.Charm then
+		p34.Charm:Destroy()
+		p34.Charm = nil
+	end
+	if p35 and p34._charm_pivot_attachment then
+		local v36 = v_u_9:FindFirstChild(p35.Name, true)
+		p34.Charm = (v36 and require(v36) or v_u_8).new(nil, p35, p34._charm_pivot_attachment)
+		p34.Charm:ScaleTo(p34.Model:GetScale() / p34._original_scale * p34._charm_scale_multiplier)
+		p34.Charm:SetParent(p34.Model.Parent)
+		p34:_UpdateCharmAttachmentModelVisibility()
+	else
+		p34:_UpdateCharmAttachmentModelVisibility()
+	end
+end
+function v_u_11.SetWrap(p37, p38) -- name: SetWrap
+	p37.Wrap = p38
+	p37:_UpdateWrap()
+end
+function v_u_11.BreakWeld(p39) -- name: BreakWeld
+	for v40, _ in pairs(p39._weld_data) do
+		v40.Anchored = true
+	end
+	for _, v41 in pairs(p39._weld_data) do
+		v41:Destroy()
+	end
+	p39._weld_data = {}
+end
+function v_u_11.WeldTo(p42, p43) -- name: WeldTo
+	p42:BreakWeld()
+	local v44 = pairs
+	local v45 = {}
+	local v46 = p42.Model
+	local v47
+	if p42.Charm then
+		v47 = p42.Charm.Model or nil
+	else
+		v47 = nil
+	end
+	__set_list(v45, 1, {v46, v47})
+	for _, v48 in v44(v45) do
+		for _, v49 in pairs(v48:GetDescendants()) do
+			if not v49:IsA("BasePart") then
+				continue
+			end
+			local v50 = Instance.new("WeldConstraint")
+			v50.Part1 = p43
+			v50.Part0 = v49
+			v50.Parent = v49
+			p42._weld_data[v49] = v50
+		end
+	end
+	for v51 in pairs(p42._weld_data) do
+		v51.Massless = true
+		v51.Anchored = false
+	end
+end
+function v_u_11.ScaleTo(p52, p53, p54) -- name: ScaleTo
+	-- upvalues: (copy) v_u_7
+	local v55 = {}
+	for _, v56 in pairs(p52._submodel_to_grip_attachment) do
+		v55[v56] = v56.CFrame
+	end
+	v_u_7.ScaleTo(p52, p53)
+	for _, v57 in pairs(p52._submodel_to_grip_attachment) do
+		v57.CFrame = v55[v57]
+	end
+	p52._charm_scale_multiplier = p54 or 1
+	if p52.Charm then
+		p52.Charm:ScaleTo(p53 * p52._charm_scale_multiplier)
+	end
+end
+function v_u_11.PivotTo(p58, p59, p60) -- name: PivotTo
+	-- upvalues: (copy) v_u_7
+	if p60 then
+		p60 = p58.Model:FindFirstChild(p60, true)
+	end
+	if p60 then
+		p60 = p60.WorldCFrame
+	end
+	p58:_ParentWrappedOnlyObjects(true)
+	v_u_7.PivotTo(p58, p59, p60)
+	p58:_ParentWrappedOnlyObjects(p58:_WrapExists())
+end
+function v_u_11.InitializeGrip(p61) -- name: InitializeGrip
+	if p61._fake_model then
+		task.defer(p61._fake_model.Destroy, p61._fake_model)
+		p61._fake_model = nil
+	end
+	for _, v62 in pairs(p61.Model:GetChildren()) do
+		v62.WorldPivot = p61._submodel_to_grip_attachment[v62].WorldCFrame
+	end
+end
+function v_u_11.GripPivotTo(p63, p64) -- name: GripPivotTo
+	for _, v65 in pairs(p63.Model:GetChildren()) do
+		local v66 = p63._submodel_to_grip_attachment[v65]
+		v65:PivotTo(p64[p63._grip_attachment_to_limb[v66]].CFrame)
+	end
+	p63:Update(0)
+end
+function v_u_11.Update(p67, p68) -- name: Update
+	-- upvalues: (copy) v_u_7
+	v_u_7.Update(p67, p68)
+	if p67.Charm then
+		p67.Charm:Update(p68)
+	end
+end
+function v_u_11.Destroy(p69) -- name: Destroy
+	-- upvalues: (copy) v_u_7
+	if p69.Charm then
+		p69.Charm:Destroy()
+	end
+	v_u_7.Destroy(p69)
+end
+function v_u_11._GetWrappedOnlyObjectByName(p70, p71) -- name: _GetWrappedOnlyObjectByName
+	for v72 in pairs(p70._wrapped_only_objects) do
+		if v72.Name ~= p71 then
+			continue
+		end
+		return v72
+	end
+end
+function v_u_11._WrapExists(p73) -- name: _WrapExists
+	local v74 = p73.Wrap
+	if v74 then
+		v74 = p73.Wrap.Name ~= "RANDOM_COSMETIC"
+	end
+	return v74
+end
+function v_u_11._ParentWrappedOnlyObjects(p75, p76) -- name: _ParentWrappedOnlyObjects
+	for v77, v78 in pairs(p75._wrapped_only_objects) do
+		v77.Parent = p76 and v78 and v78 or nil
+	end
+end
+function v_u_11._UpdateWrap(p79) -- name: _UpdateWrap
+	-- upvalues: (copy) v_u_6
+	if not p79._is_locked then
+		v_u_6:ApplyWrap(p79._original_wrap_properties, p79.Wrap)
+		p79:_UpdateCharmAttachmentModelVisibility()
+		if p79._fake_model then
+			local v80 = p79:_WrapExists()
+			local v81
+			if v80 then
+				v81 = p79:_GetWrappedOnlyObjectByName("LeftArmWrapped")
+			else
+				v81 = v80
+			end
+			local v82
+			if v80 then
+				v82 = p79:_GetWrappedOnlyObjectByName("RightArmWrapped")
+			else
+				v82 = v80
+			end
+			if p79._fake_model:FindFirstChild("LeftArm") then
+				p79._fake_model.LeftArm.Transparency = v81 and 1 or 0
+				p79._fake_model.LeftArm.ShirtTexture.Transparency = v81 and 1 or 0
+			end
+			if p79._fake_model:FindFirstChild("RightArm") then
+				p79._fake_model.RightArm.Transparency = v82 and 1 or 0
+				p79._fake_model.RightArm.ShirtTexture.Transparency = v82 and 1 or 0
+			end
+			p79:_ParentWrappedOnlyObjects(v80)
+		end
+	end
+end
+function v_u_11._UpdateCharmAttachmentModelVisibility(p83) -- name: _UpdateCharmAttachmentModelVisibility
+	local v84 = (p83.Charm or p83._is_charm_attachment_model_forced_visible) and 0 or 1
+	for _, v85 in pairs(p83._charm_attachment_model and p83._charm_attachment_model:GetDescendants() or {}) do
+		if not (v85:IsA("BasePart") or v85:IsA("Texture")) then
+			continue
+		end
+		v85.LocalTransparencyModifier = v84
+	end
+end
+function v_u_11._Unlock(p86) -- name: _Unlock
+	for v87, v88 in pairs(p86._locked_original_properties) do
+		for v89, v90 in pairs(v88) do
+			v87[v89] = v90
+		end
+	end
+	p86._locked_original_properties = {}
+end
+function v_u_11._Lock(p_u_91) -- name: _Lock
+	local function v94(p92) -- name: check
+		-- upvalues: (copy) p_u_91
+		if not p_u_91._locked_original_properties[p92] then
+			local v93 = {}
+			if p92:IsA("BasePart") then
+				v93.Color = p92.Color
+				p92.Color = Color3.fromRGB(31, 31, 31)
+				v93.Material = p92.Material
+				p92.Material = Enum.Material.Neon
+				if p92:IsA("MeshPart") then
+					v93.TextureID = p92.TextureID
+					p92.TextureID = ""
+				end
+			elseif p92:IsA("Beam") or (p92:IsA("Trail") or p92:IsA("ParticleEmitter")) then
+				v93.Color = p92.Color
+				p92.Color = ColorSequence.new(Color3.fromRGB(31, 31, 31))
+				if p92:IsA("ParticleEmitter") or p92:IsA("Beam") then
+					v93.Brightness = p92.Brightness
+					p92.Brightness = 1
+					v93.LightEmission = p92.LightEmission
+					p92.LightEmission = 0
+					v93.LightInfluence = p92.LightInfluence
+					p92.LightInfluence = 0
+				end
+			elseif p92:IsA("Decal") then
+				v93.Color3 = p92.Color3
+				p92.Color3 = Color3.fromRGB(31, 31, 31)
+			end
+			p_u_91._locked_original_properties[p92] = v93
+		end
+	end
+	for _, v95 in pairs({ p_u_91.Model, p_u_91._charm_attachment_model }) do
+		v94(v95)
+		for _, v96 in pairs(v95:GetDescendants()) do
+			v94(v96)
+		end
+	end
+end
+function v_u_11._Setup(p97) -- name: _Setup
+	-- upvalues: (copy) v_u_3, (copy) v_u_6, (copy) v_u_5, (copy) v_u_2
+	if v_u_3.IGNORE_TRANSPARENCY_WHITELIST[p97.WeaponName] then
+		for _, v98 in pairs(p97.Model:GetDescendants()) do
+			if not v98:IsA("BasePart") then
+				continue
+			end
+			v98:SetAttribute("IgnoreTransparency", true)
+		end
+	end
+	local v99 = nil
+	for _, v100 in pairs(p97.Model:GetChildren()) do
+		v100.PrimaryPart = nil
+		for _, v101 in pairs(v100:GetDescendants()) do
+			if not v101:IsA("BasePart") then
+				continue
+			end
+			v101.CastShadow = true
+			v101.CanCollide = false
+			v101.CanTouch = false
+			v101.CanQuery = false
+			v101.Massless = true
+			v101.Anchored = true
+			v101.AudioCanCollide = false
+		end
+		local v102 = v100:FindFirstChild("_grip", true)
+		local v103 = v102 and (v102:GetAttribute("GripTarget") or "RightHand") or nil
+		if not v102 then
+			break
+		end
+		v102:SetAttribute("GripTarget", v103)
+		p97._grip_attachment_to_limb[v102] = v103
+		p97._submodel_to_grip_attachment[v100] = v102
+		if v103 ~= "RightHand" then
+			break
+		end
+		v99 = v102
+	end
+	for _, v104 in pairs(p97.Model:GetChildren()) do
+		p97._submodel_to_grip_attachment[v104] = p97._submodel_to_grip_attachment[v104] or v99
+	end
+	p97.Model.PrimaryPart = nil
+	p97.Model.WorldPivot = p97.Model:FindFirstChild("_center", true).WorldCFrame
+	p97._original_wrap_properties = v_u_6:RecordOriginalWrapProperties(p97.Model)
+	if p97._fake_model then
+		local v105 = p97._fake_model:FindFirstChild("RightArmWrapped")
+		local v106 = p97._fake_model:FindFirstChild("LeftArmWrapped")
+		local v107, v108, v109 = v_u_5:GetArmsData(v_u_2.LocalPlayer.Character)
+		if v105 then
+			p97._wrapped_only_objects[v105] = p97._fake_model
+		end
+		if v106 then
+			p97._wrapped_only_objects[v106] = p97._fake_model
+		end
+		if v107 and (v108 and v109) then
+			if p97.Model._fake:FindFirstChild("LeftArm") then
+				p97._fake_model.LeftArm.ShirtTexture.Texture = v107
+				p97._fake_model.LeftArm.Color = v108
+			end
+			if p97.Model._fake:FindFirstChild("RightArm") then
+				p97._fake_model.RightArm.ShirtTexture.Texture = v107
+				p97._fake_model.RightArm.Color = v109
+			end
+			if v105 then
+				v105.Color = v109
+			end
+			if v106 then
+				v106.Color = v108
+			end
+			for _, v110 in pairs(p97.Model:GetDescendants()) do
+				if v110:GetAttribute("IsRightHand") then
+					v110.Color = v109
+				else
+					if not v110:GetAttribute("IsLeftHand") then
+						continue
+					end
+					v110.Color = v108
+				end
+			end
+			p97._original_wrap_properties = v_u_6:RecordOriginalWrapProperties(p97.Model)
+		end
+	end
+	if p97.Name == "Chainsaw" or p97.Name == "Blobsaw" then
+		p97.Model.Body.Spikes2:Destroy()
+		return
+	elseif p97.Name == "Handsaws" then
+		p97.Model.RightBlade.Spikes2:Destroy()
+		p97.Model.LeftBlade.Spikes2:Destroy()
+	elseif p97.Name == "Street Sign" then
+		local v111 = math.random(1, 3)
+		if v111 ~= 1 then
+			p97.Model.Body["Sign" .. 1]:Destroy()
+		end
+		if v111 ~= 2 then
+			p97.Model.Body["Sign" .. 2]:Destroy()
+		end
+		if v111 ~= 3 then
+			p97.Model.Body["Sign" .. 3]:Destroy()
+			return
+		end
+	else
+		if p97.Name == "Jeremiah" then
+			p97.Model.Body.Eyelids:Destroy()
+			return
+		end
+		if p97.Name == "Shady Chicken Burst" then
+			p97.Model.Body.MouthClosed:Destroy()
+		end
+	end
+end
+function v_u_11._Init(p112) -- name: _Init
+	p112:_Setup()
+	p112:SetLocked(false)
+	p112:SetCharm(nil)
+	p112:SetWrap(nil)
+end
+return v_u_11

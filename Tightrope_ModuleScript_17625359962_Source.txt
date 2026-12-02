@@ -1,0 +1,376 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("UserInputService")
+local v_u_3 = game:GetService("HttpService")
+local v_u_4 = game:GetService("RunService")
+local v_u_5 = game:GetService("Players")
+local v_u_6 = require(v1.Modules.QuaternionSpring)
+local v_u_7 = require(v1.Modules.GameplayUtility)
+local v_u_8 = require(v1.Modules.Quaternion)
+local v_u_9 = require(v1.Modules.Utility)
+local v_u_10 = require(v1.Modules.Spring)
+local v_u_11 = require(v_u_5.LocalPlayer.PlayerScripts.Controllers.FighterController)
+local v_u_12 = require(v_u_5.LocalPlayer.PlayerScripts.Controllers.WrapController)
+local v_u_13 = v_u_5.LocalPlayer.PlayerScripts.Assets.SpearTightropes
+local v_u_14 = {}
+v_u_14.__index = v_u_14
+function v_u_14.new(p15, p16) -- name: new
+	-- upvalues: (copy) v_u_14, (copy) v_u_3, (copy) v_u_10
+	local v17 = v_u_14
+	local v18 = setmetatable({}, v17)
+	v18.TightropeController = p15
+	v18.Part = p16
+	v18.Active = false
+	v18.Character = nil
+	v18._destroyed = false
+	v18._id = v_u_3:GenerateGUID(false)
+	v18._connections = {}
+	v18._active_connections = {}
+	v18._align_position = Instance.new("AlignPosition")
+	v18._spring = v_u_10.new(0, 0.25, 8)
+	v18._cooldown = 0
+	v18._platform = Instance.new("Part")
+	v18._visuals = {}
+	v18._beam0 = nil
+	v18._beam1 = nil
+	v18._start_time = 0
+	v18._touched_cooldowns = {}
+	v18._object_id = v18.Part:GetAttribute("ObjectID")
+	v18._minimum_momentum_percentage = v18.Part:GetAttribute("MinimumMomentumPercentage") or 0
+	v18._is_spear = v18.Part:GetAttribute("IsSpear")
+	v18._viewmodel_name = v18.Part:GetAttribute("ViewModelName")
+	v18._spear_model = nil
+	v18._spear_spin = nil
+	v18._spear_spring = nil
+	v18:_Init()
+	return v18
+end
+function v_u_14.IsTooVertical(p19) -- name: IsTooVertical
+	-- upvalues: (copy) v_u_9
+	return v_u_9:AngleBetweenVectors(p19.Part.CFrame.UpVector, Vector3.new(0, 1, 0)) < 0.1308996938995747 and true or v_u_9:AngleBetweenVectors(p19.Part.CFrame.UpVector, Vector3.new(-0, -1, -0)) < 0.1308996938995747
+end
+function v_u_14.JumpOff(p20) -- name: JumpOff
+	if p20.Active then
+		local v21 = p20._spring.Velocity
+		local v22 = math.max(0, v21) ^ 2 * 0.25 / 25
+		local v23 = p20._minimum_momentum_percentage
+		local v24 = math.max(v23, v22)
+		local v25 = math.clamp(v24, 0, 1) * 25
+		p20.Character.HumanoidRootPart.Velocity = Vector3.new(0, 1, 0) * (v25 + 25)
+		p20._cooldown = tick() + 0.5
+		p20:Disable()
+	end
+end
+function v_u_14.Enable(p_u_26) -- name: Enable
+	-- upvalues: (copy) v_u_11, (copy) v_u_5, (copy) v_u_2, (copy) v_u_4
+	if not p_u_26.Active and (not p_u_26:IsTooVertical() and (v_u_11.LocalFighter and (v_u_11.LocalFighter:IsAlive() and not v_u_11.LocalFighter.Entity:Get("IsFrozen")))) then
+		v_u_11.LocalFighter.Entity:AirborneCancel()
+		p_u_26.Active = true
+		p_u_26.Character = v_u_5.LocalPlayer.Character
+		p_u_26._spring.Value = p_u_26.Character.HumanoidRootPart.Velocity.Y / 20
+		p_u_26.Character.HumanoidRootPart.Velocity = Vector3.new(0, 0, 0)
+		p_u_26._platform.CanCollide = true
+		p_u_26._platform.CFrame = p_u_26.Character.HumanoidRootPart.CFrame - Vector3.new(0, 3, 0)
+		p_u_26._beam0.Width1 = p_u_26._beam0.Width0 * 0.25
+		p_u_26._beam1.Width1 = p_u_26._beam1.Width0 * 0.25
+		p_u_26._start_time = tick()
+		local v27 = p_u_26._active_connections
+		local v28 = v_u_2.JumpRequest
+		table.insert(v27, v28:Connect(function()
+			-- upvalues: (copy) p_u_26
+			p_u_26:JumpOff()
+		end))
+		local v29 = p_u_26._active_connections
+		local v30 = p_u_26.Character.Humanoid.StateChanged
+		table.insert(v29, v30:Connect(function(_, p31)
+			-- upvalues: (copy) p_u_26
+			if p31 == Enum.HumanoidStateType.Climbing then
+				p_u_26:Disable()
+			end
+		end))
+		local v32 = p_u_26._active_connections
+		local v33 = p_u_26.Character.Humanoid.Died
+		table.insert(v32, v33:Connect(function()
+			-- upvalues: (copy) p_u_26
+			p_u_26:Disable()
+		end))
+		local v34 = p_u_26._active_connections
+		local v35 = p_u_26.Character.AncestryChanged
+		table.insert(v34, v35:Connect(function()
+			-- upvalues: (copy) p_u_26
+			if not p_u_26.Character:IsDescendantOf(workspace) then
+				p_u_26:Disable()
+			end
+		end))
+		local v_u_36 = RaycastParams.new()
+		v_u_36.FilterType = Enum.RaycastFilterType.Blacklist
+		v_u_36.FilterDescendantsInstances = { p_u_26._platform }
+		v_u_36.CollisionGroup = "Players"
+		v_u_36.RespectCanCollide = true
+		v_u_36.IgnoreWater = true
+		v_u_4:BindToRenderStep("Tightrope - " .. p_u_26._id, Enum.RenderPriority.Camera.Value - 1, function(_)
+			-- upvalues: (copy) p_u_26, (copy) v_u_36
+			local v37 = p_u_26:_GetC0()
+			local v38 = p_u_26:_GetC1()
+			local v39 = ((v37.Position - v38.Position) * Vector3.new(1, 0, 1)).Magnitude
+			local v40 = p_u_26._spring.Value - 2
+			local v41 = p_u_26.Character.HumanoidRootPart.CFrame
+			local v42 = ((v41.Position - v37.Position) * Vector3.new(1, 0, 1)).Magnitude / v39
+			local v43 = v37.Position:Lerp(v38.Position, v42)
+			local v44 = 0.25 / v39
+			local v45 = CFrame.new(v43) * p_u_26.Part.CFrame.Rotation + Vector3.new(0, v40, 0)
+			local v46 = p_u_26._platform.CFrame:Lerp(v45, 0.1)
+			if v42 < v44 or 1 - v44 < v42 then
+				p_u_26:Disable()
+				return
+			else
+				local v47 = CFrame.new
+				local v48 = v41.Position
+				local v49 = 2 * (tick() - p_u_26._start_time)
+				local v50 = v47(v48:Lerp(v43, (math.min(1, v49))) * Vector3.new(1, 0, 1)) * CFrame.new(0, v46.Y + 3, 0) * v41.Rotation
+				if not v50.Position:FuzzyEq(v41.Position) then
+					local v51 = workspace:Raycast(v41.Position, v50.Position - v41.Position, v_u_36)
+					if v51 then
+						local v52 = v50.Y - v51.Position.Y
+						if math.abs(v52) > 0.01 then
+							p_u_26:Disable()
+							return
+						end
+						v50 = CFrame.new(v51.Position) * v50.Rotation
+					end
+					local v53 = workspace:Raycast(v41.Position, (v50.Position - v41.Position).Unit * ((v50.Position - v41.Position).Magnitude + 1), v_u_36)
+					local v54 = not v53 and Vector3.new(0, 0, 0) or p_u_26.Character.HumanoidRootPart.Position - v53.Position
+					local v55
+					if v54:FuzzyEq(Vector3.new(0, 0, 0)) then
+						v55 = Vector3.new(0, 0, 0)
+					else
+						local v56 = v54.Unit
+						local v57 = v54.Magnitude
+						v55 = v56 * math.min(v57, 1)
+					end
+					v50 = v50 + v55
+				end
+				if (v50.Position - v41.Position).Magnitude > 32 then
+					p_u_26:Disable()
+				else
+					p_u_26.Character.HumanoidRootPart.CFrame = v50
+					p_u_26._platform.CFrame = CFrame.new(v43.X, v46.Y, v43.Z) * p_u_26.Part.CFrame.Rotation
+					p_u_26:_UpdateSpearCFrame()
+				end
+			end
+		end)
+		p_u_26:_UpdateSpearCFrame()
+	end
+end
+function v_u_14.Disable(p58) -- name: Disable
+	-- upvalues: (copy) v_u_4
+	if p58.Active then
+		p58.Active = false
+		p58.Character = nil
+		p58._platform.CFrame = p58.Part.CFrame
+		p58._platform.CanCollide = false
+		p58._beam0.Width1 = p58._beam0.Width0
+		p58._beam1.Width1 = p58._beam1.Width0
+		for _, v59 in pairs(p58._active_connections) do
+			v59:Disconnect()
+		end
+		p58._active_connections = {}
+		v_u_4:UnbindFromRenderStep("Tightrope - " .. p58._id)
+		p58:_UpdateSpearCFrame()
+	end
+end
+function v_u_14.Destroy(p60) -- name: Destroy
+	p60._destroyed = true
+	for _, v61 in pairs(p60._connections) do
+		v61:Disconnect()
+	end
+	p60:Disable()
+	p60._platform:Destroy()
+	for _, v62 in pairs(p60._visuals) do
+		v62:Destroy()
+	end
+	p60._visuals = {}
+end
+function v_u_14._GetC0(p63) -- name: _GetC0
+	return p63.Part.CFrame * CFrame.new(0, -p63.Part.Size.Y / 2, 0)
+end
+function v_u_14._GetC1(p64) -- name: _GetC1
+	return p64.Part.CFrame * CFrame.new(0, p64.Part.Size.Y / 2, 0)
+end
+function v_u_14._GetPositionAlongTightrope(p65, p66) -- name: _GetPositionAlongTightrope
+	local v67 = p65:_GetC0()
+	local v68 = v67.Position
+	local v69 = p65:_GetC1().Position - v68
+	local v70 = Ray.new(v67.Position, v69.Unit):ClosestPoint(p66)
+	local v71 = v69.Unit
+	local v72 = v69.Magnitude
+	local v73 = (v70 - v68).Magnitude
+	return v68 + v71 * math.min(v72, v73)
+end
+function v_u_14._Touched(p_u_74, p75) -- name: _Touched
+	-- upvalues: (copy) v_u_5, (copy) v_u_7, (copy) v_u_9
+	local v_u_76 = p75.AssemblyRootPart or p75
+	if p_u_74.Active or (p_u_74._touched_cooldowns[v_u_76] or tick() < p_u_74._cooldown) then
+		return
+	else
+		p_u_74._touched_cooldowns[v_u_76] = true
+		task.delay(0.25, function()
+			-- upvalues: (copy) p_u_74, (copy) v_u_76
+			p_u_74._touched_cooldowns[v_u_76] = nil
+		end)
+		if v_u_5:GetPlayerFromCharacter(v_u_76.Parent) == v_u_5.LocalPlayer and (v_u_76.Parent:FindFirstChild("Humanoid") and (v_u_76.Parent.Humanoid.Health > 0 and (v_u_76.Parent.Humanoid:GetState() ~= Enum.HumanoidStateType.Climbing and not p_u_74.TightropeController:GetActiveTightrope()))) then
+			local v77 = p_u_74:_GetPositionAlongTightrope(v_u_76.Position)
+			local v78 = v_u_7:GetRaycastWhitelist(v_u_76.Parent:GetAttribute("EnvironmentID"))
+			local v79 = v_u_9:Raycast(v_u_76.Position, v77, (v77 - v_u_76.Position).Magnitude, v78, Enum.RaycastFilterType.Include)
+			if not v79.Instance or (v79.Instance == p_u_74.Part or v79.Instance == p_u_74._platform) then
+				p_u_74:Enable()
+			end
+		end
+	end
+end
+function v_u_14._UpdateSpearCFrame(p80) -- name: _UpdateSpearCFrame
+	if p80._spear_model then
+		local v81 = (p80.Part.CFrame * CFrame.new(0, p80.Part.Size.Y / 2, 0)).Position
+		local v82
+		if v81:FuzzyEq(p80._platform.Position) then
+			v82 = p80.Part.Position
+		else
+			v82 = p80._platform.Position
+		end
+		local v83
+		if p80._spear_spring then
+			v83 = p80._spear_spring.Position:ToCFrame()
+		else
+			v83 = CFrame.identity
+		end
+		p80._spear_model:PivotTo(CFrame.new(v81, v82) * CFrame.Angles(1.5707963267948966, 0, 0) * p80._spear_spin * v83)
+	end
+end
+function v_u_14._SetupSpear(p_u_84) -- name: _SetupSpear
+	-- upvalues: (copy) v_u_13, (copy) v_u_11, (copy) v_u_12, (copy) v_u_9, (copy) v_u_4, (copy) v_u_6, (copy) v_u_8
+	if p_u_84._is_spear then
+		p_u_84._spear_model = (v_u_13:FindFirstChild(p_u_84._viewmodel_name) or v_u_13.Spear):Clone()
+		for _, v85 in pairs(p_u_84._spear_model:GetDescendants()) do
+			if not v85:IsA("BasePart") then
+				continue
+			end
+			v85.CanCollide = false
+			v85.CanTouch = false
+			v85.CanQuery = false
+			v85.Anchored = true
+		end
+		p_u_84._spear_model.Parent = p_u_84.Part
+		local v86 = v_u_11:GetWrap(p_u_84._object_id)
+		if v86 then
+			v_u_12:ApplyWrap(v_u_12:RecordOriginalWrapProperties(p_u_84._spear_model), v86, true)
+		end
+		local v87 = p_u_84.Part.Position
+		if p_u_84._viewmodel_name == "Plunger" then
+			v_u_9:CreateSound("rbxassetid://78976757664560", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+			v_u_9:CreateSound("rbxassetid://104596277305324", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+			v_u_9:CreateSound("rbxassetid://71181338073339", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+		elseif p_u_84._viewmodel_name == "Thunderpike" then
+			v_u_9:CreateSound("rbxassetid://78976757664560", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+			v_u_9:CreateSound("rbxassetid://86096630213185", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+			v_u_9:CreateSound("rbxassetid://71162611852857", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+		elseif p_u_84._viewmodel_name == "Fork" then
+			v_u_9:CreateSound("rbxassetid://78976757664560", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+			v_u_9:CreateSound("rbxassetid://140166764131349", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+			v_u_9:CreateSound("rbxassetid://136877803636502", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+		else
+			v_u_9:CreateSound("rbxassetid://78976757664560", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+			v_u_9:CreateSound("rbxassetid://86096630213185", 1, 0.9 + 0.2 * math.random(), v87, true, 5)
+		end
+		if not (p_u_84.Part.AssemblyRootPart or p_u_84.Part).Anchored then
+			local v88 = p_u_84._connections
+			local v89 = v_u_4.RenderStepped
+			table.insert(v88, v89:Connect(function()
+				-- upvalues: (copy) p_u_84
+				if not p_u_84.Active then
+					p_u_84._platform.CFrame = p_u_84.Part.CFrame
+				end
+				p_u_84:_UpdateSpearCFrame()
+			end))
+		end
+		p_u_84._spear_spin = CFrame.Angles(0, math.random() * 3.141592653589793 * 2, 0)
+		p_u_84._spear_spring = v_u_6.new(v_u_8.identity, 0.5, 20)
+		p_u_84._spear_spring.Position = v_u_8.fromCFrame(CFrame.Angles(0, math.random() * 3.141592653589793 * 2, 0) * CFrame.Angles((0.25 + 0.75 * math.random()) * 0.4363323129985824, 0, 0))
+		task.spawn(function()
+			-- upvalues: (copy) p_u_84, (ref) v_u_4
+			local v90 = tick()
+			if tick() < v90 + 5 then
+				p_u_84:_UpdateSpearCFrame()
+				v_u_4.RenderStepped:Wait()
+				if not p_u_84._destroyed then
+					continue
+				end
+			else
+				p_u_84._spear_spring = nil
+				p_u_84:_UpdateSpearCFrame()
+			end
+		end)
+	end
+end
+function v_u_14._Setup(p91) -- name: _Setup
+	p91.Part.Transparency = 1
+	p91.Part.CanCollide = false
+	p91._platform.Color = Color3.fromRGB(200, 200, 200)
+	p91._platform.Transparency = 1
+	p91._platform.Anchored = true
+	p91._platform.CanCollide = false
+	p91._platform.Size = Vector3.new(0.1, 1, 1)
+	p91._platform.CFrame = p91.Part.CFrame
+	p91._platform.CollisionGroup = "CollideWithPlayersOnly"
+	p91._platform:AddTag("Barrier")
+	p91._platform.Parent = p91.Part
+	local v92 = Instance.new("Attachment")
+	v92.Parent = p91.Part
+	v92.WorldPosition = p91:_GetC0().Position
+	local v93 = p91._visuals
+	table.insert(v93, v92)
+	local v94 = Instance.new("Attachment")
+	v94.Parent = p91.Part
+	v94.WorldPosition = p91:_GetC1().Position
+	local v95 = p91._visuals
+	table.insert(v95, v94)
+	local v96 = Instance.new("Attachment")
+	v96.Parent = p91._platform
+	local v97 = p91._visuals
+	table.insert(v97, v96)
+	local v98 = Instance.new("Beam")
+	v98.Width0 = p91.Part.Size.X
+	v98.Width1 = p91.Part.Size.X
+	v98.FaceCamera = true
+	v98.Transparency = NumberSequence.new(0)
+	v98.Color = ColorSequence.new(p91.Part.Color)
+	v98.LightInfluence = 1
+	v98.Attachment0 = v92
+	v98.Attachment1 = v96
+	v98.Enabled = not p91._is_spear
+	v98.Parent = p91._platform
+	local v99 = p91._visuals
+	table.insert(v99, v98)
+	local v100 = v98:Clone()
+	v100.Attachment0 = v94
+	v100.Parent = p91._platform
+	local v101 = p91._visuals
+	table.insert(v101, v100)
+	p91._beam0 = v98
+	p91._beam1 = v100
+end
+function v_u_14._Init(p_u_102) -- name: _Init
+	local v103 = p_u_102._connections
+	local v104 = p_u_102.Part.Destroying
+	table.insert(v103, v104:Connect(function()
+		-- upvalues: (copy) p_u_102
+		p_u_102:Destroy()
+	end))
+	local v105 = p_u_102._connections
+	local v106 = p_u_102.Part.Touched
+	table.insert(v105, v106:Connect(function(p107)
+		-- upvalues: (copy) p_u_102
+		p_u_102:_Touched(p107)
+	end))
+	p_u_102:_Setup()
+	p_u_102:_SetupSpear()
+end
+return v_u_14

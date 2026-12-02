@@ -1,0 +1,33 @@
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules:WaitForChild("ClientReplicatedClasses"):WaitForChild("ClientFighter"):WaitForChild("ClientItem"):WaitForChild("ClientViewModel"))
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3._UpdateAnimationState(p7) -- name: _UpdateAnimationState
+	local v8 = p7.ClientItem:Get("NumReloadsSoFar") % 2 + 1
+	local v9 = v8 == 1 and "Equip" or "State2Equip"
+	local v10 = v8 == 1 and "Idle" or "State2Idle"
+	local v11 = v8 == 1 and "Sprint" or "State2Sprint"
+	local v12 = v8 == 1 and "Inspect" or "State2Inspect"
+	local v13 = v8 == 1 and "Shoot" or "State2Shoot"
+	p7:ChangeEquipAnimation(v9)
+	p7:ChangeIdleAnimation(v10)
+	p7:ChangeSprintAnimation(v11)
+	p7:ChangeInspectAnimation(v12)
+	p7.ClientItem:ChangeShootAnimationNamePrefix(v13)
+end
+function v_u_3._Init(p_u_14) -- name: _Init
+	p_u_14.ClientItem:GetDataChangedSignal("NumReloadsSoFar"):Connect(function()
+		-- upvalues: (copy) p_u_14
+		p_u_14:_UpdateAnimationState()
+	end)
+	task.defer(p_u_14._UpdateAnimationState, p_u_14)
+end
+return v_u_3

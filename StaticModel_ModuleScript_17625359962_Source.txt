@@ -1,0 +1,41 @@
+local v_u_1 = {}
+v_u_1.__index = v_u_1
+function v_u_1.new(p2) -- name: new
+	-- upvalues: (copy) v_u_1
+	local v3 = v_u_1
+	local v4 = setmetatable({}, v3)
+	v4.Model = p2
+	v4._destroyed = false
+	v4._original_scale = v4.Model:GetScale()
+	v4:_Init()
+	return v4
+end
+function v_u_1.GetPivot(p5) -- name: GetPivot
+	return p5.Model:GetPivot()
+end
+function v_u_1.SetParent(p6, p7) -- name: SetParent
+	p6.Model.Parent = p7
+end
+function v_u_1.SetArchivable(p8, p9) -- name: SetArchivable
+	for _, v10 in pairs(p8.Model:GetDescendants()) do
+		if not v10:IsA("BasePart") then
+			continue
+		end
+		v10.Archivable = p9
+	end
+end
+function v_u_1.ScaleTo(p11, p12) -- name: ScaleTo
+	p11.Model:ScaleTo(p11._original_scale * p12)
+end
+function v_u_1.PivotTo(p13, p14, p15) -- name: PivotTo
+	p13.Model.WorldPivot = p15 or p13.Model.WorldPivot
+	p13.Model:PivotTo(p14)
+	p13:Update(0)
+end
+function v_u_1.Update(_, _) -- name: Update end
+function v_u_1.Destroy(p16) -- name: Destroy
+	p16._destroyed = true
+	p16.Model:Destroy()
+end
+function v_u_1._Init(_) -- name: _Init end
+return v_u_1

@@ -1,0 +1,143 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.BetterDebris)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = require(v2.LocalPlayer.PlayerScripts.Controllers.WrapController)
+local v_u_7 = v2.LocalPlayer.PlayerScripts.Assets.Misc:WaitForChild("TracerEffect")
+local v_u_8 = ColorSequence.new(Color3.fromRGB(255, 81, 0))
+local v_u_9 = ColorSequence.new(Color3.fromRGB(255, 8, 0))
+return {
+	["VerifyTracerData"] = function(_, p10, p11, p12) -- name: VerifyTracerData
+		-- upvalues: (copy) v_u_8
+		local v13 = p10 or {}
+		v13.RaycastResults = v13.RaycastResults or {}
+		v13.IsLocal = v13.IsLocal or false
+		v13.IsEnemy = v13.IsEnemy or false
+		local v14 = p11 or {}
+		v14.EnemyColor = v14.EnemyColor or nil
+		v14.Color = v14.Color or nil
+		v14.BeamProperties = v14.BeamProperties or nil
+		v14.MaxLengthFirstPerson = v14.MaxLengthFirstPerson or nil
+		v14.MaxLength = v14.MaxLength or nil
+		v14.NoDistanceDelay = v14.NoDistanceDelay or nil
+		v14.Template = v14.Template or nil
+		v14.InitCallback = v14.InitCallback or nil
+		v14.UpdateSpeed = v14.UpdateSpeed or nil
+		v14.CustomUpdate = v14.CustomUpdate or nil
+		v14.PlayFlyBySound = v14.PlayFlyBySound or nil
+		local v15 = p12 or {}
+		v15.FriendlyTracerColor = v15.FriendlyTracerColor or v_u_8
+		v15.ActuallyFirstPerson = v15.ActuallyFirstPerson or false
+		v15.MuzzlePosition = v15.MuzzlePosition or nil
+		return v13, v14, v15
+	end,
+	["Play"] = function(p16, p17, p18, p19) -- name: Play
+		-- upvalues: (copy) v_u_3, (copy) v_u_5, (copy) v_u_7, (copy) v_u_4, (copy) v_u_9, (copy) v_u_6
+		local v_u_20, v_u_21, v_u_22 = p16:VerifyTracerData(p17, p18, p19)
+		if v_u_22.MuzzlePosition then
+			local v23 = {}
+			for _, v26 in pairs(v_u_20.RaycastResults) do
+				if v_u_20.IsLocal then
+					continue
+				end
+				local v25 = v26
+				while v26.LastRaycastResult do
+					local v26 = v26.LastRaycastResult
+				end
+				v23[v26] = v23[v26] or {}
+				local v27 = v23[v26]
+				table.insert(v27, v25)
+			end
+			for _, v28 in pairs(v23) do
+				local v29 = nil
+				local v30 = nil
+				for _, v31 in pairs(v28) do
+					local v32 = v31.StartPosition or v_u_22.MuzzlePosition
+					local v33 = Ray.new(v32, (v31.Position - v32).Unit):ClosestPoint(workspace.CurrentCamera.CFrame.Position)
+					if v29 and (v33 - workspace.CurrentCamera.CFrame.Position).Magnitude >= (v29 - workspace.CurrentCamera.CFrame.Position).Magnitude then
+						continue
+					end
+					v30 = v32
+					v29 = v33
+				end
+				if not v29 then
+					break
+				end
+				local v34 = (v29 - v30).Magnitude
+				if v34 <= 1 or v34 >= v_u_3.RENDER_DISTANCE then
+					break
+				end
+				local v35 = 1 - ((v29 - workspace.CurrentCamera.CFrame.Position).Magnitude / 50) ^ 3
+				if v_u_21.PlayFlyBySound then
+					v_u_21.PlayFlyBySound(v29, v35, 50)
+				else
+					v_u_5:CreateSound("rbxassetid://14767954026", 1 * v35, 1.4 + 0.2 * math.random(), v29, true, 10, 50, 50)
+				end
+			end
+			local v_u_36
+			if v_u_22.ActuallyFirstPerson then
+				v_u_36 = v_u_21.MaxLengthFirstPerson or 75
+			else
+				v_u_36 = v_u_21.MaxLength or 15
+			end
+			for v_u_37, v_u_38 in pairs(v_u_20.RaycastResults) do
+				task.defer(function()
+					-- upvalues: (copy) v_u_38, (copy) v_u_21, (copy) v_u_22, (ref) v_u_7, (ref) v_u_4, (copy) v_u_37, (copy) v_u_20, (ref) v_u_9, (ref) v_u_6, (ref) v_u_5, (copy) v_u_36
+					local v39 = v_u_38
+					local v40 = 0
+					while v39 and (v39.LastRaycastResult and not v_u_21.NoDistanceDelay) do
+						v40 = v40 + ((v39.StartPosition or v_u_22.MuzzlePosition) - v_u_38.Position).Magnitude
+						v39 = v39.LastRaycastResult
+					end
+					if v40 > 0 then
+						wait(1.6666666666666667 / (800 / v40))
+					end
+					local v_u_41 = v_u_38.StartPosition or v_u_22.MuzzlePosition
+					local v42 = (v_u_41 - v_u_38.Position).Magnitude
+					local v_u_43 = (v_u_21.Template or v_u_7):Clone()
+					v_u_43.CFrame = CFrame.identity
+					v_u_43.Parent = workspace
+					v_u_4:AddItem(v_u_43, 10)
+					if v_u_21.InitCallback then
+						v_u_21.InitCallback(v_u_43, v_u_37)
+					else
+						local v44 = v_u_43.Beam
+						local v45
+						if v_u_20.IsEnemy then
+							v45 = v_u_21.EnemyColor or v_u_9
+						else
+							v45 = v_u_21.Color or v_u_22.FriendlyTracerColor
+						end
+						v44.Color = v45
+						v_u_43.Attachment1.PointLight.Color = v_u_43.Beam.Color.Keypoints[1].Value
+						for v46, v47 in pairs(v_u_21.BeamProperties or {}) do
+							v_u_43.Beam[v46] = v47
+						end
+					end
+					if v_u_21.TemplateWrap then
+						v_u_6:ApplyWrap(v_u_6:RecordOriginalWrapProperties(v_u_21.Template), v_u_21.TemplateWrap, true)
+					end
+					local v_u_48 = v_u_43.Attachment0
+					local v_u_49 = v_u_43.Attachment1
+					v_u_5:RenderstepForLoop(0, 100, v_u_21.UpdateSpeed or 800 / v42, function(p50)
+						-- upvalues: (ref) v_u_21, (copy) v_u_43, (copy) v_u_48, (copy) v_u_49, (copy) v_u_41, (ref) v_u_38, (ref) v_u_36
+						local v51 = p50 / 100
+						if v_u_21.CustomUpdate then
+							v_u_21.CustomUpdate(v_u_43, v_u_48, v_u_49, v51, v_u_41, v_u_38.Position)
+						else
+							v_u_49.WorldPosition = v_u_41:Lerp(v_u_38.Position, v51)
+							local v52 = v_u_48
+							local v53 = v_u_49.WorldPosition
+							local v54 = (v_u_38.Position - v_u_41).Unit
+							local v55 = (v_u_49.WorldPosition - v_u_38.Position).Magnitude
+							local v56 = v_u_36
+							v52.WorldPosition = v53 + v54 * math.min(v55, v56)
+						end
+					end)
+					v_u_43:Destroy()
+				end)
+			end
+		end
+	end
+}

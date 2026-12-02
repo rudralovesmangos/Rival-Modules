@@ -1,0 +1,65 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Utility)
+local v_u_3 = {}
+v_u_3.__index = v_u_3
+function v_u_3.new(p4, p5) -- name: new
+	-- upvalues: (copy) v_u_3
+	local v6 = v_u_3
+	local v7 = setmetatable({}, v6)
+	v7.ClientViewModel = p4
+	v7._tag = p5 or "ArchParticles"
+	v7._effect_hash = 0
+	v7._particles = {}
+	v7:_Init()
+	return v7
+end
+function v_u_3.SetVisible(p8, p9) -- name: SetVisible
+	-- upvalues: (copy) v_u_2
+	for _, v10 in pairs(p8._particles) do
+		v10.Enabled = p9
+		if not v10:IsA("ParticleEmitter") or p9 then
+			continue
+		end
+		v10:Clear()
+	end
+	if p9 then
+		v_u_2:PlayParticles(p8._particles)
+	end
+end
+function v_u_3.PlayEffect(p11, p12, p13) -- name: PlayEffect
+	p11:CancelEffect()
+	local v14 = p11._effect_hash
+	if p12 > 0 then
+		wait(p12)
+		if p11._effect_hash ~= v14 then
+			return
+		end
+	end
+	p11:SetVisible(false)
+	if p13 > 0 then
+		wait(p13)
+		if p11._effect_hash ~= v14 then
+			return
+		end
+	end
+	p11:SetVisible(true)
+end
+function v_u_3.CancelEffect(p15) -- name: CancelEffect
+	p15._effect_hash = p15._effect_hash + 1
+end
+function v_u_3.Destroy(p16) -- name: Destroy
+	p16:CancelEffect()
+end
+function v_u_3._Setup(p17) -- name: _Setup
+	for _, v18 in pairs(p17.ClientViewModel.ItemModel:GetDescendants()) do
+		if not (v18:HasTag(p17._tag) and v18.Enabled) then
+			continue
+		end
+		local v19 = p17._particles
+		table.insert(v19, v18)
+	end
+end
+function v_u_3._Init(p20) -- name: _Init
+	p20:_Setup()
+end
+return v_u_3

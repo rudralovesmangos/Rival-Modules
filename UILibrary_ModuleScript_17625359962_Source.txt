@@ -1,0 +1,199 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("UserInputService")
+local v_u_3 = game:GetService("GuiService")
+local v_u_4 = game:GetService("Players")
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = v_u_4.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("Pages")
+local v_u_7 = {}
+v_u_7.__index = v_u_7
+function v_u_7._new() -- name: _new
+	-- upvalues: (copy) v_u_7, (copy) v_u_4
+	local v8 = v_u_7
+	local v9 = setmetatable({}, v8)
+	v9.BUTTON_BACKGROUND_TRANSPARENCY = 0.08
+	v9.BUTTON_BACKGROUND_COLOR = Color3.fromRGB(18, 18, 21)
+	v9.BUTTON_ICON_COLOR = Color3.fromRGB(247, 247, 248)
+	v9.PlayerGui = v_u_4.LocalPlayer:WaitForChild("PlayerGui")
+	v9.MainGui = v9.PlayerGui:WaitForChild("MainGui")
+	v9:_Init()
+	return v9
+end
+function v_u_7.GetMouseLocation(_) -- name: GetMouseLocation
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	return v_u_2:GetMouseLocation() - Vector2.new(0, v_u_3.TopbarInset.Height)
+end
+function v_u_7.GetMouseLocationCentered(_) -- name: GetMouseLocationCentered
+	-- upvalues: (copy) v_u_3
+	return workspace.CurrentCamera.ViewportSize / 2 - Vector2.new(0, v_u_3.TopbarInset.Height)
+end
+function v_u_7.ScreenPointToPosition(p10, p11, p12) -- name: ScreenPointToPosition
+	local v13 = p12 or p10.MainGui.AbsolutePosition
+	return Vector2.new(p11.X - v13.X, p11.Y - v13.Y)
+end
+function v_u_7.IsWithinBounds(_, p14, p15, p16, p17) -- name: IsWithinBounds
+	local v18
+	if p16.X <= p14 and (p14 <= p16.X + p17.X and p16.Y <= p15) then
+		v18 = p15 <= p16.Y + p17.Y
+	else
+		v18 = false
+	end
+	return v18
+end
+function v_u_7.IsMouseWithinBounds(p19, p20, p21) -- name: IsMouseWithinBounds
+	local v22 = p19:GetMouseLocation()
+	return p19:IsWithinBounds(v22.X, v22.Y, p20, p21)
+end
+function v_u_7.GetTo(p23, ...) -- name: GetTo
+	-- upvalues: (copy) v_u_5
+	return v_u_5:WaitForChild(p23.MainGui, ...)
+end
+function v_u_7.GetPage(_, p24) -- name: GetPage
+	-- upvalues: (copy) v_u_6
+	return v_u_6:WaitForChild(p24)
+end
+function v_u_7.ScrollingTextLabel(p_u_25, p_u_26, p_u_27, p_u_28) -- name: ScrollingTextLabel
+	-- upvalues: (copy) v_u_4
+	local v_u_29 = nil
+	local v_u_30 = 0
+	local v_u_31 = 0
+	local function v_u_40(p_u_32) -- name: check_tween
+		-- upvalues: (ref) v_u_30, (copy) p_u_26, (ref) v_u_4, (ref) v_u_29, (copy) p_u_27, (ref) v_u_31, (copy) p_u_25, (copy) v_u_40
+		task.defer(function()
+			-- upvalues: (ref) v_u_30, (ref) p_u_26, (ref) v_u_4, (ref) v_u_29, (ref) p_u_27, (ref) v_u_31, (ref) p_u_25, (copy) p_u_32, (ref) v_u_40
+			if tick() < v_u_30 then
+				return
+			end
+			if not p_u_26:IsDescendantOf(v_u_4.LocalPlayer.PlayerGui) then
+				v_u_29 = nil
+				return
+			end
+			local v33 = p_u_27.TextBounds.X - p_u_26.AbsoluteSize.X
+			if v33 > 0 then
+				if v_u_29 then
+					local v34 = v33 - v_u_29
+					if math.abs(v34) < 0.1 then
+						return
+					end
+				end
+				v_u_31 = v_u_31 + 1
+				local v_u_35 = v_u_31
+				local v36 = v33 / p_u_25.MainGui.AbsoluteSize.X * 50
+				local v37 = UDim2.new(0, 0, 0.5, 0)
+				local v38 = UDim2.new(0, -v33, 0.5, 0)
+				v_u_30 = tick() + 1
+				v_u_29 = v33
+				p_u_27.Position = p_u_32 and v38 and v38 or v37
+				local v39 = p_u_27
+				if p_u_32 then
+					v38 = v37 or v38
+				end
+				v39:TweenPosition(v38, "InOut", "Linear", v36, true, function()
+					-- upvalues: (ref) v_u_31, (copy) v_u_35, (ref) v_u_29, (ref) v_u_40, (ref) p_u_32
+					if v_u_31 == v_u_35 then
+						v_u_29 = nil
+						task.delay(1, v_u_40, not p_u_32)
+					end
+				end)
+			end
+		end)
+	end
+	p_u_26.AncestryChanged:Connect(v_u_40)
+	p_u_26:GetPropertyChangedSignal("AbsoluteSize"):Connect(v_u_40)
+	p_u_27:GetPropertyChangedSignal("TextBounds"):Connect(v_u_40)
+	local v_u_41 = nil
+	task.defer(function()
+		-- upvalues: (ref) v_u_30, (copy) p_u_26, (ref) v_u_4, (ref) v_u_29, (copy) p_u_27, (ref) v_u_31, (copy) p_u_25, (copy) v_u_41, (copy) v_u_40
+		if tick() < v_u_30 then
+			return
+		end
+		if not p_u_26:IsDescendantOf(v_u_4.LocalPlayer.PlayerGui) then
+			v_u_29 = nil
+			return
+		end
+		local v42 = p_u_27.TextBounds.X - p_u_26.AbsoluteSize.X
+		if v42 > 0 then
+			if v_u_29 then
+				local v43 = v42 - v_u_29
+				if math.abs(v43) < 0.1 then
+					return
+				end
+			end
+			v_u_31 = v_u_31 + 1
+			local v_u_44 = v_u_31
+			local v45 = v42 / p_u_25.MainGui.AbsoluteSize.X * 50
+			local v46 = UDim2.new(0, 0, 0.5, 0)
+			local v47 = UDim2.new(0, -v42, 0.5, 0)
+			v_u_30 = tick() + 1
+			v_u_29 = v42
+			p_u_27.Position = v_u_41 and v47 and v47 or v46
+			local v48 = p_u_27
+			if v_u_41 then
+				v47 = v46 or v47
+			end
+			v48:TweenPosition(v47, "InOut", "Linear", v45, true, function()
+				-- upvalues: (ref) v_u_31, (copy) v_u_44, (ref) v_u_29, (ref) v_u_40, (ref) v_u_41
+				if v_u_31 == v_u_44 then
+					v_u_29 = nil
+					task.delay(1, v_u_40, not v_u_41)
+				end
+			end)
+		end
+	end)
+	if p_u_28 then
+		local function v59() -- name: update
+			-- upvalues: (copy) p_u_28, (copy) p_u_26, (ref) v_u_30, (ref) v_u_4, (ref) v_u_29, (copy) p_u_27, (ref) v_u_31, (copy) p_u_25, (copy) v_u_40
+			local v49 = not p_u_28.Visible and 0 or p_u_28.TextBounds.X
+			local v50 = not v49 and 0 or p_u_28.AbsoluteSize.Y * 0.5 + p_u_26.AbsolutePosition.X
+			p_u_26.Size = UDim2.new(0, p_u_28.AbsolutePosition.X + p_u_28.AbsoluteSize.X - v49 - v50, p_u_26.Size.Y.Scale, p_u_26.Size.Y.Offset)
+			v_u_30 = 0
+			local v_u_51 = nil
+			task.defer(function()
+				-- upvalues: (ref) v_u_30, (ref) p_u_26, (ref) v_u_4, (ref) v_u_29, (ref) p_u_27, (ref) v_u_31, (ref) p_u_25, (copy) v_u_51, (ref) v_u_40
+				if tick() < v_u_30 then
+					return
+				end
+				if not p_u_26:IsDescendantOf(v_u_4.LocalPlayer.PlayerGui) then
+					v_u_29 = nil
+					return
+				end
+				local v52 = p_u_27.TextBounds.X - p_u_26.AbsoluteSize.X
+				if v52 > 0 then
+					if v_u_29 then
+						local v53 = v52 - v_u_29
+						if math.abs(v53) < 0.1 then
+							return
+						end
+					end
+					v_u_31 = v_u_31 + 1
+					local v_u_54 = v_u_31
+					local v55 = v52 / p_u_25.MainGui.AbsoluteSize.X * 50
+					local v56 = UDim2.new(0, 0, 0.5, 0)
+					local v57 = UDim2.new(0, -v52, 0.5, 0)
+					v_u_30 = tick() + 1
+					v_u_29 = v52
+					p_u_27.Position = v_u_51 and v57 and v57 or v56
+					local v58 = p_u_27
+					if v_u_51 then
+						v57 = v56 or v57
+					end
+					v58:TweenPosition(v57, "InOut", "Linear", v55, true, function()
+						-- upvalues: (ref) v_u_31, (copy) v_u_54, (ref) v_u_29, (ref) v_u_40, (ref) v_u_51
+						if v_u_31 == v_u_54 then
+							v_u_29 = nil
+							task.delay(1, v_u_40, not v_u_51)
+						end
+					end)
+				end
+			end)
+		end
+		p_u_26:GetPropertyChangedSignal("AbsoluteSize"):Connect(v59)
+		p_u_26:GetPropertyChangedSignal("AbsolutePosition"):Connect(v59)
+		p_u_28:GetPropertyChangedSignal("AbsolutePosition"):Connect(v59)
+		p_u_28:GetPropertyChangedSignal("AbsoluteSize"):Connect(v59)
+		p_u_28:GetPropertyChangedSignal("TextBounds"):Connect(v59)
+		p_u_28:GetPropertyChangedSignal("Visible"):Connect(v59)
+		v59()
+	end
+end
+function v_u_7._Init(_) -- name: _Init end
+return v_u_7._new()

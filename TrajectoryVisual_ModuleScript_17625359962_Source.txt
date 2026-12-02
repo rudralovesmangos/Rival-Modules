@@ -1,0 +1,106 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v3 = game:GetService("Players")
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = v3.LocalPlayer.PlayerScripts.Assets.Misc:WaitForChild("TrajectoryVisualNode")
+local v_u_6 = {}
+v_u_6.__index = v_u_6
+function v_u_6.new(p7) -- name: new
+	-- upvalues: (copy) v_u_6
+	local v8 = v_u_6
+	local v9 = setmetatable({}, v8)
+	v9._num_segments = p7 or 100
+	v9._folder = Instance.new("Folder")
+	v9._impact_sphere = Instance.new("Part")
+	v9._segments = {}
+	v9._renderstep_connection = nil
+	v9._last_args = {}
+	v9:_Init()
+	return v9
+end
+function v_u_6.OnStep(p10, p11) -- name: OnStep
+	-- upvalues: (copy) v_u_2
+	if p10._renderstep_connection then
+		p10._renderstep_connection:Disconnect()
+		p10._renderstep_connection = nil
+	end
+	p10._renderstep_connection = v_u_2.RenderStepped:Connect(p11)
+end
+function v_u_6.Update(p12, p13, p14, p15, p16, p17, p18, p19) -- name: Update
+	-- upvalues: (copy) v_u_4
+	if p12._last_args[1] ~= p13 or (p12._last_args[2] ~= p14 or (p12._last_args[3] ~= p15 or (p12._last_args[4] ~= p16 or (p12._last_args[5] ~= p17 or p12._last_args[6] ~= p18)))) then
+		p12._last_args = {
+			p13,
+			p14,
+			p15,
+			p16,
+			p17,
+			p18
+		}
+		local v20 = p13
+		local v21 = p15 or 196.2
+		local v22 = false
+		local v23 = p16 or 0.05
+		local v24 = p18 or (1 / 0)
+		for v25, v26 in pairs(p12._segments) do
+			if v22 then
+				v26.CFrame = CFrame.new(p13)
+			else
+				local v27 = (v25 - 1) * v23 + 0
+				local v28 = math.min(v24, v27)
+				local v29 = v20 + p14 * v28 - Vector3.new(0, 1, 0) * v21 * v28 ^ 2
+				if p13:FuzzyEq(v29) then
+					v26.CFrame = CFrame.new(p13)
+				else
+					local v30 = v_u_4:Raycast(p13, v29, (p13 - v29).Magnitude, p17, Enum.RaycastFilterType.Include)
+					v26.CFrame = p13:FuzzyEq(v30.Position) and CFrame.new(p13) or CFrame.new(p13, v30.Position)
+					p13 = v30.Position
+					if not v30.Instance and v24 > v28 then
+						continue
+					end
+					v22 = true
+				end
+			end
+		end
+		p12._impact_sphere.Size = p19 or Vector3.new(3, 3, 3)
+		p12._impact_sphere.CFrame = CFrame.new(p13)
+	end
+end
+function v_u_6.Destroy(p31) -- name: Destroy
+	if p31._renderstep_connection then
+		p31._renderstep_connection:Disconnect()
+		p31._renderstep_connection = nil
+	end
+	p31._folder:Destroy()
+end
+function v_u_6._Setup(p32) -- name: _Setup
+	-- upvalues: (copy) v_u_5
+	for v33 = 1, p32._num_segments do
+		local v34 = v_u_5:Clone()
+		v34.Size = Vector3.new(1, 2, 1) * (v33 * 0.02 + 0.1)
+		v34.Parent = p32._folder
+		p32._segments[v33] = v34
+		local v35 = p32._segments[v33 - 1]
+		if not v35 then
+			continue
+		end
+		v34.Beam.Attachment0 = v35.Attachment
+		v34.Beam.Width0 = v35.Size.Y / 4
+		v34.Beam.Width1 = v34.Beam.Width0
+	end
+	p32._impact_sphere.Shape = "Ball"
+	p32._impact_sphere.Color = Color3.fromRGB(255, 255, 255)
+	p32._impact_sphere.Material = Enum.Material.ForceField
+	p32._impact_sphere.Size = Vector3.new(3, 3, 3)
+	p32._impact_sphere.Anchored = true
+	p32._impact_sphere.CanCollide = false
+	p32._impact_sphere.CanTouch = false
+	p32._impact_sphere.CanQuery = false
+	p32._impact_sphere.CastShadow = false
+	p32._impact_sphere.Parent = p32._folder
+	p32._folder.Parent = workspace
+end
+function v_u_6._Init(p36) -- name: _Init
+	p36:_Setup()
+end
+return v_u_6

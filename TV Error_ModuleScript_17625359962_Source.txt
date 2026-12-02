@@ -1,0 +1,50 @@
+game:GetService("TweenService")
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = { "rbxassetid://76762297951095", "rbxassetid://104650396345178", "rbxassetid://128067608046117" }
+local v_u_4 = setmetatable({}, v_u_2)
+v_u_4.__index = v_u_4
+function v_u_4.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_4
+	local v5 = v_u_2.new(...)
+	local v6 = v_u_4
+	local v7 = setmetatable(v5, v6)
+	v7._static = {}
+	v7._elapsed = 0
+	v7._last_texture = 1
+	v7:_Init()
+	return v7
+end
+function v_u_4.Update(p8, p9) -- name: Update
+	-- upvalues: (copy) v_u_3
+	p8._elapsed = p8._elapsed + p9
+	local v10 = workspace:GetServerTimeNow() * 10
+	local v11 = math.sin(v10) / 10 + 0.1
+	local v12 = v_u_3[p8._last_texture]
+	if p8._elapsed >= 0.04 then
+		p8._elapsed = 0
+		local v13 = p8._last_texture + 1
+		local v14 = #v_u_3 < v13 and 1 or v13
+		v12 = v_u_3[v14]
+		p8._last_texture = v14
+	end
+	for _, v15 in pairs(p8._static) do
+		v15.OffsetStudsU = Random.new():NextInteger(-1, 1) / 250
+		v15.OffsetStudsV = Random.new():NextInteger(-1, 1) / 250
+		v15.Texture = v12
+		v15.Transparency = v11
+	end
+end
+function v_u_4._Setup(p16) -- name: _Setup
+	for _, v17 in pairs(p16.ExtraObjects) do
+		if v17.Name ~= "Static" then
+			continue
+		end
+		local v18 = p16._static
+		table.insert(v18, v17)
+	end
+end
+function v_u_4._Init(p19) -- name: _Init
+	p19:_Setup()
+end
+return v_u_4
