@@ -1,0 +1,73 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9, ...) -- name: PlayServer
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	v_u_3.PlayServer(p9, ...)
+	wait(0.5)
+	v_u_4:Knockback(p9._is_humanoid and p9._subject.RootPart or p9._subject, (p9:_GetKnockbackDirection() + Vector3.new(0, 0.25, 0)).Unit * 75)
+end
+function v_u_5.PlayClient(p10, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_2
+	v_u_3.PlayClient(p10, ...)
+	local v_u_11 = p10._is_humanoid and p10._subject.RootPart or p10._subject
+	local v_u_12 = p10:_GetGroundPosition(v_u_11.Position, p10:_GetObjects(true))
+	local v_u_13 = p10:CreateSound("rbxassetid://137714378265704", 1, 1, v_u_11, true)
+	if v_u_13 then
+		v_u_13.Looped = true
+	end
+	local v_u_14 = script.Model:Clone()
+	v_u_14.Parent = p10._subject
+	local v15 = p10._destroy_these
+	table.insert(v15, v_u_14)
+	local v_u_16 = {}
+	for _, v17 in pairs(v_u_14:GetDescendants()) do
+		if not (v17:IsA("BasePart") or (v17:IsA("ParticleEmitter") or v17:IsA("Beam"))) then
+			continue
+		end
+		table.insert(v_u_16, v17)
+	end
+	local v_u_18 = nil
+	local v_u_19 = p10:_GetKnockbackDirection()
+	local v_u_20 = tick()
+	local v26 = v_u_2.RenderStepped:Connect(function()
+		-- upvalues: (copy) v_u_20, (ref) v_u_18, (copy) v_u_11, (copy) v_u_14, (copy) v_u_12, (copy) v_u_19, (copy) v_u_16, (copy) v_u_13
+		local v21 = (tick() - v_u_20) / 1.5
+		local v22 = math.clamp(v21, 0, 1)
+		local v23 = 3.141592653589793 * v22
+		local v24 = (1 - math.sin(v23)) ^ 10
+		if not v_u_18 or v22 < 0.4 then
+			v_u_18 = v_u_11.Position
+		end
+		v_u_14:PivotTo(CFrame.new(v_u_18.X, v_u_12.Y, v_u_18.Z) * CFrame.new(Vector3.new(0, 0, 0), -v_u_19).Rotation * CFrame.new(0, 0, v22 * 64 + -32) * CFrame.Angles(0, -1.5707963267948966, 0))
+		for _, v25 in pairs(v_u_16) do
+			v25.LocalTransparencyModifier = v24
+		end
+		if v_u_13 then
+			v_u_13.Volume = 1 - v24
+		end
+	end)
+	local v27 = p10._connections
+	table.insert(v27, v26)
+	wait(0.75)
+	p10:CreateSound("rbxassetid://108806529299457", 1, 1.25 + 0.25 * math.random(), v_u_11, true)
+	wait(0.75)
+	v26:Disconnect()
+	v_u_14:Destroy()
+end
+function v_u_5._GetKnockbackDirection(p28) -- name: _GetKnockbackDirection
+	return (Random.new(p28._serial and p28._serial.Seed or p28._seed):NextUnitVector() * Vector3.new(1, 0, 1)).Unit
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

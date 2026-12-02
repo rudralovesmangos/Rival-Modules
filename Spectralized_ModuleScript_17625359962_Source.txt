@@ -1,0 +1,73 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.BetterDebris)
+local v_u_3 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9, ...) -- name: PlayServer
+	-- upvalues: (copy) v_u_3, (copy) v_u_2
+	v_u_3.PlayServer(p9, ...)
+	local v10 = p9._is_humanoid and p9._subject.RootPart or p9._subject
+	local v11 = Instance.new("BodyAngularVelocity")
+	v11.MaxTorque = Vector3.new(100000, 100000, 100000)
+	v11.AngularVelocity = Random.new():NextUnitVector() * 10
+	v11.Parent = v10
+	v_u_2:AddItem(v11, 3)
+	for _, v12 in pairs(p9:_GetObjects()) do
+		if not v12:IsA("BasePart") then
+			continue
+		end
+		local v13 = Instance.new("BodyVelocity")
+		v13.MaxForce = Vector3.new(1, 1, 1) * (v12 == v10 and 10000 or 500)
+		v13.Velocity = Vector3.new(0, 2, 0)
+		v13.Parent = v12
+		v_u_2:AddItem(v13, 3)
+	end
+end
+function v_u_5.PlayClient(p_u_14, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	v_u_3.PlayClient(p_u_14, ...)
+	p_u_14:CreateSound("rbxassetid://115639979533179", 1, 1 + 0.1 * math.random(), nil, true, 5)
+	p_u_14:CreateSound("rbxassetid://70584026980041", 1.5, 1 + 0.1 * math.random(), nil, true, 5)
+	for _, v15 in pairs(p_u_14:_GetObjects(true)) do
+		if v15:IsA("BasePart") then
+			v15.Color = Color3.fromRGB(11, 91, 43)
+			v15.Material = Enum.Material.SmoothPlastic
+			v15.MaterialVariant = ""
+			if not v15:IsA("MeshPart") then
+				continue
+			end
+			v15.TextureID = ""
+		else
+			if not (v15:IsA("ParticleEmitter") or (v15:IsA("Beam") or (v15:IsA("Trail") or (v15:IsA("Texture") or (v15:IsA("Decal") or (v15:IsA("Clothing") or v15:IsA("ShirtGraphic"))))))) then
+				continue
+			end
+			v15:Destroy()
+		end
+	end
+	local v16 = script.Particles.Attachment:Clone()
+	v16.Parent = p_u_14._is_humanoid and p_u_14._subject.RootPart or p_u_14._subject
+	local v17 = p_u_14._destroy_these
+	table.insert(v17, v16)
+	v_u_4:PlayParticles(v16)
+	v_u_4:RenderstepForLoop(0, 100, 0.5, function(p18)
+		-- upvalues: (copy) p_u_14
+		local v19 = 1 - (1 - p18 / 100) ^ 3
+		for _, v20 in pairs(p_u_14:_GetObjects(true)) do
+			if not v20:IsA("BasePart") then
+				continue
+			end
+			v20.LocalTransparencyModifier = v19
+		end
+	end)
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

@@ -1,0 +1,42 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_4 = setmetatable({}, v_u_3)
+v_u_4.__index = v_u_4
+function v_u_4.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	local v5 = v_u_3.new(...)
+	local v6 = v_u_4
+	local v7 = setmetatable(v5, v6)
+	v7:_Init()
+	return v7
+end
+function v_u_4.PlayClient(p8, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_2
+	v_u_3.PlayClient(p8, ...)
+	local v_u_9 = p8._is_humanoid and p8._subject.RootPart or p8._subject
+	local v_u_10 = script.Model:Clone()
+	v_u_10.Parent = v_u_9
+	local v11 = p8._destroy_these
+	table.insert(v11, v_u_10)
+	local v_u_12 = {
+		v_u_10.heavenRays.dots1,
+		v_u_10.heavenRays.Enabled.rays1,
+		v_u_10.heavenRays.Enabled.rays2,
+		v_u_10.heavenRays.Enabled.rays3
+	}
+	local v_u_13 = tick()
+	local v14 = p8._connections
+	local v15 = v_u_2.RenderStepped
+	table.insert(v14, v15:Connect(function()
+		-- upvalues: (copy) v_u_10, (copy) v_u_9, (copy) v_u_12, (copy) v_u_13
+		v_u_10:PivotTo(CFrame.new(v_u_9.Position))
+		for _, v16 in pairs(v_u_12) do
+			local v17 = (tick() - v_u_13) / 2
+			v16.LocalTransparencyModifier = 1 - math.clamp(v17, 0, 1) ^ 3
+		end
+	end))
+	p8:CreateSound("rbxassetid://122372195490308", 1.25, 0.95 + 0.1 * math.random(), v_u_9, true, 10)
+end
+function v_u_4._Init(_) -- name: _Init end
+return v_u_4

@@ -1,0 +1,66 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.BetterDebris)
+local v_u_4 = require(v1.Modules.Finisher)
+local v_u_5 = setmetatable({}, v_u_4)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_5
+	local v6 = v_u_4.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9) -- name: PlayServer
+	if p9._is_humanoid then
+		local v10 = Instance.new("Animation")
+		v10.AnimationId = "rbxassetid://78200878063567"
+		local v11 = p9._subject.LoadAnimation
+		local v12 = p9._subject
+		local v13, v14 = pcall(v11, v12, v10)
+		if v13 then
+			v14:Play(0)
+		end
+		wait(2.2)
+		p9:_HideBody()
+	end
+end
+function v_u_5.PlayClient(p_u_15) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_2
+	if p_u_15._is_humanoid then
+		local v16 = Instance.new("Animation")
+		v16.AnimationId = "rbxassetid://78200878063567"
+		local v_u_17 = script.Model:Clone()
+		v_u_17.PrimaryPart = v_u_17.HumanoidRootPart
+		v_u_17:PivotTo(p_u_15._subject.RootPart.CFrame)
+		v_u_17.Parent = workspace
+		local v18 = p_u_15._destroy_these
+		table.insert(v18, v_u_17)
+		v_u_3:AddItem(v_u_17, 2.2)
+		local v19 = p_u_15._connections
+		local v20 = v_u_2.RenderStepped
+		table.insert(v19, v20:Connect(function()
+			-- upvalues: (copy) v_u_17, (copy) p_u_15
+			v_u_17:PivotTo(p_u_15._subject.RootPart.CFrame)
+		end))
+		for _, v21 in pairs(v_u_17:GetDescendants()) do
+			if not v21:IsA("BasePart") then
+				continue
+			end
+			v21.CollisionGroup = "Noclip"
+		end
+		local v22 = v_u_17.AnimationController.LoadAnimation
+		local v23 = v_u_17.AnimationController
+		local v24, v25 = pcall(v22, v23, v16)
+		if v24 then
+			v25:Play(0)
+		end
+		wait(0.9)
+		p_u_15:CreateSound("rbxassetid://7127702569", 1, 1.2, nil, true, 5)
+		wait(1.3)
+		p_u_15:CreateSound("rbxassetid://7127702569", 1, 0.8, nil, true, 5)
+	end
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

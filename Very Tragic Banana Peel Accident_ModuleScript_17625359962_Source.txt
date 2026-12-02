@@ -1,0 +1,66 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.BetterDebris)
+local v_u_3 = require(v1.Modules.Finisher)
+local v_u_4 = setmetatable({}, v_u_3)
+v_u_4.__index = v_u_4
+function v_u_4.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	local v5 = v_u_3.new(...)
+	local v6 = v_u_4
+	local v7 = setmetatable(v5, v6)
+	v7:_Init()
+	return v7
+end
+function v_u_4.PlayServer(p8) -- name: PlayServer
+	-- upvalues: (copy) v_u_2
+	if p8._is_humanoid then
+		local v9 = Instance.new("Animation")
+		v9.AnimationId = "rbxassetid://89773418199914"
+		local v10 = p8._subject.LoadAnimation
+		local v11 = p8._subject
+		local v12, v13 = pcall(v10, v11, v9)
+		if v12 then
+			v13:Play(0)
+		end
+		local v14 = p8._subject.RootPart
+		local v15 = Instance.new("BodyVelocity")
+		v15.Velocity = Vector3.new(0, 0, 0)
+		v15.MaxForce = Vector3.new(10000, 10000, 10000)
+		v15.Parent = v14
+		local v16 = p8._destroy_these
+		table.insert(v16, v15)
+		v_u_2:AddItem(v15, 0.3)
+		local v17 = Instance.new("BodyGyro")
+		v17.CFrame = CFrame.new(Vector3.new(0, 0, 0), v14.CFrame.LookVector * Vector3.new(1, 0, 1))
+		v17.MaxTorque = Vector3.new(100000, 100000, 100000)
+		v17.Parent = v14
+		local v18 = p8._destroy_these
+		table.insert(v18, v17)
+		v_u_2:AddItem(v17, 0.3)
+		wait(0.3)
+		v17:Destroy()
+		v15:Destroy()
+		p8:_Ragdoll()
+		p8:_AnchorModel()
+	end
+end
+function v_u_4.PlayClient(p19) -- name: PlayClient
+	if p19._is_humanoid then
+		local v20 = script.Peel:Clone()
+		v20.MeshPart1.CollisionGroup = "IgnoreEntities"
+		v20.MeshPart2.CollisionGroup = "IgnoreEntities"
+		v20.MeshPart3.CollisionGroup = "IgnoreEntities"
+		v20.Primary.CollisionGroup = "IgnoreEntities"
+		v20.Parent = workspace
+		v20:PivotTo(p19._subject.RootPart.CFrame * CFrame.new(-0.5, -2.5, -1))
+		local v21 = p19._destroy_these
+		table.insert(v21, v20)
+		p19:CreateSound("rbxassetid://8845788882", 2, 1, nil, true, 5)
+		wait(0.075)
+		v20.PrimaryPart.Anchored = false
+		v20.PrimaryPart.Velocity = ((CFrame.new(p19._subject.RootPart.Position, v20.PrimaryPart.Position).LookVector * Vector3.new(1, 0, 1)).Unit + Vector3.new(0, 2, 0)) * 20
+		v20.PrimaryPart.RotVelocity = Random.new():NextUnitVector() * (15 + 60 * math.random())
+	end
+end
+function v_u_4._Init(_) -- name: _Init end
+return v_u_4

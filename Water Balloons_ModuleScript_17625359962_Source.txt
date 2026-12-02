@@ -1,0 +1,96 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_4 = require(v1.Modules.BetterDebris)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = {
+	50,
+	55,
+	57,
+	58,
+	62,
+	63,
+	75,
+	78,
+	104,
+	107,
+	111,
+	115
+}
+local v_u_7 = { "rbxassetid://122599219317279" }
+local v_u_8 = {
+	Color3.fromRGB(255, 0, 0),
+	Color3.fromRGB(255, 255, 0),
+	Color3.fromRGB(0, 255, 0),
+	Color3.fromRGB(0, 0, 255)
+}
+local v_u_9 = setmetatable({}, v_u_3)
+v_u_9.__index = v_u_9
+function v_u_9.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_9
+	local v10 = v_u_3.new(...)
+	local v11 = v_u_9
+	local v12 = setmetatable(v10, v11)
+	v12:_Init()
+	return v12
+end
+function v_u_9.PlayClient(p_u_13, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_8, (copy) v_u_5, (copy) v_u_2, (copy) v_u_6, (copy) v_u_7, (copy) v_u_4
+	v_u_3.PlayClient(p_u_13, ...)
+	local v_u_14 = p_u_13._is_humanoid and p_u_13._subject.RootPart or p_u_13._subject
+	local v_u_15 = CFrame.Angles(0, math.random() * 3.141592653589793 * 2, 0)
+	local v_u_16 = script.Model:Clone()
+	v_u_16.Parent = workspace
+	local v17 = p_u_13._destroy_these
+	table.insert(v17, v_u_16)
+	for v18 = 1, 10 do
+		v_u_16["Snowball" .. v18].Color = v_u_8[math.random(#v_u_8)]
+	end
+	for _, v19 in pairs(v_u_16.HumanoidRootPart.Attachment:GetChildren()) do
+		if not v19:IsA("ParticleEmitter") then
+			continue
+		end
+		v_u_5:ScaleParticleEmitter(v19, 1.5)
+	end
+	local v20 = v_u_2.RenderStepped:Connect(function()
+		-- upvalues: (copy) v_u_16, (copy) v_u_14, (copy) v_u_15
+		v_u_16:PivotTo(CFrame.new(v_u_14.Position) * v_u_15)
+	end)
+	local v21 = p_u_13._connections
+	table.insert(v21, v20)
+	local v22 = v_u_16.AnimationController.LoadAnimation
+	local v23 = v_u_16.AnimationController
+	local v24 = v_u_16.Animation
+	local v25, v26 = pcall(v22, v23, v24)
+	if v25 then
+		v26:Play(0)
+		v26:AdjustSpeed(1)
+		p_u_13:_InternalThread(task.spawn, function()
+			-- upvalues: (ref) v_u_6, (copy) v_u_16, (ref) v_u_5, (copy) p_u_13, (ref) v_u_7
+			local v27 = 0.08333333333333333
+			for v28, v29 in pairs(v_u_6) do
+				v27 = v27 + wait((v29 - 1 * v28) / 60 / 1 - v27)
+				local v30 = v_u_16.HumanoidRootPart.Attachment
+				local v31 = math.random() - 0.5
+				local v32 = math.random() - 0.5
+				local v33 = math.random() - 0.5
+				v30.Position = Vector3.new(v31, v32, v33) * 5
+				v_u_5:PlayParticles(v_u_16.HumanoidRootPart.Attachment)
+				p_u_13:CreateSound(v_u_7[math.random(#v_u_7)], 0.4 + 0.4 * (v28 / #v_u_6), 0.9 + 0.2 * math.random(), nil, true, 5)
+			end
+		end)
+		if v26.IsPlaying then
+			v26.Stopped:Wait()
+		end
+	end
+	for _, v34 in pairs(v_u_16:GetDescendants()) do
+		if not v34:IsA("BasePart") then
+			continue
+		end
+		v34.Transparency = 1
+	end
+	v_u_4:AddItem(v_u_16, 3)
+	v20:Disconnect()
+end
+function v_u_9._Init(_) -- name: _Init end
+return v_u_9

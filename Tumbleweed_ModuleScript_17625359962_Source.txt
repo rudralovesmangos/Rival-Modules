@@ -1,0 +1,71 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+require(v1.Modules.BetterDebris)
+local v_u_3 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_4 = setmetatable({}, v_u_3)
+v_u_4.__index = v_u_4
+function v_u_4.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	local v5 = v_u_3.new(...)
+	local v6 = v_u_4
+	local v7 = setmetatable(v5, v6)
+	v7:_Init()
+	return v7
+end
+function v_u_4.PlayClient(p_u_8, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_2
+	v_u_3.PlayClient(p_u_8, ...)
+	local v_u_9 = p_u_8._is_humanoid and p_u_8._subject.RootPart or p_u_8._subject
+	p_u_8:CreateSound("rbxassetid://125154957015218", 0.5, 0.975 + 0.05 * math.random(), nil, true, 20)
+	local function v34(p10) -- name: spawn_tumbleweed
+		-- upvalues: (copy) p_u_8, (copy) v_u_9, (ref) v_u_2
+		local v11 = script.Tumbleweed:Clone()
+		v11.PrimaryPart = v11.Primary
+		v11.Parent = workspace
+		local v12 = p_u_8._destroy_these
+		table.insert(v12, v11)
+		local v13 = p10 + Vector3.new(0, 1, 0) * v11.PrimaryPart.Size.Y / 2
+		local v14 = CFrame.new(v13 * Vector3.new(1, 0, 1), v_u_9.Position * Vector3.new(1, 0, 1)).RightVector
+		local v15 = math.random() - 0.5
+		local v16 = v14 * math.sign(v15)
+		local v17 = v13 - v16 * 20 / 2
+		local v18 = v13 + v16 * 20 / 2
+		local v19 = CFrame.identity
+		local v20 = Random.new():NextUnitVector() * 0.08726646259971647 * 60
+		local v21 = tick()
+		local v22 = tick() + 3
+		while not p_u_8._destroyed and tick() < v22 do
+			local v23 = (tick() - v21) / 3
+			local v24 = math.clamp(v23, 0, 1)
+			local v25 = 12.566370614359172 * v24
+			local v26 = math.sin(v25)
+			local v27 = math.abs(v26)
+			local v28 = v17:Lerp(v18, v24) + Vector3.new(0, 1, 0) * v27 * 3
+			local v29 = 3.141592653589793 * (v24 - 0.5)
+			local v30 = math.sin(v29) ^ 10
+			local v31 = math.abs(v30)
+			v11:PivotTo(CFrame.new(v28) * v19)
+			for _, v32 in pairs(v11:GetChildren()) do
+				if not v32:IsA("BasePart") then
+					continue
+				end
+				v32.LocalTransparencyModifier = v31
+			end
+			local v33 = v_u_2.RenderStepped:Wait()
+			v19 = v19 * CFrame.Angles(v20.X * v33, v20.Y * v33, v20.Z * v33)
+		end
+		v11:Destroy()
+	end
+	for _ = 1, 15 do
+		local v35 = math.random() * 3.141592653589793 * 2
+		local v36 = p_u_8:_GetGroundPosition(v_u_9.Position)
+		local v37 = math.cos(v35)
+		local v38 = math.sin(v35)
+		local v39 = v36 + Vector3.new(v37, 0, v38) * (0.25 + 3 * math.random())
+		p_u_8:_InternalThread(task.spawn, v34, v39)
+		wait(0.25)
+	end
+	wait(3)
+end
+function v_u_4._Init(_) -- name: _Init end
+return v_u_4

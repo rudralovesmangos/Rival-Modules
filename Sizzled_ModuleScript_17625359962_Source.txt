@@ -1,0 +1,53 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_4 = require(v1.Modules.Spring)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayClient(p_u_9, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_4, (copy) v_u_2
+	v_u_3.PlayClient(p_u_9, ...)
+	local v_u_10 = p_u_9._is_humanoid and p_u_9._subject.RootPart or p_u_9._subject
+	local v_u_11 = script.Model:Clone()
+	v_u_11.Parent = p_u_9._subject
+	local v12 = p_u_9._destroy_these
+	table.insert(v12, v_u_11)
+	local v_u_13 = p_u_9:_GetObjects(true)
+	local v_u_14 = v_u_4.new(v_u_10.Position, 1, 2)
+	local v_u_15 = {}
+	local v_u_16 = tick()
+	local v17 = p_u_9._connections
+	local v18 = v_u_2.RenderStepped
+	table.insert(v17, v18:Connect(function()
+		-- upvalues: (copy) v_u_14, (copy) p_u_9, (copy) v_u_10, (copy) v_u_13, (copy) v_u_11, (copy) v_u_16, (copy) v_u_15
+		v_u_14.Target = p_u_9:_GetGroundPosition(v_u_10.Position, v_u_13) + Vector3.new(0, 0.01, 0)
+		v_u_11:PivotTo(CFrame.new(v_u_14.Value.X, v_u_14.Target.Y, v_u_14.Value.Z))
+		local v19 = (tick() - v_u_16) / 4
+		local v20 = math.clamp(v19, 0, 1)
+		local v21 = v20 * 2
+		local v22 = math.clamp(v21, 0, 1)
+		local v23 = v20 * 2 - 1
+		local v24 = math.clamp(v23, 0, 1)
+		for _, v25 in pairs(p_u_9:_GetObjects(true)) do
+			if not v25:IsA("BasePart") then
+				continue
+			end
+			v_u_15[v25] = v_u_15[v25] or v25.Color
+			v25.Material = Enum.Material.Glass
+			v25.MaterialVariant = ""
+			v25.Color = v_u_15[v25]:Lerp(Color3.fromRGB(143, 76, 42), v22):Lerp(Color3.fromRGB(61, 32, 18), v24)
+		end
+	end))
+	p_u_9:CreateSound("rbxassetid://120630457366669", 1, 1 + 0.1 * math.random(), nil, true, 10)
+	p_u_9:CreateSound("rbxassetid://126523239993274", 0.75, 1 + 0.1 * math.random(), nil, true, 10)
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

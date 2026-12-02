@@ -1,0 +1,88 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.BetterDebris)
+local v_u_4 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = setmetatable({}, v_u_4)
+v_u_6.__index = v_u_6
+function v_u_6.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_6
+	local v7 = v_u_4.new(...)
+	local v8 = v_u_6
+	local v9 = setmetatable(v7, v8)
+	v9:_Init()
+	return v9
+end
+function v_u_6.PlayServer(p10) -- name: PlayServer
+	-- upvalues: (copy) v_u_3
+	if p10._is_humanoid then
+		local v11 = p10._subject.RootPart
+		for _, v12 in pairs(p10:_GetObjects(true)) do
+			if not v12:IsA("BasePart") or v12 == v11 then
+				continue
+			end
+			v12.CollisionGroup = "Noclip"
+		end
+		local v13 = Instance.new("BodyGyro")
+		v13.CFrame = CFrame.new(Vector3.new(0, 0, 0), v11.CFrame.LookVector * Vector3.new(1, 0, 1))
+		v13.MaxTorque = Vector3.new(100000, 100000, 100000)
+		v13.Parent = v11
+		local v14 = p10._destroy_these
+		table.insert(v14, v13)
+		v_u_3:AddItem(v13, 2.85)
+		local v15 = Instance.new("BodyVelocity")
+		v15.MaxForce = Vector3.new(100000, 100000, 100000)
+		v15.Velocity = Vector3.new(0, 0, 0)
+		v15.Parent = v11
+		local v16 = p10._destroy_these
+		table.insert(v16, v13)
+		v_u_3:AddItem(v13, 2.85)
+		local v17 = Instance.new("Animation")
+		v17.AnimationId = "rbxassetid://96799926007713"
+		local v18 = p10._subject.LoadAnimation
+		local v19 = p10._subject
+		local v20, v21 = pcall(v18, v19, v17)
+		if v20 then
+			v21:Play(0)
+		end
+		wait(2.8)
+		p10:_Ragdoll()
+		p10:_AnchorModel()
+	end
+end
+function v_u_6.PlayClient(p_u_22) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_2, (copy) v_u_5
+	if p_u_22._is_humanoid then
+		local v23 = Instance.new("Animation")
+		v23.AnimationId = "rbxassetid://96799926007713"
+		local v_u_24 = script.Model:Clone()
+		v_u_24.PrimaryPart = v_u_24.HumanoidRootPart
+		v_u_24.Parent = workspace
+		local v25 = p_u_22._destroy_these
+		table.insert(v25, v_u_24)
+		v_u_3:AddItem(v_u_24, 2.85)
+		local v26 = p_u_22._connections
+		local v27 = v_u_2.RenderStepped
+		table.insert(v26, v27:Connect(function()
+			-- upvalues: (copy) v_u_24, (copy) p_u_22
+			v_u_24:PivotTo(p_u_22._subject.RootPart.CFrame)
+		end))
+		for _, v28 in pairs(v_u_24:GetDescendants()) do
+			if not v28:IsA("BasePart") then
+				continue
+			end
+			v28.CollisionGroup = "Noclip"
+		end
+		local v29 = v_u_24.AnimationController.LoadAnimation
+		local v30 = v_u_24.AnimationController
+		local v31, v32 = pcall(v29, v30, v23)
+		if v31 then
+			v32:Play(0)
+		end
+		wait(2)
+		p_u_22:CreateSound("rbxassetid://83406711884881", 1, 1 + 0.1 * math.random(), nil, true, 5)
+		v_u_5:PlayParticles(v_u_24.Hole)
+	end
+end
+function v_u_6._Init(_) -- name: _Init end
+return v_u_6
