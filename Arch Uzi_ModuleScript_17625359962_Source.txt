@@ -1,0 +1,49 @@
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.ViewModelParticlesLogic)
+local v_u_3 = require(v1.LocalPlayer.PlayerScripts.Modules.ViewModels.Uzi)
+local v_u_4 = ColorSequence.new(Color3.fromRGB(8, 255, 152))
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5, (copy) v_u_2
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8._particles_logic = v_u_2.new(v8)
+	v8._is_empty = nil
+	v8:_Init()
+	return v8
+end
+function v_u_5.GetFriendlyTracerColor(_) -- name: GetFriendlyTracerColor
+	-- upvalues: (copy) v_u_4
+	return v_u_4
+end
+function v_u_5._UpdateDefaultAnimationsFromAmmo(p9) -- name: _UpdateDefaultAnimationsFromAmmo
+	local v10 = p9.ClientItem:Get("Ammo")
+	p9.ClientItem:Get("AmmoReserve")
+	local v11 = v10 <= 0
+	if v11 ~= p9._is_empty then
+		p9._is_empty = v11
+		local v12 = p9._is_empty and "Empty" or ""
+		p9:ChangeEquipAnimation("Equip" .. v12)
+		p9:ChangeIdleAnimation("Idle" .. v12)
+		p9:ChangeSprintAnimation("Sprint" .. v12)
+		p9:ChangeInspectAnimation("Inspect" .. v12)
+	end
+end
+function v_u_5._Init(p_u_13) -- name: _Init
+	p_u_13.Equipped:Connect(function(p14)
+		-- upvalues: (copy) p_u_13
+		p_u_13._particles_logic:PlayEffect(0, p14 and 0 or 0.7)
+	end)
+	p_u_13.ClientItem:GetDataChangedSignal("AmmoReserve"):Connect(function()
+		-- upvalues: (copy) p_u_13
+		p_u_13:_UpdateDefaultAnimationsFromAmmo()
+	end)
+	p_u_13.ClientItem:GetDataChangedSignal("Ammo"):Connect(function()
+		-- upvalues: (copy) p_u_13
+		p_u_13:_UpdateDefaultAnimationsFromAmmo()
+	end)
+	p_u_13:_UpdateDefaultAnimationsFromAmmo()
+end
+return v_u_5

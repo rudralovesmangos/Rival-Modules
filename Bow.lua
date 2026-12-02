@@ -1,21 +1,18 @@
 local v1 = game:GetService("Players")
-local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules:WaitForChild("ClientReplicatedClasses"):WaitForChild("ClientFighter"):WaitForChild("ClientItem"):WaitForChild("ItemInterface"))
-local v_u_3 = require(script:WaitForChild("Charge"))
-local v_u_4 = setmetatable({}, v_u_2)
-v_u_4.__index = v_u_4
-function v_u_4.new(...) -- name: new
-	-- upvalues: (copy) v_u_2, (copy) v_u_4, (copy) v_u_3
-	local v5 = v_u_2.new(...)
-	local v6 = v_u_4
-	local v7 = setmetatable(v5, v6)
-	v7.Charge = v_u_3.new(v7)
-	v7:_Init()
-	return v7
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.ViewModels.BaseBow)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
 end
-function v_u_4.Destroy(p8) -- name: Destroy
-	-- upvalues: (copy) v_u_2
-	p8.Charge:Destroy()
-	v_u_2.Destroy(p8)
+function v_u_3._Init(p7) -- name: _Init
+	p7:_RegisterAmmoVisual(p7.ItemModel:WaitForChild("Arrow"):WaitForChild("Feather"))
+	p7:_RegisterAmmoVisual(p7.ItemModel:WaitForChild("Arrow"):WaitForChild("Stick"))
+	p7:_RegisterAmmoVisual(p7.ItemModel:WaitForChild("Arrow"):WaitForChild("Tip"))
 end
-function v_u_4._Init(_) -- name: _Init end
-return v_u_4
+return v_u_3

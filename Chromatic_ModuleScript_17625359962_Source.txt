@@ -1,0 +1,67 @@
+game:GetService("TweenService")
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6._gradient1 = {}
+	v6._gradient2 = {}
+	v6._solid = {}
+	v6._vfx = {}
+	v6:_Init()
+	return v6
+end
+function v_u_3.Update(p7, _) -- name: Update
+	local v8 = workspace:GetServerTimeNow() / 2
+	local v9 = v8 / 4
+	local v10 = (v9 - 0.1) % 1
+	local v11 = (v9 + 0.1) % 1
+	for _, v12 in pairs(p7._gradient1) do
+		v12.OffsetStudsU = v8 % v12.StudsPerTileU
+	end
+	for _, v13 in pairs(p7._gradient2) do
+		v13.OffsetStudsU = -(v8 % v13.StudsPerTileU)
+	end
+	for _, v14 in pairs(p7._solid) do
+		local v15 = Color3.fromHSV((v9 + v14:GetAttribute("Offset")) % 1, 1, 1)
+		v14.Color3 = Color3.fromRGB(v15.R * 255 * 1.5686274509803921, v15.G * 255 * 1.5686274509803921, v15.B * 255 * 1.5686274509803921)
+	end
+	for _, v16 in pairs(p7._vfx) do
+		v16.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromHSV(v10, 1, 1)), ColorSequenceKeypoint.new(1, Color3.fromHSV(v11, 1, 1)) })
+	end
+end
+function v_u_3._GetOffset(_, p17) -- name: _GetOffset
+	local v18 = p17.Parent.Size
+	return (Vector3.FromNormalId(p17.Face) * v18).Magnitude / 4 / 2
+end
+function v_u_3._Setup(p19) -- name: _Setup
+	for _, v20 in pairs(p19.ExtraObjects) do
+		if v20.Name == "Gradient1" then
+			local v21 = p19._gradient1
+			table.insert(v21, v20)
+		elseif v20.Name == "Gradient2" then
+			local v22 = p19._gradient2
+			table.insert(v22, v20)
+		else
+			if v20.Name ~= "SolidBack" and v20.Name ~= "SolidFront" then
+				continue
+			end
+			v20:SetAttribute("Offset", p19:_GetOffset(v20))
+			local v23 = p19._solid
+			table.insert(v23, v20)
+		end
+	end
+	if p19.Object:IsA("ParticleEmitter") or (p19.Object:IsA("Beam") or p19.Object:IsA("Trail")) then
+		local v24 = p19._vfx
+		local v25 = p19.Object
+		table.insert(v24, v25)
+	end
+end
+function v_u_3._Init(p26) -- name: _Init
+	p26:_Setup()
+end
+return v_u_3

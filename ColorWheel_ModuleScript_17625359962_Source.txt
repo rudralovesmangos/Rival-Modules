@@ -1,0 +1,158 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v3 = game:GetService("Players")
+local v_u_4 = require(v1.Modules.CONSTANTS)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = require(v3.LocalPlayer.PlayerScripts.Modules.ColorPicker)
+local v_u_7 = require(v3.LocalPlayer.PlayerScripts.Modules.UILibrary)
+local v_u_8 = Color3.fromRGB(255, 255, 255)
+local v_u_9 = Color3.fromRGB(0, 0, 0)
+local v_u_10 = setmetatable({}, v_u_6)
+v_u_10.__index = v_u_10
+function v_u_10.new(...) -- name: new
+	-- upvalues: (copy) v_u_6, (copy) v_u_10
+	local v11 = v_u_6.new(...)
+	local v12 = v_u_10
+	local v13 = setmetatable(v11, v12)
+	v13.ColorWheelFrame = v13.Frame:WaitForChild("ColorWheel")
+	v13.Picture = v13.ColorWheelFrame:WaitForChild("Picture")
+	v13.PictureIcon = v13.Picture:WaitForChild("Icon")
+	v13.Cursor = v13.ColorWheelFrame:WaitForChild("Cursor")
+	v13.CursorImage = v13.Cursor:WaitForChild("ImageLabel")
+	v13.ValueSliderFrame = v13.Frame:WaitForChild("ValueSlider")
+	v13.ValueColor = v13.ValueSliderFrame:WaitForChild("Color")
+	v13.Slider = v13.ValueSliderFrame:WaitForChild("Slider")
+	v13._color_picker_connection = nil
+	v13._ignore_next_cursor_and_slider_update = false
+	v13:_Init()
+	return v13
+end
+function v_u_10.Destroy(p14) -- name: Destroy
+	-- upvalues: (copy) v_u_6
+	p14:_ClearConnections()
+	v_u_6.Destroy(p14)
+end
+function v_u_10._ClearConnections(p15) -- name: _ClearConnections
+	if p15._color_picker_connection then
+		p15._color_picker_connection:Disconnect()
+		p15._color_picker_connection = nil
+	end
+end
+function v_u_10._UpdateValueColor(p16) -- name: _UpdateValueColor
+	-- upvalues: (copy) v_u_5, (copy) v_u_8, (copy) v_u_9
+	local v17, v18, v19 = v_u_5:Color3FromHex(p16.Value):ToHSV()
+	local v20 = Color3.fromHSV(v17, v18, 1)
+	p16.ValueColor.BackgroundColor3 = v20
+	p16.PictureIcon.ImageColor3 = Color3.new(v19, v19, v19)
+	local v21 = p16.CursorImage
+	local v22
+	if v19 < 0.35 then
+		v22 = v_u_8
+	else
+		v22 = v_u_9
+	end
+	v21.ImageColor3 = v22
+end
+function v_u_10._UpdateFromCursorAndSlider(p23) -- name: _UpdateFromCursorAndSlider
+	-- upvalues: (copy) v_u_5
+	local v24 = p23.Cursor.AbsolutePosition + p23.Cursor.AbsoluteSize / 2 - (p23.Picture.AbsolutePosition + p23.Picture.AbsoluteSize / 2)
+	local v25 = v24.Magnitude / (p23.Picture.AbsoluteSize.Y / 2)
+	local v26 = v24.Y / v24.X
+	local v27 = math.atan(v26) + (v24.X < 0 and 3.141592653589793 or 0)
+	local v28 = v27 ~= v27 and 0 or (v27 + 1.5707963267948966) / 6.283185307179586
+	local v29 = math.clamp(v28, 0, 1)
+	local v30 = math.clamp(v25, 0, 1)
+	local v31 = 1 - p23.Slider.Position.Y.Scale
+	local v32 = math.clamp(v31, 0, 1)
+	p23:SetColor(v_u_5:HexFromColor3((Color3.fromHSV(v29, v30, v32))), true)
+end
+function v_u_10._RepositionCursorAndSlider(p_u_33) -- name: _RepositionCursorAndSlider
+	-- upvalues: (copy) v_u_5
+	if p_u_33._ignore_next_cursor_and_slider_update then
+		task.defer(function()
+			-- upvalues: (copy) p_u_33
+			p_u_33._ignore_next_cursor_and_slider_update = false
+		end)
+	else
+		local v34 = v_u_5:Color3FromHex(p_u_33.Value)
+		local v35, v36, v37 = v34:ToHSV(v34)
+		local v38 = v35 * 6.283185307179586 - 1.5707963267948966
+		local v39 = v36 * (p_u_33.Picture.AbsoluteSize.Y / 2)
+		local v40 = math.cos(v38) * v39 / p_u_33.Picture.AbsoluteSize.X
+		local v41 = math.sin(v38) * v39 / p_u_33.Picture.AbsoluteSize.Y
+		p_u_33.Slider.Position = UDim2.new(0.5, 0, 1 - v37, 0)
+		p_u_33.Cursor.Position = UDim2.new(0.5 + v40, 0, 0.5 + v41, 0)
+	end
+end
+function v_u_10._Setup(p_u_42) -- name: _Setup
+	-- upvalues: (copy) v_u_4, (copy) v_u_2, (copy) v_u_7
+	p_u_42.Cursor.Visible = true
+	p_u_42.Slider.Visible = true
+	if v_u_4.DEVICE ~= "Console" then
+		p_u_42.ColorWheelFrame.InputBegan:Connect(function(p43)
+			-- upvalues: (copy) p_u_42, (ref) v_u_2, (ref) v_u_7
+			if p43.UserInputType == Enum.UserInputType.MouseButton1 or p43.UserInputType == Enum.UserInputType.Touch then
+				p_u_42:_ClearConnections()
+				p_u_42._color_picker_connection = v_u_2.RenderStepped:Connect(function()
+					-- upvalues: (ref) v_u_7, (ref) p_u_42
+					local v44 = v_u_7:GetMouseLocation() - (p_u_42.Picture.AbsolutePosition + p_u_42.Picture.AbsoluteSize / 2)
+					local v45 = v44.Magnitude
+					local v46 = p_u_42.Picture.AbsoluteSize.Y / 2
+					local v47 = math.clamp(v45, 0, v46)
+					local v48 = v44.Y / v44.X
+					local v49 = math.atan(v48) + (v44.X < 0 and 3.141592653589793 or 0)
+					local v50 = math.cos(v49) * v47 / p_u_42.Picture.AbsoluteSize.X
+					local v51 = math.sin(v49) * v47 / p_u_42.Picture.AbsoluteSize.Y
+					p_u_42._ignore_next_cursor_and_slider_update = true
+					p_u_42.Cursor.Position = UDim2.new(0.5 + v50, 0, 0.5 + v51, 0)
+					p_u_42.Cursor.Visible = true
+					p_u_42:_UpdateFromCursorAndSlider()
+				end)
+			end
+		end)
+		p_u_42.ColorWheelFrame.InputEnded:Connect(function(p52)
+			-- upvalues: (copy) p_u_42
+			if p52.UserInputType == Enum.UserInputType.MouseButton1 or p52.UserInputType == Enum.UserInputType.Touch then
+				p_u_42:_ClearConnections()
+				p_u_42:SetColor(p_u_42.Value)
+			end
+		end)
+		p_u_42.ValueSliderFrame.InputBegan:Connect(function(p53)
+			-- upvalues: (copy) p_u_42, (ref) v_u_2, (ref) v_u_7
+			if p53.UserInputType == Enum.UserInputType.MouseButton1 or p53.UserInputType == Enum.UserInputType.Touch then
+				p_u_42:_ClearConnections()
+				p_u_42._color_picker_connection = v_u_2.RenderStepped:Connect(function()
+					-- upvalues: (ref) v_u_7, (ref) p_u_42
+					local v54 = (v_u_7:GetMouseLocation().Y - p_u_42.ValueSliderFrame.AbsolutePosition.Y) / p_u_42.ValueSliderFrame.AbsoluteSize.Y
+					local v55 = math.clamp(v54, 0, 1)
+					p_u_42._ignore_next_cursor_and_slider_update = true
+					p_u_42.Slider.Position = UDim2.new(0.5, 0, v55, 0)
+					p_u_42.Slider.Visible = true
+					p_u_42:_UpdateFromCursorAndSlider()
+				end)
+			end
+		end)
+		p_u_42.ValueSliderFrame.InputEnded:Connect(function(p56)
+			-- upvalues: (copy) p_u_42
+			if p56.UserInputType == Enum.UserInputType.MouseButton1 or p56.UserInputType == Enum.UserInputType.Touch then
+				p_u_42:_ClearConnections()
+				p_u_42:SetColor(p_u_42.Value)
+			end
+		end)
+	end
+end
+function v_u_10._Init(p_u_57) -- name: _Init
+	p_u_57.Updated:Connect(function()
+		-- upvalues: (copy) p_u_57
+		p_u_57:_UpdateValueColor()
+		p_u_57:_RepositionCursorAndSlider()
+	end)
+	p_u_57.Changed:Connect(function()
+		-- upvalues: (copy) p_u_57
+		p_u_57:_UpdateValueColor()
+		p_u_57:_RepositionCursorAndSlider()
+	end)
+	p_u_57:_Setup()
+	p_u_57:_RepositionCursorAndSlider()
+end
+return v_u_10

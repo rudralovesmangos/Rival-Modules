@@ -1,0 +1,133 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.Utility)
+local v_u_4 = require(v2.LocalPlayer.PlayerScripts.Modules.RewardSlot)
+local v_u_5 = v2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("ContractMilestoneSlot")
+local v_u_6 = v2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("ContractSlot")
+local v_u_7 = UDim2.new(0.05, 0, 0.75, 0)
+local v_u_8 = {}
+v_u_8.__index = v_u_8
+function v_u_8.new(_, _) -- name: new
+	-- upvalues: (copy) v_u_8, (copy) v_u_6
+	local v9 = v_u_8
+	local v10 = setmetatable({}, v9)
+	v10.Frame = v_u_6:Clone()
+	v10._num_milestones = 0
+	v10._progress = 0
+	v10._scale = 1
+	v10._milestones = {}
+	v10._default_tostring_function = nil
+	v10._requires_previous_milestone_completed = true
+	v10._contract_icon_image = nil
+	v10._contract_icon_size = nil
+	v10:_Init()
+	return v10
+end
+function v_u_8.SetImage(p11, p12, p13) -- name: SetImage
+	p11.Frame.Container.Title.Left.Image = p12
+	p11.Frame.Container.Title.Left.Size = p13 or p11.Frame.Container.Title.Left.Size
+end
+function v_u_8.SetContractImage(p14, p15, p16) -- name: SetContractImage
+	p14._contract_icon_image = p15
+	p14._contract_icon_size = p16
+	p14:_Update()
+end
+function v_u_8.SetTitle(p17, p18) -- name: SetTitle
+	p17.Frame.Container.Title.Text = p18
+end
+function v_u_8.SetDescription(p19, p20, p21) -- name: SetDescription
+	p19.Frame.Container.Description.Text = p20
+	p19.Frame.Container.Description.Size = UDim2.new(0.9, 0, 0.025 * (p21 or 1), 0)
+	p19:_Update()
+end
+function v_u_8.SetScale(p22, p23) -- name: SetScale
+	p22._scale = p23
+	p22:_Update()
+end
+function v_u_8.SetProgress(p24, p25) -- name: SetProgress
+	p24._progress = p25
+	p24:_Update()
+end
+function v_u_8.SetRequiresPreviousMilestoneCompleted(p26, p27) -- name: SetRequiresPreviousMilestoneCompleted
+	p26._requires_previous_milestone_completed = p27
+	p26:_Update()
+end
+function v_u_8.AddMilestone(p28, p29, p30, p31) -- name: AddMilestone
+	-- upvalues: (copy) v_u_5, (copy) v_u_4
+	p28._num_milestones = p28._num_milestones + 1
+	local v32 = v_u_5:Clone()
+	v32.LayoutOrder = p28._num_milestones
+	v32.ZIndex = p28._num_milestones
+	v32.Goal.Visible = v32.Contract.Visible
+	v32.Parent = p28.Frame.Container.Milestones
+	local v33 = p28._milestones
+	local v34 = {
+		v32,
+		p29,
+		p30,
+		p31 or p28._default_tostring_function
+	}
+	table.insert(v33, v34)
+	if p30 then
+		v_u_4.new(p30).Frame.Parent = v32.Reward
+	end
+	p28:_Update()
+end
+function v_u_8.Destroy(p35) -- name: Destroy
+	p35.Frame:Destroy()
+end
+function v_u_8._Update(p36) -- name: _Update
+	-- upvalues: (copy) v_u_7
+	p36.Frame.Container.Milestones.Position = UDim2.new(0, 0, 0.1 + (p36.Frame.Container.Description.Text == "" and 0 or (0.01 + p36.Frame.Container.Description.Size.Y.Scale or 0)), 0)
+	p36.Frame.Container.Size = UDim2.new(1, 0, 1 * p36._scale, 0)
+	p36.Frame.Size = UDim2.new(1, 0, (p36.Frame.Container.Milestones.Position.Y.Scale + 0.075 * p36._num_milestones + 0.025) * p36._scale, 0)
+	local v37 = true
+	for _, v38 in pairs(p36._milestones) do
+		local v39, v40, _, v41 = table.unpack(v38)
+		local v42 = p36._requires_previous_milestone_completed
+		if v42 then
+			v42 = not v37
+		end
+		v37 = v40 <= p36._progress
+		v39.Contract.Image = p36._contract_icon_image or "rbxassetid://17619445009"
+		v39.Contract.Size = p36._contract_icon_size or v_u_7
+		v39.Progress.Bar.Visible = not v42
+		v39.Locked.Visible = v42
+		v39.Completed.Visible = not v42 and v37
+		local v43 = v39.Contract
+		local v44 = not v42
+		if v44 then
+			v44 = not v37
+		end
+		v43.Visible = v44
+		local v45 = v39.Progress.Bar
+		local v46 = UDim2.new
+		local v47 = p36._progress / v40
+		v45.Size = v46(math.clamp(v47, 0, 1), 0, 1, 2)
+		v39.Progress.Bar.BackgroundColor3 = v37 and Color3.fromRGB(100, 255, 50) or Color3.fromRGB(0, 190, 255)
+		local v48 = v39.Goal
+		local v49 = not v42
+		if v49 then
+			v49 = not v37
+		end
+		v48.Visible = v49
+		v39.Goal.Text = v41(p36._progress) .. " / " .. v41(v40)
+	end
+end
+function v_u_8._Setup(p50) -- name: _Setup
+	-- upvalues: (copy) v_u_3
+	function p50._default_tostring_function(...)
+		-- upvalues: (ref) v_u_3
+		return v_u_3:PrettyNumber(...)
+	end
+end
+function v_u_8._Init(p51) -- name: _Init
+	p51:_Setup()
+	p51:SetImage("")
+	p51:SetTitle("")
+	p51:SetDescription("")
+	p51:SetScale(1)
+	p51:SetProgress(0)
+	p51:SetRequiresPreviousMilestoneCompleted(true)
+end
+return v_u_8

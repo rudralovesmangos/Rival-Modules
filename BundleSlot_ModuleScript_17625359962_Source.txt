@@ -1,0 +1,353 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.MonetizationLibrary)
+local v_u_5 = require(v1.Modules.CurrencyLibrary)
+local v_u_6 = require(v1.Modules.CosmeticLibrary)
+local v_u_7 = require(v1.Modules.SeasonLibrary)
+local v_u_8 = require(v1.Modules.EventLibrary)
+local v_u_9 = require(v1.Modules.ServerOsTime)
+local v_u_10 = require(v1.Modules.ShopLibrary)
+local v_u_11 = require(v1.Modules.Utility)
+local v_u_12 = require(v1.Modules.Signal)
+local v_u_13 = require(v2.LocalPlayer.PlayerScripts.Controllers.MonetizationController)
+local v_u_14 = require(v2.LocalPlayer.PlayerScripts.Controllers.ComplianceController)
+local v_u_15 = require(v2.LocalPlayer.PlayerScripts.Controllers.PlayerDataController)
+local v_u_16 = require(v2.LocalPlayer.PlayerScripts.Controllers.ControlsController)
+local v_u_17 = require(v2.LocalPlayer.PlayerScripts.Modules.UserInterface.Spotlight)
+local v_u_18 = require(v2.LocalPlayer.PlayerScripts.Modules.ButtonEffect)
+local v_u_19 = require(v2.LocalPlayer.PlayerScripts.Modules.RewardSlot)
+local v_u_20 = v2.LocalPlayer.PlayerScripts.UserInterface.Bundles
+local v_u_21 = {}
+v_u_21.__index = v_u_21
+function v_u_21.new(p22) -- name: new
+	-- upvalues: (copy) v_u_21, (copy) v_u_12, (copy) v_u_4, (copy) v_u_20
+	local v23 = v_u_21
+	local v24 = setmetatable({}, v23)
+	v24.Tapped = v_u_12.new()
+	v24.AvailabilityChanged = v_u_12.new()
+	v24.OwnedChanged = v_u_12.new()
+	v24.Name = p22
+	v24.Info = v_u_4.Bundles[v24.Name]
+	v24.Frame = v_u_20[p22]:Clone()
+	v24._connections = {}
+	v24._is_currency_bundle = v24.Info.Type == "Currency"
+	v24._is_gamepass_bundle = v24.Info.Type == "Gamepass"
+	v24._is_purchaseable_callback = nil
+	v24._is_spotlighting_inputs_enabled = true
+	v24._is_always_spotlighted = false
+	v24._superstarterbundle_loop_hash = 0
+	v24._is_owned = false
+	v24._is_robux_button_hidden = false
+	v24:_Init()
+	return v24
+end
+function v_u_21.IsAvailableToPurchase(p25) -- name: IsAvailableToPurchase
+	-- upvalues: (copy) v_u_15
+	if p25._is_gamepass_bundle then
+		return not v_u_15:Get("GamepassBundlesClaimed")[p25.Info.GamepassName]
+	elseif p25.Name == "superstarter_bundle" then
+		return p25:_IsSuperStarterBundleAvailable()
+	elseif p25.Name == "deluxeseasonpass_bundle" then
+		return not p25:_IsDeluxeSeasonPassBundleOwned()
+	else
+		return p25.Name ~= "seasonpass_bundle" and true or not p25:_IsSeasonPassBundleOwned()
+	end
+end
+function v_u_21.IsAlreadyOwned(p26) -- name: IsAlreadyOwned
+	return p26._is_owned
+end
+function v_u_21.GetAssetIDForRobuxText(p27) -- name: GetAssetIDForRobuxText
+	-- upvalues: (copy) v_u_4
+	return p27._is_gamepass_bundle and v_u_4.Gamepasses[p27.Info.GamepassName].GamepassID or p27.Info.ProductID
+end
+function v_u_21.GetInfoTypeForRobuxText(p28) -- name: GetInfoTypeForRobuxText
+	return p28._is_gamepass_bundle and Enum.InfoType.GamePass or Enum.InfoType.Product
+end
+function v_u_21.SetParent(p29, p30) -- name: SetParent
+	p29.Frame.Parent = p30
+end
+function v_u_21.SetIsOwned(p31, p32) -- name: SetIsOwned
+	p31._is_owned = p32
+	p31.OwnedChanged:Fire()
+	p31:_UpdateOwned()
+end
+function v_u_21.SetAlwaysSpotlighted(p33, p34) -- name: SetAlwaysSpotlighted
+	p33._is_always_spotlighted = p34
+	p33:_SetSpotlightStatus(false)
+end
+function v_u_21.SetSpotlightingInputsEnabled(p35, p36) -- name: SetSpotlightingInputsEnabled
+	p35._is_spotlighting_inputs_enabled = p36
+	p35:_SetSpotlightStatus(false)
+end
+function v_u_21.HideRobuxButton(p37) -- name: HideRobuxButton
+	p37._is_robux_button_hidden = true
+	p37:_UpdateOwned()
+end
+function v_u_21.StartLoops(p_u_38) -- name: StartLoops
+	if p_u_38._update_superstarterbundle then
+		task.spawn(function()
+			-- upvalues: (copy) p_u_38
+			local v39 = p_u_38
+			v39._superstarterbundle_loop_hash = v39._superstarterbundle_loop_hash + 1
+			local v40 = p_u_38._superstarterbundle_loop_hash
+			while v40 == p_u_38._superstarterbundle_loop_hash do
+				p_u_38._update_superstarterbundle()
+				wait(1)
+			end
+		end)
+	end
+end
+function v_u_21.StopLoops(p41) -- name: StopLoops
+	p41._superstarterbundle_loop_hash = p41._superstarterbundle_loop_hash + 1
+end
+function v_u_21.PurchaseRequest(p42) -- name: PurchaseRequest
+	-- upvalues: (copy) v_u_13, (copy) v_u_4
+	if p42:IsAvailableToPurchase() then
+		if p42._is_gamepass_bundle then
+			v_u_13:PromptGamePassPurchase(v_u_4.Gamepasses[p42.Info.GamepassName].GamepassID)
+		else
+			v_u_13:PromptProductPurchase(p42.Info.ProductID)
+		end
+	else
+		return
+	end
+end
+function v_u_21.Destroy(p43) -- name: Destroy
+	for _, v44 in pairs(p43._connections) do
+		v44:Disconnect()
+	end
+	p43:StopLoops()
+	p43.Tapped:Destroy()
+	p43.AvailabilityChanged:Destroy()
+	p43.OwnedChanged:Destroy()
+	p43.Frame:Destroy()
+end
+function v_u_21._UpdateOwned(p45) -- name: _UpdateOwned
+	local v46 = p45.Frame.Container.Button
+	local v47 = not p45._is_robux_button_hidden
+	if v47 then
+		v47 = not p45._is_owned
+	end
+	v46.Visible = v47
+	if p45.Frame.Container:FindFirstChild("Claimed") then
+		local v48 = p45.Frame.Container.Claimed
+		local v49 = not p45._is_robux_button_hidden
+		if v49 then
+			v49 = p45._is_owned
+		end
+		v48.Visible = v49
+	end
+end
+function v_u_21._GetSuperStarterBundleTimeRemaining(_) -- name: _GetSuperStarterBundleTimeRemaining
+	-- upvalues: (copy) v_u_4, (copy) v_u_9, (copy) v_u_15
+	local v50 = v_u_4.SUPER_STARTER_BUNDLE_OFFER_DURATION - (v_u_9:GetRounded() - v_u_15:Get("SuperStarterBundleStartTime"))
+	return math.max(0, v50)
+end
+function v_u_21._IsSuperStarterBundleOwned(_) -- name: _IsSuperStarterBundleOwned
+	-- upvalues: (copy) v_u_15
+	return v_u_15:Get("SuperStarterBundlePurchased")
+end
+function v_u_21._IsSuperStarterBundleAvailable(p51) -- name: _IsSuperStarterBundleAvailable
+	local v52
+	if p51:_GetSuperStarterBundleTimeRemaining() > 0 then
+		v52 = not p51:_IsSuperStarterBundleOwned()
+	else
+		v52 = false
+	end
+	return v52
+end
+function v_u_21._IsSeasonPassBundleOwned(_) -- name: _IsSeasonPassBundleOwned
+	-- upvalues: (copy) v_u_15, (copy) v_u_7
+	local v53 = v_u_15:Get("Seasons")[v_u_7.CurrentSeason.Name]
+	if v53 then
+		v53 = v53.BattlePass
+	end
+	return (v53 and v53.MaxPassTrackNum or 0) >= 2
+end
+function v_u_21._IsDeluxeSeasonPassBundleOwned(_) -- name: _IsDeluxeSeasonPassBundleOwned
+	-- upvalues: (copy) v_u_15, (copy) v_u_7
+	local v54 = v_u_15:Get("Seasons")[v_u_7.CurrentSeason.Name]
+	if v54 then
+		v54 = v54.BattlePass
+	end
+	if v54 then
+		v54 = v54.SeasonPassBundleOwned
+	end
+	return v54
+end
+function v_u_21._SetSpotlightStatus(p55, p56) -- name: _SetSpotlightStatus
+	-- upvalues: (copy) v_u_17
+	if p55._is_spotlighting_inputs_enabled and p56 then
+		v_u_17:ChangeSubject(p55.Frame.Container.Background)
+	else
+		v_u_17:ChangeSubject(nil, p55.Frame.Container.Background)
+	end
+	if p56 or p55._is_always_spotlighted then
+		p55.Frame.Container.Icon.ImageColor3 = Color3.fromRGB(32, 32, 32)
+		p55.Frame.Container.Icon.ImageTransparency = 0.75
+		p55.Frame.Container.Rewards.Visible = true
+		p55.Frame.Container.Button.BubbleContainer.Visible = false
+	else
+		p55.Frame.Container.Icon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+		p55.Frame.Container.Icon.ImageTransparency = 0.25
+		p55.Frame.Container.Rewards.Visible = false
+		p55.Frame.Container.Button.BubbleContainer.Visible = true
+	end
+end
+function v_u_21._SetupStandardWeaponsBundle(p57) -- name: _SetupStandardWeaponsBundle
+	-- upvalues: (copy) v_u_4, (copy) v_u_10, (copy) v_u_19, (copy) v_u_16
+	for v58, v59 in pairs(v_u_4:GetStandardWeaponBundleWeapons()) do
+		local v60 = not v_u_10:IsWeaponReleased(v59)
+		local v61 = v_u_19.new({
+			["Name"] = v59
+		})
+		v61.Frame.LayoutOrder = -#v_u_10.OwnableWeaponsAlphabetized + v58 + (v60 and -999999999 or 0)
+		v61:SetInteractable(v_u_16.CurrentControls ~= "Touch")
+		v61:SetParent(p57.Frame.Container.Rewards)
+		if not v60 then
+			continue
+		end
+		v61:SetNameText("???")
+		v61:LockedImage()
+	end
+end
+function v_u_21._SetupCurrencyVisuals(p_u_62) -- name: _SetupCurrencyVisuals
+	-- upvalues: (copy) v_u_11, (copy) v_u_8, (copy) v_u_5
+	p_u_62.Frame.Container.Value.Text = "+ " .. v_u_11:PrettyNumber(p_u_62.Info.Rewards[1].Quantity)
+	p_u_62.Frame.Container.Rewards:GetPropertyChangedSignal("Visible"):Connect(function() -- name: update
+		-- upvalues: (copy) p_u_62
+		p_u_62.Frame.Container.Value.Visible = not p_u_62.Frame.Container.Rewards.Visible
+	end)
+	p_u_62.Frame.Container.Value.Visible = not p_u_62.Frame.Container.Rewards.Visible
+	local v63 = p_u_62.Name
+	if string.sub(v63, 1, 20) == "eventcurrencybundle_" then
+		local v64 = p_u_62.Name
+		local v65 = string.sub(v64, 21)
+		local v66 = tonumber(v65)
+		p_u_62.Frame.Container.Icon.Image = v_u_8.EVENT_DETAILS.BUNDLE_BACKGROUND_IMAGES[v66] or v_u_8.EVENT_DETAILS.BUNDLE_BACKGROUND_IMAGES[1]
+		p_u_62.Frame.Container.Background.ImageColor3 = v_u_5.Info.EventCurrency.Color
+	end
+end
+function v_u_21._SetupGamepassVisuals(p_u_67) -- name: _SetupGamepassVisuals
+	-- upvalues: (copy) v_u_15
+	local function v68() -- name: update
+		-- upvalues: (copy) p_u_67, (ref) v_u_15
+		p_u_67:SetIsOwned(v_u_15:Get("GamepassBundlesClaimed")[p_u_67.Info.GamepassName])
+		p_u_67.AvailabilityChanged:Fire()
+	end
+	local v69 = p_u_67._connections
+	local v70 = v_u_15:GetDataChangedSignal("GamepassBundlesClaimed")
+	table.insert(v69, v70:Connect(v68))
+	p_u_67:SetIsOwned(v_u_15:Get("GamepassBundlesClaimed")[p_u_67.Info.GamepassName])
+	p_u_67.AvailabilityChanged:Fire()
+end
+function v_u_21._SetupDeluxeSeasonPassBundle(p_u_71) -- name: _SetupDeluxeSeasonPassBundle
+	-- upvalues: (copy) v_u_15
+	local v72 = p_u_71._connections
+	local v73 = v_u_15:GetDataChangedSignal("Seasons")
+	table.insert(v72, v73:Connect(function() -- name: update
+		-- upvalues: (copy) p_u_71
+		p_u_71:SetIsOwned(p_u_71:_IsDeluxeSeasonPassBundleOwned())
+		p_u_71.AvailabilityChanged:Fire()
+	end))
+	p_u_71:SetIsOwned(p_u_71:_IsDeluxeSeasonPassBundleOwned())
+	p_u_71.AvailabilityChanged:Fire()
+end
+function v_u_21._SetupSeasonPassBundle(p_u_74) -- name: _SetupSeasonPassBundle
+	-- upvalues: (copy) v_u_15
+	local v75 = p_u_74._connections
+	local v76 = v_u_15:GetDataChangedSignal("Seasons")
+	table.insert(v75, v76:Connect(function() -- name: update
+		-- upvalues: (copy) p_u_74
+		p_u_74:SetIsOwned(p_u_74:_IsSeasonPassBundleOwned())
+		p_u_74.AvailabilityChanged:Fire()
+	end))
+	p_u_74:SetIsOwned(p_u_74:_IsSeasonPassBundleOwned())
+	p_u_74.AvailabilityChanged:Fire()
+end
+function v_u_21._SetupSuperStarterBundle(p_u_77) -- name: _SetupSuperStarterBundle
+	-- upvalues: (copy) v_u_11, (copy) v_u_15
+	function p_u_77._update_superstarterbundle()
+		-- upvalues: (copy) p_u_77, (ref) v_u_11
+		local v78 = p_u_77:_GetSuperStarterBundleTimeRemaining()
+		p_u_77.Frame.Container.Countdown.Title.Text = v78 <= 0 and "This offer is no longer available" or "Offer ends in " .. v_u_11:TimeFormat2(v78)
+		p_u_77:SetIsOwned(p_u_77:_IsSuperStarterBundleOwned())
+		p_u_77.AvailabilityChanged:Fire()
+	end
+	local v79 = p_u_77._connections
+	local v80 = v_u_15:GetDataChangedSignal("SuperStarterBundlePurchased")
+	local v81 = p_u_77._update_superstarterbundle
+	table.insert(v79, v80:Connect(v81))
+	p_u_77._update_superstarterbundle()
+	local function v82() -- name: update
+		-- upvalues: (copy) p_u_77
+		p_u_77.Frame.Container.Countdown.Background.Size = UDim2.new(1.125, p_u_77.Frame.Container.Countdown.Title.TextBounds.X, 1, 0)
+		p_u_77.Frame.Container.Countdown.Title.Icon.Position = UDim2.new(1, -p_u_77.Frame.Container.Countdown.Title.TextBounds.X, 0.5, 0)
+	end
+	p_u_77.Frame.Container.Countdown.Title:GetPropertyChangedSignal("TextBounds"):Connect(v82)
+	v82()
+	p_u_77:SetAlwaysSpotlighted(true)
+end
+function v_u_21._SetupRewards(p83) -- name: _SetupRewards
+	-- upvalues: (copy) v_u_6, (copy) v_u_14, (copy) v_u_3, (copy) v_u_19, (copy) v_u_16
+	for v84, v85 in pairs(p83.Info.Rewards) do
+		local v86 = v_u_6.Rewards[v85.Name]
+		if v86 and (v86.Type == "Lootbox" and (v_u_14:ArePaidRandomItemsRestricted() and not v_u_3.SHOW_LOOTBOX_CONTENTS_TO_RESTRICTED_PLAYERS)) then
+			continue
+		end
+		local v87 = v_u_19.new(v85)
+		v87.Frame.LayoutOrder = v84
+		v87:SetInteractable(v_u_16.CurrentControls ~= "Touch")
+		v87:SetParent(p83.Frame.Container.Rewards)
+	end
+end
+function v_u_21._Setup(p88) -- name: _Setup
+	-- upvalues: (copy) v_u_13
+	p88.Frame.Container.Title.Text = p88.Info.DisplayName
+	p88.Frame.Container.Button.BubbleContainer.Bubble.Title.RichText = true
+	p88.Frame.Container.Button.BubbleContainer.Bubble.Title.Text = p88.Info.BubbleText or ""
+	p88.Frame.Container.Button.BubbleContainer.Bubble.Visible = p88.Frame.Container.Button.BubbleContainer.Bubble.Title.Text ~= ""
+	v_u_13:SetRobuxText(p88.Frame.Container.Button.Title, p88:GetAssetIDForRobuxText(), p88:GetInfoTypeForRobuxText())
+	p88:_SetupRewards()
+	p88:_SetSpotlightStatus(false)
+	if p88._is_currency_bundle then
+		p88:_SetupCurrencyVisuals()
+	end
+	if p88._is_gamepass_bundle then
+		p88:_SetupGamepassVisuals()
+	end
+	if p88.Name == "standardweapons_bundle" then
+		p88:_SetupStandardWeaponsBundle()
+		return
+	elseif p88.Name == "deluxeseasonpass_bundle" then
+		p88:_SetupDeluxeSeasonPassBundle()
+		return
+	elseif p88.Name == "seasonpass_bundle" then
+		p88:_SetupSeasonPassBundle()
+	elseif p88.Name == "superstarter_bundle" then
+		p88:_SetupSuperStarterBundle()
+	end
+end
+function v_u_21._Init(p_u_89) -- name: _Init
+	-- upvalues: (copy) v_u_18
+	p_u_89.Frame.Container.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_89
+		p_u_89.Tapped:Fire()
+	end)
+	p_u_89.Frame.Container.MouseEnter:Connect(function()
+		-- upvalues: (copy) p_u_89
+		p_u_89:_SetSpotlightStatus(true)
+	end)
+	p_u_89.Frame.Container.MouseLeave:Connect(function()
+		-- upvalues: (copy) p_u_89
+		p_u_89:_SetSpotlightStatus(false)
+	end)
+	p_u_89:_Setup()
+	p_u_89:_UpdateOwned()
+	v_u_18:Add(p_u_89.Frame.Container, nil, {
+		["HoverRatio"] = 1.025,
+		["ReleaseRatio"] = 1.025
+	})
+end
+return v_u_21

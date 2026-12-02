@@ -1,0 +1,137 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.SeasonLibrary)
+local v_u_4 = require(v1.Modules.Spring)
+local v_u_5 = v2.LocalPlayer.PlayerScripts.Assets.Charms
+local v_u_6 = CFrame.Angles(0.7853981633974483, 0, 0)
+local v_u_7 = {
+	["X"] = Vector3.new(1, 0, 0),
+	["Y"] = Vector3.new(0, 1, 0),
+	["Z"] = Vector3.new(0, 0, 1)
+}
+local v_u_8 = { 6.283185307179586, -6.283185307179586 }
+local v_u_9 = {}
+v_u_9.__index = v_u_9
+function v_u_9.new(p10, p11, p12) -- name: new
+	-- upvalues: (copy) v_u_9, (copy) v_u_5, (copy) v_u_4
+	local v13 = v_u_9
+	local v14 = setmetatable({}, v13)
+	v14.ClientViewModel = p10
+	v14.EquippedData = p11
+	v14.Name = v14.EquippedData.Name
+	v14.Model = v_u_5[v14.Name]:Clone()
+	v14._original_scale = v14.Model:GetScale()
+	v14._charm_pivot_attachment = p12
+	v14._pivot_attachment = v14.Model:FindFirstChild("_pivot_attachment", true)
+	v14._pivot_charm_scale = v14._charm_pivot_attachment:GetAttribute("CharmScale") or 1
+	v14._orientation_spring = v_u_4.new(Vector3.new(0, 0, 0), 0.25, 10)
+	v14._no_physics = v14._charm_pivot_attachment:GetAttribute("NoPhysics")
+	v14._hide_until = 0
+	v14:_Init()
+	return v14
+end
+function v_u_9.SetParent(p15, p16) -- name: SetParent
+	p15.Model.Parent = p16
+end
+function v_u_9.ScaleTo(p17, p18) -- name: ScaleTo
+	p17.Model:ScaleTo(p17._original_scale * p17._pivot_charm_scale * p18)
+end
+function v_u_9.SetHidden(p19, p20) -- name: SetHidden
+	local v21 = p20 and 1 or 0
+	for _, v22 in pairs(p19.Model:GetDescendants()) do
+		if not (v22:IsA("BasePart") or (v22:IsA("Texture") or (v22:IsA("Beam") or (v22:IsA("ParticleEmitter") or (v22:IsA("Trail") or v22:IsA("Decal")))))) then
+			continue
+		end
+		v22.LocalTransparencyModifier = v21
+	end
+end
+function v_u_9.Update(p23, _, p24) -- name: Update
+	-- upvalues: (copy) v_u_6, (copy) v_u_7, (copy) v_u_8
+	if p24 or p23._no_physics then
+		p23.Model:PivotTo(p23._charm_pivot_attachment.WorldCFrame)
+	else
+		local v25 = p23._charm_pivot_attachment.WorldCFrame.LookVector.X
+		local v26 = p23._charm_pivot_attachment.WorldCFrame.LookVector.Z
+		local v27 = Vector3.new(v25, -1, v26)
+		local v28 = CFrame.new(Vector3.new(0, 0, 0), v27) * v_u_6 * (p23.ClientViewModel and CFrame.Angles(0, 0, -p23.ClientViewModel.CurrentSwayValue.Y * 5) or CFrame.identity)
+		local v29 = p23._charm_pivot_attachment.WorldCFrame.Rotation:ToObjectSpace(v28)
+		p23._orientation_spring.Target = Vector3.new(v29:ToOrientation())
+		for v30, v31 in pairs(v_u_7) do
+			for _, v32 in pairs(v_u_8) do
+				local v33 = p23._orientation_spring.Value[v30] - (p23._orientation_spring.Target[v30] + v32)
+				local v34 = math.abs(v33)
+				local v35 = p23._orientation_spring.Value[v30] - p23._orientation_spring.Target[v30]
+				if v34 >= math.abs(v35) then
+					continue
+				end
+				local v36 = p23._orientation_spring
+				v36.Value = v36.Value - v31 * v32
+			end
+		end
+		local v37 = p23._orientation_spring.Value
+		local v38 = p23._charm_pivot_attachment.WorldCFrame * CFrame.fromOrientation(v37.X, v37.Y, v37.Z)
+		p23.Model:PivotTo(v38)
+	end
+end
+function v_u_9.Destroy(p39) -- name: Destroy
+	p39.Model:Destroy()
+end
+function v_u_9._SetupSeasonRankCharm(p40) -- name: _SetupSeasonRankCharm
+	-- upvalues: (copy) v_u_3
+	if #p40.Name >= 8 then
+		local v41 = p40.Name
+		if string.sub(v41, 1, 7) == "Season " then
+			local v42 = p40.Name
+			local v43 = string.sub(v42, 8)
+			local v44 = tonumber(v43)
+			if v44 then
+				local v45 = v_u_3.SeasonsByVersion[v44].Name
+				local v46
+				if p40.EquippedData.Metadata then
+					v46 = p40.EquippedData.Metadata.SeasonELO or nil
+				else
+					v46 = nil
+				end
+				local v47
+				if p40.EquippedData.Metadata then
+					v47 = p40.EquippedData.Metadata.SeasonLeaderboardRank or nil
+				else
+					v47 = nil
+				end
+				v_u_3:FormatSeasonRankCharm(p40.Model, v45, v46, v47)
+			end
+		end
+	end
+end
+function v_u_9._Setup(p48) -- name: _Setup
+	local v49 = p48._pivot_attachment ~= nil
+	local v50 = p48.Name
+	assert(v49, v50)
+	if p48._no_physics and p48.Model:FindFirstChild("Hook") then
+		p48.Model.Hook:Destroy()
+	end
+	p48.Model.WorldPivot = p48._no_physics and p48.Model.Primary.CFrame or p48._pivot_attachment.WorldCFrame
+	p48.Model.PrimaryPart = nil
+	for _, v51 in pairs(p48.Model:GetDescendants()) do
+		if not v51:IsA("BasePart") then
+			continue
+		end
+		v51.CastShadow = false
+		v51.CanCollide = false
+		v51.CanTouch = false
+		v51.CanQuery = false
+		v51.Massless = true
+		v51.Anchored = true
+	end
+	if p48.Model:FindFirstChild("Hook") and p48.Model.Hook:FindFirstChild("Ring") then
+		p48.Model.Hook.Ring.Material = Enum.Material.Glass
+	end
+	if p48._pivot_charm_scale ~= 1 then
+		p48:ScaleTo(1)
+	end
+end
+function v_u_9._Init(p52) -- name: _Init
+	p52:_Setup()
+	task.defer(p52._SetupSeasonRankCharm, p52)
+end
+return v_u_9

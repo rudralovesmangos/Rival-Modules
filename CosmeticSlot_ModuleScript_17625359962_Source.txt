@@ -1,0 +1,213 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.CosmeticLibrary)
+local v_u_5 = require(v1.Modules.ItemLibrary)
+local v_u_6 = require(v1.Modules.Utility)
+local v_u_7 = require(v2.LocalPlayer.PlayerScripts.Controllers.PlayerDataController)
+require(v2.LocalPlayer.PlayerScripts.Modules:WaitForChild("StaticModel"):WaitForChild("StaticViewModel"))
+local v_u_8 = require(v2.LocalPlayer.PlayerScripts.Modules:WaitForChild("CosmeticViewportFrame"))
+local v_u_9 = require(v2.LocalPlayer.PlayerScripts.Modules:WaitForChild("WeaponStatusHandler"))
+local v_u_10 = require(v2.LocalPlayer.PlayerScripts.Modules:WaitForChild("EmoteViewportFrame"))
+local v_u_11 = require(v2.LocalPlayer.PlayerScripts.Modules:WaitForChild("ButtonEffect"))
+local v_u_12 = v2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("CosmeticSlot")
+local v_u_13 = {}
+v_u_13.__index = v_u_13
+function v_u_13.new(p14, p15, p16) -- name: new
+	-- upvalues: (copy) v_u_13, (copy) v_u_4, (copy) v_u_12
+	local v17 = v_u_13
+	local v18 = setmetatable({}, v17)
+	v18.Name = p14
+	v18.Info = v_u_4.Cosmetics[v18.Name]
+	v18.IsLocked = p15
+	v18.Frame = v_u_12:Clone()
+	v18._destroyed = false
+	v18._cleanup = {}
+	v18._owned_connections = {}
+	v18._ignore_button_effects = p16
+	v18._quantity = 1
+	v18._name_text_override = nil
+	v18._emote_viewport_frame = nil
+	v18._cosmetic_viewport_frame = nil
+	v18._owned_gradients = {}
+	v18:_Init()
+	return v18
+end
+function v_u_13.SetWeapon(p19, p20) -- name: SetWeapon
+	-- upvalues: (copy) v_u_5, (copy) v_u_9
+	local v21 = v_u_5.Items[p20]
+	local v22 = v_u_5.ViewModels[p20]
+	local v23 = p20 == "IsUniversal" and true or p20 == "IsRandom"
+	local v24
+	if p20 == "IsUniversal" then
+		v24 = v_u_5.UNIVERSAL_WEAPON_ICON
+	elseif p20 == "IsRandom" then
+		v24 = v_u_5.RANDOM_WEAPON_ICON
+	else
+		v24 = not v22 and "" or (v22.ImageCentered or v22.Image)
+	end
+	p19.Frame.Button.Weapon.Visible = not p19.IsLocked and p20
+	p19.Frame.Button.Weapon.Container.IconCanvas.Icon.Image = v24
+	p19.Frame.Button.Weapon.Container.IconCanvas.Icon.ImageTransparency = v23 and 0.25 or 0
+	p19.Frame.Button.Weapon.Container.IconCanvas.Icon.Size = v23 and UDim2.new(0.75, 0, 1, 0) or UDim2.new(4, 0, 4, 0)
+	v_u_9:ApplyItemStatusToBackground(p19.Frame.Button.Weapon.Container.Background, p19.Frame.Button.Weapon.Container.Outline.UIStroke, v21 and v21.Status or "Standard")
+end
+function v_u_13.SetQuantity(p25, p26) -- name: SetQuantity
+	p25._quantity = p26 or 1
+	p25:_UpdateNameText()
+end
+function v_u_13.SetInteractable(p27, p28) -- name: SetInteractable
+	p27.Frame.Button.Interactable = p28
+end
+function v_u_13.EnableOwnedLogic(p_u_29, p30) -- name: EnableOwnedLogic
+	-- upvalues: (copy) v_u_7
+	for _, v31 in pairs(p_u_29._owned_connections) do
+		v31:Disconnect()
+	end
+	p_u_29._owned_connections = {}
+	p_u_29:_UpdateOwned(false)
+	if p30 then
+		local v32 = p_u_29._owned_connections
+		local v33 = v_u_7:GetDataChangedSignal("CosmeticInventory")
+		table.insert(v32, v33:Connect(function()
+			-- upvalues: (copy) p_u_29
+			p_u_29:_UpdateOwned()
+		end))
+		p_u_29:_UpdateOwned()
+	end
+end
+function v_u_13.OverrideNameText(p34, p35) -- name: OverrideNameText
+	p34._name_text_override = p35
+	p34:_UpdateNameText()
+end
+function v_u_13.UseHighResolutionImage(p36) -- name: UseHighResolutionImage
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	p36.Frame.Button.Icon.Image = v_u_3.COSMETIC_IMAGES[p36.Name] or v_u_5.ViewModels[p36.Name] and v_u_5.ViewModels[p36.Name].ImageHighResolution or p36.Info.Image
+end
+function v_u_13.HideBackground(p37) -- name: HideBackground
+	p37.Frame.Button.Background.Visible = false
+	if p37._cosmetic_viewport_frame then
+		p37._cosmetic_viewport_frame.Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	end
+	if p37._emote_viewport_frame then
+		p37._emote_viewport_frame.Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	end
+end
+function v_u_13.ZoomOutViewportFrame(p38) -- name: ZoomOutViewportFrame
+	if p38._cosmetic_viewport_frame then
+		p38._cosmetic_viewport_frame:ZoomOut()
+	end
+	if p38._emote_viewport_frame then
+		p38._emote_viewport_frame:ZoomOut()
+	end
+end
+function v_u_13.Destroy(p_u_39) -- name: Destroy
+	if not p_u_39._destroyed then
+		p_u_39._destroyed = true
+		pcall(function()
+			-- upvalues: (copy) p_u_39
+			p_u_39.Frame:Destroy()
+		end)
+		for _, v40 in pairs(p_u_39._owned_connections) do
+			v40:Disconnect()
+		end
+		for _, v41 in pairs(p_u_39._cleanup) do
+			v41:Destroy()
+		end
+		if p_u_39._cosmetic_viewport_frame then
+			p_u_39._cosmetic_viewport_frame:Destroy()
+		end
+		if p_u_39._emote_viewport_frame then
+			p_u_39._emote_viewport_frame:Destroy()
+		end
+	end
+end
+function v_u_13._UpdateOwned(p42, p43) -- name: _UpdateOwned
+	-- upvalues: (copy) v_u_4, (copy) v_u_7
+	for _, v44 in pairs(p42._owned_gradients) do
+		v44:Destroy()
+	end
+	p42._owned_gradients = {}
+	if p43 == nil then
+		p43 = v_u_4:OwnsCosmeticForSomething(v_u_7:Get("CosmeticInventory"), p42.Name)
+	end
+	p42.Frame.Button.Owned.Visible = p43
+	if p43 then
+		local v45 = pairs
+		local v46 = {}
+		local v47 = p42.Frame.Button.Icon
+		local v48 = p42._emote_viewport_frame
+		if v48 then
+			v48 = p42._emote_viewport_frame.Frame
+		end
+		local v49 = p42._cosmetic_viewport_frame
+		if v49 then
+			v49 = p42._cosmetic_viewport_frame.Frame
+		end
+		__set_list(v46, 1, {v47, v48, v49})
+		for _, v50 in v45(v46) do
+			if not v50 then
+				continue
+			end
+			local v51 = Instance.new("UIGradient")
+			v51.Color = ColorSequence.new(Color3.fromRGB(0, 0, 0))
+			v51.Parent = v50
+			local v52 = p42._owned_gradients
+			table.insert(v52, v51)
+		end
+	end
+end
+function v_u_13._UpdateNameText(p53) -- name: _UpdateNameText
+	-- upvalues: (copy) v_u_6
+	p53.Frame.Button.Title.Size = (p53._name_text_override or (p53._quantity == 1 or p53._quantity == 0)) and UDim2.new(0.9, 0, 0.2, 0) or UDim2.new(0.9, 0, 0.4, 0)
+	p53.Frame.Button.Title.Text = p53._name_text_override or (p53.Name == "RANDOM_COSMETIC" or (p53.Name == "NONE_COSMETIC" or (p53._quantity == 1 or p53._quantity == 0) and p53.Name)) or "\195\151" .. v_u_6:PrettyNumber(p53._quantity)
+end
+function v_u_13._Setup(p54) -- name: _Setup
+	-- upvalues: (copy) v_u_4, (copy) v_u_3, (copy) v_u_11, (copy) v_u_10, (copy) v_u_8
+	local v55 = p54.Info and v_u_4.Rarities[p54.Info.Rarity].Color or Color3.fromRGB(0, 0, 0)
+	p54.Frame.Button.Icon.ZIndex = p54.Info and (p54.Info.Type == "Skin" and not p54.IsLocked) and 3 or p54.Frame.Button.Icon.ZIndex
+	p54.Frame.Button.Icon.Size = (p54.Name == "RANDOM_COSMETIC" or p54.Name == "NONE_COSMETIC") and UDim2.new(0.45, 0, 0.45, 0) or UDim2.new(0.75 * p54.Info.ImageScale, 0, 0.75 * p54.Info.ImageScale, 0)
+	p54.Frame.Button.Icon.Image = v_u_3.COSMETIC_IMAGES[p54.Name] or p54.Info.Image
+	p54.Frame.Button.Icon.ImageTransparency = (p54.Name == "RANDOM_COSMETIC" or p54.Name == "NONE_COSMETIC") and 0.875 or (p54.IsLocked and 0.5 or 0)
+	p54.Frame.Button.Icon.ImageColor3 = p54.IsLocked and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(255, 255, 255)
+	p54.Frame.Button.Title.TextTransparency = p54.IsLocked and 0.5 or 0
+	p54.Frame.Button.Locked.Visible = p54.IsLocked
+	p54.Frame.Button.Background.UIStroke.Color = v55
+	p54.Frame.Button.Background.BackgroundColor3 = v55
+	if not p54._ignore_button_effects then
+		v_u_11:Add(p54.Frame.Button)
+	end
+	if p54.IsLocked and p54.Info then
+		p54.Frame.Button.Icon.ZIndex = 1
+		p54.Frame.Button.Icon.Size = UDim2.new(0.6, 0, 0.6, 0)
+		p54.Frame.Button.Icon.Image = v_u_4.Types[p54.Info.Type].Image
+		p54.Frame.Button.Icon.ImageTransparency = 0.5
+		p54.Frame.Button.Icon.ImageColor3 = Color3.fromRGB(0, 0, 0)
+	elseif p54.Info then
+		if p54.Info.Type == "Emote" then
+			p54._emote_viewport_frame = v_u_10.new(p54.Name)
+			p54._emote_viewport_frame.Frame.ZIndex = p54.IsLocked and 0 or 1
+			p54._emote_viewport_frame:SetParent(p54.Frame.Button)
+			p54._emote_viewport_frame:SetLocked(p54.IsLocked)
+			return
+		end
+		p54._cosmetic_viewport_frame = v_u_8.new(p54.Name, p54.IsLocked)
+		p54._cosmetic_viewport_frame.Frame.BackgroundColor3 = v55
+		p54._cosmetic_viewport_frame.Frame.Parent = p54.Frame.Button
+		local v56 = Instance.new("UICorner")
+		v56.CornerRadius = UDim.new(0, 8)
+		v56.Parent = p54._cosmetic_viewport_frame.Frame
+	end
+end
+function v_u_13._Init(p_u_57) -- name: _Init
+	p_u_57.Frame.Destroying:Connect(function()
+		-- upvalues: (copy) p_u_57
+		p_u_57:Destroy()
+	end)
+	p_u_57:_Setup()
+	p_u_57:_UpdateNameText()
+	p_u_57:SetWeapon(nil)
+	p_u_57:SetQuantity(nil)
+	p_u_57:EnableOwnedLogic(false)
+end
+return v_u_13

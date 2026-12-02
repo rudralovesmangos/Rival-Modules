@@ -1,0 +1,121 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.CosmeticLibrary)
+local v_u_4 = require(v1.Modules.CurrencyLibrary)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = require(v2.LocalPlayer.PlayerScripts.Controllers:WaitForChild("MonetizationController"))
+local v_u_7 = require(v2.LocalPlayer.PlayerScripts.Controllers:WaitForChild("PlayerDataController"))
+local v_u_8 = {}
+v_u_8.__index = v_u_8
+function v_u_8.new(p9, p10) -- name: new
+	-- upvalues: (copy) v_u_8, (copy) v_u_3, (copy) v_u_7
+	local v11 = v_u_8
+	local v12 = setmetatable({}, v11)
+	v12.ShopEntry = p9
+	v12.FirstRewardData = v12.ShopEntry.Rewards[1]
+	v12.IsOwned = v_u_3:OwnsCosmetic(v_u_7:Get("CosmeticInventory"), v12.FirstRewardData.Name, v12.FirstRewardData.Weapon)
+	local v13 = v12.FirstRewardData.Weapon
+	if v13 then
+		if v12.FirstRewardData.Weapon == "IsRandom" or v12.FirstRewardData.Weapon == "IsUniversal" then
+			v13 = false
+		else
+			v13 = not v_u_7:GetWeaponData(v12.FirstRewardData.Weapon)
+		end
+	end
+	v12.IsLockedRaw = v13
+	v12.IsLocked = p10 or false
+	v12:_Init()
+	return v12
+end
+function v_u_8.OnClick(_, _) -- name: OnClick
+	assert(false, "Not implemented")
+end
+function v_u_8.Destroy(_) -- name: Destroy end
+function v_u_8._GetLowestQuantityProductID(p14) -- name: _GetLowestQuantityProductID
+	if not p14.ShopEntry.ProductIDs then
+		return nil
+	end
+	local v15 = {}
+	for v16, v17 in pairs(p14.ShopEntry.ProductIDs) do
+		table.insert(v15, { v17, v16 })
+	end
+	table.sort(v15, function(p18, p19)
+		return p18[1] < p19[1]
+	end)
+	return v15[1][2]
+end
+function v_u_8._SetupBuyButton(p20, p21, p22) -- name: _SetupBuyButton
+	-- upvalues: (copy) v_u_3, (copy) v_u_4, (copy) v_u_5, (copy) v_u_6
+	local v23 = v_u_3.Cosmetics[p20.FirstRewardData.Name]
+	local v24 = v_u_4.Info[p20.ShopEntry.MainCurrency]
+	local v25 = p20.ShopEntry.Prices[p20.ShopEntry.MainCurrency]
+	local v26 = p20:_GetLowestQuantityProductID()
+	if p22 then
+		p22.Visible = p20.IsOwned
+	end
+	p21.Visible = not p20.IsOwned
+	p21.Limited.Visible = false
+	local v27 = p21.Locked
+	local v28 = not p21.Limited.Visible
+	if v28 then
+		v28 = p20.IsLocked
+	end
+	v27.Visible = v28
+	local v29 = p21.Price
+	local v30 = not p21.Limited.Visible and (not p20.IsLocked and p20.ShopEntry.MainCurrency)
+	if v30 then
+		v30 = v25 > 0
+	end
+	v29.Visible = v30
+	local v31 = p21.Free
+	local v32 = not p21.Limited.Visible and (not p20.IsLocked and p20.ShopEntry.MainCurrency)
+	if v32 then
+		v32 = v25 == 0
+	end
+	v31.Visible = v32
+	local v33 = p21.Robux
+	local v34 = not p21.Limited.Visible
+	if v34 then
+		v34 = not p20.IsLocked
+		if v34 then
+			v34 = v26
+		end
+	end
+	v33.Visible = v34
+	p21.Size = v23 and UDim2.new(0.5, 0, 0.25, 0) or UDim2.new(0.625, 0, 0.3125, 0)
+	if p21.Price.Visible then
+		p21.Price.Value.Text = v_u_5:PrettyNumber(v25)
+		p21.Price.Value.Icon.Image = v24.ImageFlatOutline
+		p21.Price.Value.Icon.ImageLabel.Image = v24.ImageFlat
+		p21.Price.Background.ImageColor3 = v24.Color
+		p21.Price.Background.UIGradient.Color = v24.ColorGradient
+	end
+	if v26 then
+		v_u_6:SetRobuxText(p21.Robux.Value, v26, Enum.InfoType.Product)
+	end
+	for _, v35 in pairs({
+		"Locked",
+		"Price",
+		"Free",
+		"Robux",
+		"Limited"
+	}) do
+		if p21[v35].Visible then
+			continue
+		end
+		p21[v35]:Destroy()
+	end
+	if p21:FindFirstChild("Price") then
+		local v_u_36 = p21.Price.Value
+		local v_u_37 = v_u_36.Icon
+		local function v38() -- name: update
+			-- upvalues: (copy) v_u_37, (copy) v_u_36
+			v_u_37.Position = UDim2.new(0.5, v_u_36.TextBounds.X / 2, 0.5, 0)
+		end
+		v_u_36:GetPropertyChangedSignal("TextBounds"):Connect(v38)
+		p21.AncestryChanged:Connect(v38)
+		v_u_37.Position = UDim2.new(0.5, v_u_36.TextBounds.X / 2, 0.5, 0)
+	end
+end
+function v_u_8._Init(_) -- name: _Init end
+return v_u_8

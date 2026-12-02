@@ -1,0 +1,94 @@
+local v_u_1 = game:GetService("TweenService")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v2.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_4 = {
+	"rbxassetid://101762638470251",
+	"rbxassetid://126383304317897",
+	"rbxassetid://74045498632198",
+	"rbxassetid://126383304317897"
+}
+local v_u_5 = TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local v_u_6 = setmetatable({}, v_u_3)
+v_u_6.__index = v_u_6
+function v_u_6.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_6
+	local v7 = v_u_3.new(...)
+	local v8 = v_u_6
+	local v9 = setmetatable(v7, v8)
+	v9._started = 0
+	v9._flashes = {}
+	v9._bats = {}
+	v9._last_strike = 0
+	v9._next_strike = 0
+	v9._current_frame = 0
+	v9._last_update = 0
+	v9:_Init()
+	return v9
+end
+function v_u_6.Update(p10, p11) -- name: Update
+	-- upvalues: (copy) v_u_4, (copy) v_u_1, (copy) v_u_5
+	p10._started = p10._started + p11
+	local v12 = p10._started
+	for _, v13 in p10._bats do
+		v13.OffsetStudsU = v12 % v13.StudsPerTileU
+		v13.OffsetStudsV = v12 * 2 % v13.StudsPerTileV
+	end
+	if p10._last_update + 0.05 <= v12 then
+		p10._last_update = v12
+		p10._current_frame = p10._current_frame + 1
+		if p10._current_frame > #v_u_4 then
+			p10._current_frame = 1
+		end
+		for _, v14 in p10._bats do
+			v14.Texture = v_u_4[p10._current_frame]
+		end
+	end
+	if v12 >= p10._next_strike then
+		p10._next_strike = v12 + Random.new(p10._started):NextNumber(1.1, 2.1)
+		p10._last_strike = v12
+		for _, v15 in p10._bats do
+			local v16 = Random.new():NextNumber(-v15.StudsPerTileU, v15.StudsPerTileU)
+			local v17 = Random.new():NextNumber(-v15.StudsPerTileV, v15.StudsPerTileV)
+			v15.OffsetStudsU = v16
+			v15.OffsetStudsV = v17
+		end
+		for _, v18 in p10._flashes do
+			v18.Transparency = 0
+			local v19 = v_u_1:Create(v18, v_u_5, {
+				["Transparency"] = 1
+			})
+			v19:Play()
+			local v20 = p10._tweens
+			table.insert(v20, v19)
+		end
+	end
+end
+function v_u_6._Setup(p21) -- name: _Setup
+	-- upvalues: (copy) v_u_4
+	for _, v22 in pairs(p21.ExtraObjects) do
+		if v22:IsA("Texture") and v22.Name == "Flash" then
+			local v23 = p21._flashes
+			table.insert(v23, v22)
+		else
+			if not v22:IsA("Texture") or v22.Name ~= "Bats" then
+				continue
+			end
+			local v24 = p21._bats
+			table.insert(v24, v22)
+		end
+	end
+	if p21.Object:IsA("BasePart") then
+		for _, v25 in pairs(v_u_4) do
+			local v26 = Instance.new("Texture")
+			v26.Texture = v25
+			v26.Transparency = 1
+			v26.Face = Enum.NormalId.Front
+			v26.Name = "PreloadedTextureBatFlock"
+			v26.Parent = p21.Object
+		end
+	end
+end
+function v_u_6._Init(p27) -- name: _Init
+	p27:_Setup()
+end
+return v_u_6

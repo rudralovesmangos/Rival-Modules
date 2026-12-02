@@ -1,0 +1,209 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("UserInputService")
+local v_u_3 = game:GetService("Players")
+local v_u_4 = require(v1:WaitForChild("Modules"):WaitForChild("FunFacts"))
+local v_u_5 = v_u_3.LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("UserInterface"):WaitForChild("ChickenFooter")
+local v_u_6 = {
+	["Chicken"] = "rbxassetid://133917828562858",
+	["Sensei"] = "rbxassetid://118135633428557",
+	["Nosniy"] = "rbxassetid://132709758724537",
+	["Neko"] = "rbxassetid://77873164738983",
+	["Bandoboy"] = "rbxassetid://121503061771505"
+}
+local v_u_7 = { "00bandoboy wuz here", "00nly my followers can play my secret gamemode in Private Servers" }
+local v_u_8 = {}
+v_u_8.__index = v_u_8
+function v_u_8.new() -- name: new
+	-- upvalues: (copy) v_u_8, (copy) v_u_5
+	local v9 = v_u_8
+	local v10 = setmetatable({}, v9)
+	v10.Frame = v_u_5:Clone()
+	v10.Picture = v10.Frame:WaitForChild("Picture")
+	v10.PictureButton = v10.Picture:WaitForChild("Button")
+	v10.TimerText = v10.Frame:WaitForChild("Timer")
+	v10.StatusText = v10.Frame:WaitForChild("Status")
+	v10.DescriptionFrame = v10.Frame:WaitForChild("Description")
+	v10.DescriptionTitle = v10.DescriptionFrame:WaitForChild("Title")
+	v10.DescriptionBackground = v10.DescriptionFrame:WaitForChild("Background")
+	v10._connections = {}
+	v10._description_original_size = v10.DescriptionFrame.Size
+	v10._picture_original_size = v10.Picture.Size
+	v10._timer_hash = 0
+	v10._fun_facts_enabled = false
+	v10._last_fun_fact = nil
+	v10._is_shown = nil
+	v10:_Init()
+	return v10
+end
+function v_u_8.SetParent(p11, p12) -- name: SetParent
+	p11.Frame.Parent = p12
+end
+function v_u_8.SetStatus(p13, p14) -- name: SetStatus
+	p13.StatusText.Text = p14 or ""
+end
+function v_u_8.SetTimer(p15, p16) -- name: SetTimer
+	p15.TimerText.Text = p16 or ""
+end
+function v_u_8.SetPicture(p17, p18) -- name: SetPicture
+	-- upvalues: (copy) v_u_6
+	p17.Picture.Image = v_u_6[p18] or ""
+end
+function v_u_8.SetMessage(p19, p20) -- name: SetMessage
+	-- upvalues: (copy) v_u_3
+	local v21 = p20 or ""
+	local v22 = v21 == ""
+	p19.DescriptionTitle.Text = v21
+	p19.DescriptionFrame.Visible = not v22
+	local v23 = p19._description_original_size
+	local v24
+	if v22 then
+		v24 = UDim2.new(0.075, 0, 1.5, 0)
+	else
+		v24 = UDim2.new(0.075, 0, 1, 0)
+	end
+	local v25 = p19._picture_original_size
+	if p19.Frame:IsDescendantOf(v_u_3) then
+		p19.Picture:TweenPosition(v24, "Out", "Quint", 0.25, true)
+		if not v22 then
+			p19.Picture.Size = UDim2.new(v25.X.Scale * 0.8, 0, v25.Y.Scale * 1.2, 0)
+			p19.Picture:TweenSize(v25, "Out", "Back", 0.5, true)
+			p19.DescriptionFrame.Size = UDim2.new(v23.X.Scale * 0.8, 0, v23.Y.Scale * 1.2, 0)
+			p19.DescriptionFrame:TweenSize(v23, "Out", "Back", 0.25, true)
+		end
+	else
+		p19.Picture.Position = v24
+		p19.Picture.Size = v25
+		p19.DescriptionFrame.Size = v23
+	end
+	p19:_Update()
+end
+function v_u_8.EnableFunFacts(p26) -- name: EnableFunFacts
+	if not p26._fun_facts_enabled then
+		p26._fun_facts_enabled = true
+		p26:_NewFunFact()
+	end
+end
+function v_u_8.DisableFunFacts(p27) -- name: DisableFunFacts
+	if p27._fun_facts_enabled then
+		p27._fun_facts_enabled = false
+	end
+end
+function v_u_8.EnableTimer(p_u_28) -- name: EnableTimer
+	task.spawn(function()
+		-- upvalues: (copy) p_u_28
+		local v29 = p_u_28
+		v29._timer_hash = v29._timer_hash + 1
+		local v30 = p_u_28._timer_hash
+		for v31 = 0, (1 / 0) do
+			p_u_28:SetTimer(v31)
+			wait(1)
+			if v30 == p_u_28._timer_hash then
+				continue
+			end
+			return
+		end
+	end)
+end
+function v_u_8.DisableTimer(p32) -- name: DisableTimer
+	p32._timer_hash = p32._timer_hash + 1
+end
+function v_u_8.Show(p33) -- name: Show
+	if not p33._is_shown then
+		p33._is_shown = true
+		p33.TimerText.Visible = true
+		p33.StatusText.Visible = true
+	end
+end
+function v_u_8.Hide(p34) -- name: Hide
+	if p34._is_shown then
+		p34._is_shown = false
+		p34:DisableFunFacts()
+		p34:DisableTimer()
+		p34:SetMessage(nil)
+		p34.TimerText.Visible = false
+		p34.StatusText.Visible = false
+	end
+end
+function v_u_8.Destroy(p35) -- name: Destroy
+	for _, v36 in pairs(p35._connections) do
+		v36:Disconnect()
+	end
+	p35:DisableTimer()
+	p35.Frame:Destroy()
+end
+function v_u_8._RandomPicture(p37) -- name: _RandomPicture
+	-- upvalues: (copy) v_u_6
+	local v38 = {}
+	for v39 in pairs(v_u_6) do
+		table.insert(v38, v39)
+	end
+	p37:SetPicture(v38[math.random(#v38)])
+end
+function v_u_8._NewFunFact(p40) -- name: _NewFunFact
+	-- upvalues: (copy) v_u_4, (copy) v_u_7
+	if p40._fun_facts_enabled then
+		local v41 = nil
+		for _ = 1, 10 do
+			v41 = v_u_4()
+			if not v41 or v41 == p40._last_fun_fact then
+				continue
+			end
+		end
+		if table.find(v_u_7, v41) then
+			p40:SetPicture("Bandoboy")
+			p40:SetMessage(v41)
+		else
+			p40:SetPicture("Chicken")
+			if string.sub(v41, 1, 19) ~= "Thanks for playing," then
+				v41 = "" .. v41
+			end
+			p40:SetMessage(v41)
+		end
+	else
+		return
+	end
+end
+function v_u_8._Update(p_u_42) -- name: _Update
+	task.delay(0, function()
+		-- upvalues: (copy) p_u_42
+		p_u_42.DescriptionBackground.Size = UDim2.new(0.02, p_u_42.DescriptionTitle.TextBounds.X, 1, 0)
+	end)
+end
+function v_u_8._Init(p_u_43) -- name: _Init
+	-- upvalues: (copy) v_u_2
+	p_u_43.PictureButton.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_43
+		p_u_43:_NewFunFact()
+	end)
+	p_u_43.DescriptionTitle:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- upvalues: (copy) p_u_43
+		p_u_43:_Update()
+	end)
+	p_u_43.DescriptionTitle:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		-- upvalues: (copy) p_u_43
+		p_u_43:_Update()
+	end)
+	p_u_43.DescriptionTitle:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		-- upvalues: (copy) p_u_43
+		p_u_43:_Update()
+	end)
+	local v44 = p_u_43._connections
+	local v45 = v_u_2.WindowFocused
+	table.insert(v44, v45:Connect(function()
+		-- upvalues: (copy) p_u_43
+		p_u_43:_Update()
+	end))
+	local v46 = p_u_43._connections
+	local v47 = v_u_2.WindowFocusReleased
+	table.insert(v46, v47:Connect(function()
+		-- upvalues: (copy) p_u_43
+		p_u_43:_Update()
+	end))
+	p_u_43:_Update()
+	p_u_43:SetPicture("Chicken")
+	p_u_43:SetMessage(nil)
+	p_u_43:SetStatus(nil)
+	p_u_43:SetTimer(nil)
+	p_u_43:Show()
+end
+return v_u_8

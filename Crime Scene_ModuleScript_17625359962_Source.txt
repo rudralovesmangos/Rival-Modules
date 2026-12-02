@@ -1,0 +1,95 @@
+local v_u_1 = game:GetService("TweenService")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v2.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_4 = TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, -1, true)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8._tape1 = {}
+	v8._tape2 = {}
+	v8._glowred = {}
+	v8._glowblue = {}
+	v8._vfx = {}
+	v8._elapsed = 0
+	v8:_Init()
+	return v8
+end
+function v_u_5.Update(p9, p10) -- name: Update
+	p9._elapsed = p9._elapsed + p10
+	local v11 = workspace:GetServerTimeNow()
+	for _, v12 in pairs(p9._tape1) do
+		local v13 = v11 / 5
+		local v14 = v13 % v12.StudsPerTileU
+		local v15 = v13 % v12.StudsPerTileV
+		v12.OffsetStudsU = -v14
+		v12.OffsetStudsV = v15
+	end
+	for _, v16 in pairs(p9._tape2) do
+		local v17 = v11 / 5
+		local v18 = v17 % v16.StudsPerTileU
+		local v19 = v17 % v16.StudsPerTileV
+		v16.OffsetStudsU = v18 + 0.5
+		v16.OffsetStudsV = v19
+	end
+	for _, v20 in pairs(p9._vfx) do
+		local v21 = p9._elapsed % 2
+		if v21 > 1 then
+			v21 = 2 - v21
+		end
+		v20.Color = ColorSequence.new(Color3.fromRGB(50, 62, 255):Lerp(Color3.fromRGB(255, 47, 47), v21))
+	end
+end
+function v_u_5._Setup(p22) -- name: _Setup
+	-- upvalues: (copy) v_u_1, (copy) v_u_4
+	for _, v23 in pairs(p22.ExtraObjects) do
+		if v23.Name == "PoliceTape1" then
+			local v24 = p22._tape1
+			table.insert(v24, v23)
+		elseif v23.Name == "PoliceTape2" then
+			local v25 = p22._tape2
+			table.insert(v25, v23)
+		elseif v23.Name == "GlowRed" then
+			local v26 = p22._glowred
+			table.insert(v26, v23)
+		elseif v23.Name == "GlowBlue" then
+			local v27 = p22._glowblue
+			table.insert(v27, v23)
+		else
+			if not (v23:IsA("ParticleEmitter") or (v23:IsA("Beam") or v23:IsA("Trail"))) then
+				continue
+			end
+			local v28 = p22._vfx
+			table.insert(v28, v23)
+		end
+	end
+	if p22.Object:IsA("ParticleEmitter") or (p22.Object:IsA("Beam") or p22.Object:IsA("Trail")) then
+		local v29 = p22._vfx
+		local v30 = p22.Object
+		table.insert(v29, v30)
+	end
+	p22._elapsed = workspace:GetServerTimeNow()
+	for _, v31 in pairs(p22._glowred) do
+		local v32 = v_u_1:Create(v31, v_u_4, {
+			["Color3"] = Color3.fromRGB(50, 62, 225)
+		})
+		v32:Play()
+		local v33 = p22._tweens
+		table.insert(v33, v32)
+	end
+	for _, v34 in pairs(p22._glowblue) do
+		local v35 = v_u_1:Create(v34, v_u_4, {
+			["Color3"] = Color3.fromRGB(225, 47, 47)
+		})
+		v35:Play()
+		local v36 = p22._tweens
+		table.insert(v36, v35)
+	end
+end
+function v_u_5._Init(p37) -- name: _Init
+	p37:_Setup()
+end
+return v_u_5
