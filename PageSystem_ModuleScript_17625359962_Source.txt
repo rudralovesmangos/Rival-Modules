@@ -1,0 +1,145 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("GamepadService")
+local v_u_3 = game:GetService("Players")
+require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.Signal)
+local v_u_5 = require(v_u_3.LocalPlayer.PlayerScripts.Controllers.ControlsController)
+local v_u_6 = v_u_3.LocalPlayer.PlayerScripts.Modules:WaitForChild("Pages")
+local v_u_7 = {}
+v_u_7.__index = v_u_7
+function v_u_7.new(p8) -- name: new
+	-- upvalues: (copy) v_u_7, (copy) v_u_4
+	local v9 = typeof(p8) == "Instance"
+	local v10 = "Argument 1 invalid, expected an Instance, got " .. tostring(p8)
+	assert(v9, v10)
+	local v11 = v_u_7
+	local v12 = setmetatable({}, v11)
+	v12.CurrentPage = nil
+	v12.PageAdded = v_u_4.new()
+	v12.PageOpened = v_u_4.new()
+	v12.PageClosed = v_u_4.new()
+	v12.PagesActivity = v_u_4.new()
+	v12._pages = {}
+	v12._container = p8
+	v12:_Init()
+	return v12
+end
+function v_u_7.GetDefaultElement(p13) -- name: GetDefaultElement
+	local v14 = p13.CurrentPage
+	if v14 then
+		v14 = p13.CurrentPage:GetDefaultElement()
+	end
+	return v14
+end
+function v_u_7.CloseRequest(p15) -- name: CloseRequest
+	if p15.CurrentPage then
+		p15.CurrentPage:CloseRequest()
+	end
+end
+function v_u_7.GetPage(p16, p17) -- name: GetPage
+	local v18 = typeof(p17) == "string"
+	local v19 = "Argument 1 invalid, expected a string, got " .. tostring(p17)
+	assert(v18, v19)
+	for v20, v21 in pairs(p16._pages) do
+		if v21.Name ~= p17 then
+			continue
+		end
+		return v21, v20
+	end
+end
+function v_u_7.OpenPage(p22, p23, p24) -- name: OpenPage
+	local v25 = typeof(p23) == "string"
+	local v26 = "Argument 1 invalid, expected a string, got " .. tostring(p23)
+	assert(v25, v26)
+	local v27 = not p24 or typeof(p24) == "boolean"
+	local v28 = "Argument 2 invalid, expected a boolean or nil, got " .. tostring(p24)
+	assert(v27, v28)
+	local v29 = p22:GetPage(p23)
+	if not v29 then
+		p22:CreatePage(p23)
+		v29 = p22:WaitForPage(p23)
+	end
+	local v30 = v29 ~= nil
+	local v31 = "Argument 1 invalid, expected a valid page name, got " .. tostring(p23)
+	assert(v30, v31)
+	if v29 == p22.CurrentPage then
+		if not p24 then
+			p22:CloseCurrentPage()
+		end
+	else
+		if p24 ~= false then
+			p22:CloseCurrentPage()
+			p22:_OpenPage(v29)
+		end
+		return
+	end
+end
+function v_u_7.CloseCurrentPage(p32) -- name: CloseCurrentPage
+	local v33 = p32.CurrentPage
+	if v33 then
+		v33:Close()
+		p32.CurrentPage = nil
+		p32.PageClosed:Fire(v33)
+	end
+end
+function v_u_7.WaitForPage(p34, p35) -- name: WaitForPage
+	local v36 = typeof(p35) == "string"
+	local v37 = "Argument 1 invalid, expected a string, got " .. tostring(p35)
+	assert(v36, v37)
+	local v38 = p34:GetPage(p35)
+	while not v38 or v38.Name ~= p35 do
+		v38 = p34.PageAdded:Wait()
+	end
+	return v38
+end
+function v_u_7.CreatePage(p_u_39, p40) -- name: CreatePage
+	-- upvalues: (copy) v_u_6
+	local v41 = typeof(p40) == "string"
+	local v42 = "Argument 1 invalid, expected a string, got " .. tostring(p40)
+	assert(v41, v42)
+	local v_u_43 = require(v_u_6:WaitForChild(p40))
+	local v44 = v_u_43.GetDefaultElement
+	local v45 = "You forgot to implement " .. p40 .. ":GetDefaultElement()"
+	assert(v44, v45)
+	local v46 = v_u_43.CloseRequest
+	local v47 = "You forgot to implement " .. p40 .. ":CloseRequest()"
+	assert(v46, v47)
+	v_u_43.Closed:Connect(function()
+		-- upvalues: (copy) p_u_39, (copy) v_u_43
+		p_u_39:OpenPage(v_u_43.Name, false)
+	end)
+	v_u_43.OpenPage:Connect(function(...)
+		-- upvalues: (copy) v_u_43, (copy) p_u_39
+		if v_u_43:IsOpen() then
+			p_u_39:OpenPage(...)
+		end
+	end)
+	v_u_43:Close()
+	local v48 = p_u_39._pages
+	table.insert(v48, v_u_43)
+	p_u_39.PageAdded:Fire(v_u_43)
+end
+function v_u_7._OpenPage(p49, p50) -- name: _OpenPage
+	-- upvalues: (copy) v_u_5, (copy) v_u_3, (copy) v_u_2
+	p49.CurrentPage = p50
+	p49.CurrentPage:Open(p49._container)
+	p49.PageOpened:Fire(p49.CurrentPage)
+	if v_u_5.CurrentControls == "Gamepad" then
+		local v51 = p49.CurrentPage:GetDefaultElement()
+		if not (v51 and v51:IsDescendantOf(v_u_3.LocalPlayer.PlayerGui)) then
+			return
+		end
+		v_u_2:EnableGamepadCursor(v51)
+	end
+end
+function v_u_7._Init(p_u_52) -- name: _Init
+	p_u_52.PageOpened:Connect(function()
+		-- upvalues: (copy) p_u_52
+		p_u_52.PagesActivity:Fire()
+	end)
+	p_u_52.PageClosed:Connect(function()
+		-- upvalues: (copy) p_u_52
+		p_u_52.PagesActivity:Fire()
+	end)
+end
+return v_u_7

@@ -1,0 +1,34 @@
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3._Brighten(_, p7) -- name: _Brighten
+	local v8, v9, v10 = p7:ToHSV()
+	return v10 < (v9 > 0.5 and 0.1 or 0.35) and p7 and p7 or Color3.fromHSV(v8, v9, (math.max(0.75, v10)))
+end
+function v_u_3._Setup(p11) -- name: _Setup
+	if p11.Object:IsA("BasePart") then
+		p11.Object.Color = p11:_Brighten(p11.Object.Color)
+	elseif p11.Object:IsA("Beam") or (p11.Object:IsA("Trail") or p11.Object:IsA("ParticleEmitter")) then
+		local v12 = {}
+		for _, v13 in pairs(p11.Object.Color.Keypoints) do
+			local v14 = ColorSequenceKeypoint.new
+			local v15 = v13.Time
+			local v16 = v13.Value
+			table.insert(v12, v14(v15, p11:_Brighten(v16)))
+		end
+		p11.Object.Color = ColorSequence.new(v12)
+	end
+end
+function v_u_3._Init(p17) -- name: _Init
+	p17:_Setup()
+end
+return v_u_3

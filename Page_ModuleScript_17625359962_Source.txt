@@ -1,0 +1,100 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("GuiService")
+local v3 = game:GetService("Players")
+local v_u_4 = require(v1.Modules.Signal)
+local v_u_5 = require(v3.LocalPlayer.PlayerScripts.Modules:WaitForChild("UILibrary"))
+local v_u_6 = v3.LocalPlayer.PlayerScripts.Assets:WaitForChild("Temp"):WaitForChild("Pages")
+local v_u_7 = {}
+v_u_7.__index = v_u_7
+function v_u_7.new(p8) -- name: new
+	-- upvalues: (copy) v_u_7, (copy) v_u_4, (copy) v_u_5, (copy) v_u_6
+	local v9 = typeof(p8) == "string"
+	local v10 = "Argument 1 invalid, expected a string, got " .. tostring(p8)
+	assert(v9, v10)
+	local v11 = v_u_7
+	local v12 = setmetatable({}, v11)
+	v12.OpenChanged = v_u_4.new()
+	v12.Closed = v_u_4.new()
+	v12.OpenPage = v_u_4.new()
+	v12.Name = p8
+	v12.PageFrame = v_u_5:GetPage(p8)
+	v12.CantBeClosedFromInputs = false
+	v12.DisableGlowyBackground = false
+	v12.UseDarkBlurryBackground = false
+	v12._default_size = v12.PageFrame.Size
+	v12._is_open = false
+	v12._is_open_hash = 0
+	v12._open_connections = {}
+	v12._open_threads = {}
+	v12._temp_folder = v_u_6
+	v12._redirect_to = nil
+	v12._open_animation_disabled = false
+	v12:_Init()
+	return v12
+end
+function v_u_7.GetDefaultElement(p13) -- name: GetDefaultElement
+	return p13.PromptSystem and p13.PromptSystem:GetDefaultElement() or p13.PageFrame
+end
+function v_u_7.CloseRequest(p14) -- name: CloseRequest
+	if p14.PromptSystem and p14.PromptSystem.CurrentPrompt then
+		p14.PromptSystem.CurrentPrompt:CloseRequest()
+		return
+	elseif p14._redirect_to then
+		p14.OpenPage:Fire(p14._redirect_to)
+		p14._redirect_to = nil
+	else
+		p14.Closed:Fire()
+	end
+end
+function v_u_7.IsOpen(p15) -- name: IsOpen
+	return p15._is_open
+end
+function v_u_7.Open(p16, p17) -- name: Open
+	-- upvalues: (copy) v_u_2
+	local v18 = typeof(p17) == "Instance"
+	local v19 = "Argument 1 invalid, expected an Instance, got " .. tostring(p17)
+	assert(v18, v19)
+	p16.PageFrame.Parent = p17
+	p16.PageFrame.Visible = true
+	if p16._open_animation_disabled or v_u_2.ReducedMotionEnabled then
+		p16.PageFrame.Size = p16._default_size
+		p16.PageFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+	else
+		p16.PageFrame.Size = UDim2.new(p16._default_size.X.Scale * 0.75, p16._default_size.X.Offset * 0.75, p16._default_size.Y.Scale * 0.75, p16._default_size.Y.Offset * 0.75)
+		p16.PageFrame:TweenSize(p16._default_size, "Out", "Back", 0.25, true)
+		p16.PageFrame.Position = UDim2.new(0.5, 0, 0.6, 0)
+		p16.PageFrame:TweenPosition(UDim2.new(0.5, 0, 0.5, 0), "Out", "Back", 0.25, true)
+	end
+	p16:_CleanupOnOpenChanged()
+	p16._is_open = true
+	p16._is_open_hash = p16._is_open_hash + 1
+	p16.OpenChanged:Fire()
+end
+function v_u_7.Close(p20) -- name: Close
+	-- upvalues: (copy) v_u_6
+	p20:_CleanupOnOpenChanged()
+	p20._is_open = false
+	p20._is_open_hash = p20._is_open_hash + 1
+	p20.OpenChanged:Fire()
+	if p20.PromptSystem then
+		p20.PromptSystem:Close()
+	end
+	p20.PageFrame.Visible = false
+	p20.PageFrame.Parent = v_u_6
+end
+function v_u_7.RedirectTo(p21, p22) -- name: RedirectTo
+	p21._redirect_to = p22
+end
+function v_u_7._CleanupOnOpenChanged(p23) -- name: _CleanupOnOpenChanged
+	for _, v24 in pairs(p23._open_connections) do
+		v24:Disconnect()
+	end
+	for _, v25 in pairs(p23._open_threads) do
+		local v26 = task.cancel
+		pcall(v26, v25)
+	end
+	p23._open_connections = {}
+	p23._open_threads = {}
+end
+function v_u_7._Init(_) -- name: _Init end
+return v_u_7

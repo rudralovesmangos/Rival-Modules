@@ -1,0 +1,183 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.Signal)
+local v_u_4 = require(v2.LocalPlayer.PlayerScripts.Modules:WaitForChild("ButtonEffect"))
+local v_u_5 = v2.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("SettingFrame")
+local v_u_6 = {}
+v_u_6.__index = v_u_6
+function v_u_6.new(p7, p8) -- name: new
+	-- upvalues: (copy) v_u_6, (copy) v_u_3, (copy) v_u_5
+	assert(not p8, "TEMPLATES NO LONGER SUPPORTED")
+	local v9 = v_u_6
+	local v10 = setmetatable({}, v9)
+	v10.Changed = v_u_3.new()
+	v10.Replicate = v_u_3.new()
+	v10.Hovered = v_u_3.new()
+	v10.SettingFrame = v_u_5:Clone()
+	v10.UIScale = v10.SettingFrame:WaitForChild("UIScale")
+	v10.Background = v10.SettingFrame:WaitForChild("Background")
+	v10.BackgroundGradient = v10.Background:WaitForChild("UIGradient")
+	v10.Container = v10.SettingFrame:WaitForChild("Container")
+	v10.DetailsFrame = v10.Container:WaitForChild("Details")
+	v10.DetailsIconFrame = v10.DetailsFrame:WaitForChild("Icon")
+	v10.DetailsIconLabel = v10.DetailsIconFrame:WaitForChild("Icon")
+	v10.DetailsResetButton = v10.DetailsIconFrame:WaitForChild("Reset")
+	v10.DetailsDisplayFrame = v10.DetailsFrame:WaitForChild("Display")
+	v10.DetailsDisplayDescription = v10.DetailsDisplayFrame:WaitForChild("Description")
+	v10.DetailsDisplayTitleContainer = v10.DetailsDisplayFrame:WaitForChild("TitleContainer")
+	v10.DetailsDisplayTitleIcon = v10.DetailsDisplayTitleContainer:WaitForChild("Icon")
+	v10.DetailsDisplayTitleText = v10.DetailsDisplayTitleContainer:WaitForChild("Title")
+	v10.ControlsFrame = v10.Container:WaitForChild("Controls")
+	v10.ControlsConfirmFrame = v10.ControlsFrame:WaitForChild("Confirm")
+	v10.ControlsConfirmButton = v10.ControlsConfirmFrame:WaitForChild("Button")
+	v10.ControlsContainer = v10.ControlsFrame:WaitForChild("Container")
+	v10.ControlsSettingFrame = nil
+	v10.SettingsInfo = p7
+	v10.Value = p7.DefaultValue
+	v10._connections = {}
+	v10._value_change_cooldown = 0
+	v10._description_override = nil
+	v10:_Init()
+	return v10
+end
+function v_u_6.GetSelection(p11) -- name: GetSelection
+	return p11.ControlsSettingFrame
+end
+function v_u_6.Scale(p12, p13) -- name: Scale
+	p12.UIScale.Scale = p13
+end
+function v_u_6.ResizeYSize(p14, p15) -- name: ResizeYSize
+	p14.SettingFrame.Size = UDim2.new(p14.SettingFrame.Size.X.Scale, p14.SettingFrame.Size.X.Offset, p14.SettingFrame.Size.Y.Scale * p15, p14.SettingFrame.Size.Y.Offset * p15)
+	p14.Container.Size = UDim2.new(1, 0, 1 / p15, 0)
+end
+function v_u_6.OverrideDescription(p16, p17) -- name: OverrideDescription
+	p16._description_override = p17
+	p16:_UpdateDetails()
+end
+function v_u_6.SetSettingsInfo(p18, p19) -- name: SetSettingsInfo
+	p18.SettingsInfo = p19
+	p18:_UpdateDetails()
+end
+function v_u_6.SetValue(p20, p21, p22, p23) -- name: SetValue
+	if (p20.SettingsInfo.InputType == "Hotkey" or p21 ~= nil) and (p23 or tick() >= p20._value_change_cooldown) then
+		p20.Value = p21
+		p20.Changed:Fire(p20.Value)
+		if not p22 then
+			p20._value_change_cooldown = tick() + 0.05
+			p20.Replicate:Fire(p20.Value)
+		end
+	end
+end
+function v_u_6.StoreValue(p24, p25) -- name: StoreValue
+	p24.Value = p25
+	p24.Changed:Fire(p24.Value)
+end
+function v_u_6.InputValue(p26, ...) -- name: InputValue
+	if p26.SettingsInfo.IsConfirmSetting then
+		p26:StoreValue(...)
+	else
+		p26:SetValue(...)
+	end
+end
+function v_u_6.CancelInputs(_) -- name: CancelInputs end
+function v_u_6.Destroy(p27) -- name: Destroy
+	for _, v28 in pairs(p27._connections) do
+		v28:Disconnect()
+	end
+	p27.Changed:Destroy()
+	p27.Replicate:Destroy()
+	p27.Hovered:Destroy()
+	p27.SettingFrame:Destroy()
+end
+function v_u_6._Confirm(p29) -- name: _Confirm
+	p29:SetValue(p29.Value, nil, true)
+end
+function v_u_6._UpdateDetails(p30, p31) -- name: _UpdateDetails
+	local v32 = p31 or p30.Value
+	p30.DetailsDisplayDescription.Text = p30._description_override or p30.SettingsInfo.Description
+	local v33 = p30.DetailsDisplayTitleContainer
+	local v34
+	if p30.DetailsDisplayDescription.Text == "" then
+		v34 = UDim2.new(p30.DetailsDisplayTitleContainer.Position.X.Scale, p30.DetailsDisplayTitleContainer.Position.X.Offset, 0.5, 0)
+	else
+		v34 = p30.DetailsDisplayTitleContainer.Position
+	end
+	v33.Position = v34
+	local v35 = p30.DetailsResetButton
+	local v36
+	if p30.SettingsInfo.InputType == "Divider" then
+		v36 = false
+	else
+		v36 = v32 ~= p30.SettingsInfo.DefaultValue
+	end
+	v35.Visible = v36
+	local v37 = p30.DetailsIconLabel
+	local v38
+	if p30.DetailsIconLabel.Image == "" then
+		v38 = false
+	else
+		v38 = not p30.DetailsResetButton.Visible
+	end
+	v37.Visible = v38
+	local v39 = p30.DetailsIconFrame
+	local v40 = not p30.ControlsConfirmFrame.Visible
+	if v40 then
+		v40 = p30.DetailsIconLabel.Visible or p30.DetailsResetButton.Visible
+	end
+	v39.Visible = v40
+	local v41 = p30.DetailsDisplayTitleIcon
+	local v42
+	if p30.DetailsDisplayTitleIcon.Image == "" then
+		v42 = false
+	else
+		v42 = not (p30.DetailsIconFrame.Visible and p30.DetailsIconLabel.Visible)
+	end
+	v41.Visible = v42
+end
+function v_u_6._Setup(p43) -- name: _Setup
+	p43.DetailsIconLabel.Image = p43.SettingsInfo.Image
+	p43.DetailsDisplayTitleIcon.Image = p43.SettingsInfo.Image
+	p43.DetailsDisplayTitleText.Text = p43.SettingsInfo.DisplayName
+	p43.ControlsConfirmFrame.Visible = p43.SettingsInfo.IsConfirmSetting
+	for _, v44 in pairs(p43.ControlsContainer:GetChildren()) do
+		if v44.Name == p43.SettingsInfo.InputType then
+			v44.Visible = true
+			p43.ControlsSettingFrame = v44
+		else
+			v44.Visible = false
+			local v45 = task.defer
+			local v46 = v44.Destroy
+			pcall(v45, v46, v44)
+		end
+	end
+end
+function v_u_6._Init(p_u_47) -- name: _Init
+	-- upvalues: (copy) v_u_4
+	p_u_47.Changed:Connect(function()
+		-- upvalues: (copy) p_u_47
+		p_u_47:_UpdateDetails()
+	end)
+	p_u_47.SettingFrame.MouseEnter:Connect(function()
+		-- upvalues: (copy) p_u_47
+		p_u_47.Hovered:Fire()
+	end)
+	p_u_47.SettingFrame.SelectionChanged:Connect(function(p48)
+		-- upvalues: (copy) p_u_47
+		if p48 then
+			p_u_47.Hovered:Fire()
+		end
+	end)
+	p_u_47.DetailsResetButton.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_47
+		p_u_47:SetValue(p_u_47.SettingsInfo.DefaultValue)
+	end)
+	p_u_47.ControlsConfirmButton.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_47
+		p_u_47:_Confirm()
+	end)
+	p_u_47:_Setup()
+	p_u_47:_UpdateDetails()
+	v_u_4:Add(p_u_47.DetailsResetButton)
+	task.defer(v_u_4.Add, v_u_4, p_u_47.ControlsConfirmButton)
+end
+return v_u_6

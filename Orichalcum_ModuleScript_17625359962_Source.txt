@@ -1,0 +1,50 @@
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6._overlays = {}
+	v6._overlays2 = {}
+	v6:_Init()
+	return v6
+end
+function v_u_3.Update(p7, _) -- name: Update
+	local v8 = workspace:GetServerTimeNow()
+	for _, v9 in pairs(p7._overlays) do
+		local v10 = v8 / 15
+		local v11 = v10 % v9.StudsPerTileU
+		local v12 = v10 % v9.StudsPerTileV
+		v9.OffsetStudsU = v11
+		v9.OffsetStudsV = v12
+		local v13 = v8 * 1.25
+		v9.Transparency = math.sin(v13) / 7 + 0.25
+	end
+	for _, v14 in pairs(p7._overlays2) do
+		local v15 = v8 / 2.5
+		local v16 = (math.sin(v15) / 1.2 + 2) / 6 + 2
+		v14.StudsPerTileU = v16
+		v14.StudsPerTileV = v16
+	end
+end
+function v_u_3._Setup(p17) -- name: _Setup
+	for _, v18 in pairs(p17.ExtraObjects) do
+		if v18.Name == "WeirdPaintOverlay" then
+			local v19 = p17._overlays
+			table.insert(v19, v18)
+		else
+			if v18.Name ~= "WeirdPaintOverlay2" then
+				continue
+			end
+			local v20 = p17._overlays2
+			table.insert(v20, v18)
+		end
+	end
+end
+function v_u_3._Init(p21) -- name: _Init
+	p21:_Setup()
+end
+return v_u_3

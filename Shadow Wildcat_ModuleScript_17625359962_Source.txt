@@ -1,0 +1,63 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.BetterDebris)
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = require(v2.LocalPlayer.PlayerScripts.Controllers.WrapController)
+local v_u_6 = require(v2.LocalPlayer.PlayerScripts.Modules.ViewModels.Wildcat)
+local v_u_7 = v2.LocalPlayer.PlayerScripts.Assets.Misc.ShadowPoofEffect.Attachment
+local v_u_8 = ColorSequence.new(Color3.fromRGB(255, 255, 255))
+local v_u_9 = setmetatable({}, v_u_6)
+v_u_9.__index = v_u_9
+function v_u_9.new(...) -- name: new
+	-- upvalues: (copy) v_u_6, (copy) v_u_9
+	local v10 = v_u_6.new(...)
+	local v11 = v_u_9
+	local v12 = setmetatable(v10, v11)
+	v12._state2_primary_part = v12.ItemModel:WaitForChild("ReloadWildcat"):WaitForChild("ReloadWildcatPrimary")
+	v12._state1_primary_part = v12.ItemModel:WaitForChild("Body"):WaitForChild("BodyPrimary")
+	v12._reparented_attachments = { v12._state1_primary_part:WaitForChild("_aim_lookat"), v12._state1_primary_part:WaitForChild("_aim_position"), v12._state1_primary_part:WaitForChild("_muzzle") }
+	v12:_Init()
+	return v12
+end
+function v_u_9.GetFriendlyTracerColor(_) -- name: GetFriendlyTracerColor
+	-- upvalues: (copy) v_u_8
+	return v_u_8
+end
+function v_u_9.PlayShadowPoofParticles(p13, p14, p15) -- name: PlayShadowPoofParticles
+	-- upvalues: (copy) v_u_7, (copy) v_u_3, (copy) v_u_4, (copy) v_u_5
+	local v16
+	if p14 == 1 then
+		v16 = p13._state1_primary_part
+	else
+		v16 = p13._state2_primary_part
+	end
+	local v17 = v_u_7:Clone()
+	if p15 then
+		v17.Parent = v16
+	else
+		v17.Parent = p13.Model.HumanoidRootPart
+		v17.WorldCFrame = v16.CFrame * v_u_7.CFrame
+	end
+	v_u_3:AddItem(v17, 5)
+	v_u_4:PlayParticles(v17)
+	v_u_5:ApplyWrap(v_u_5:RecordOriginalWrapProperties(v17), p13.ClientItem:GetWrap(), true)
+end
+function v_u_9._UpdateAttachmentParents(p18) -- name: _UpdateAttachmentParents
+	local v19
+	if p18.ClientItem:Get("NumReloadsSoFar") % 2 + 1 == 1 then
+		v19 = p18._state1_primary_part
+	else
+		v19 = p18._state2_primary_part
+	end
+	for _, v20 in pairs(p18._reparented_attachments) do
+		v20.Parent = v19
+	end
+end
+function v_u_9._Init(p_u_21) -- name: _Init
+	p_u_21.ClientItem:GetDataChangedSignal("NumReloadsSoFar"):Connect(function()
+		-- upvalues: (copy) p_u_21
+		p_u_21:_UpdateAttachmentParents()
+	end)
+	task.defer(p_u_21._UpdateAttachmentParents, p_u_21)
+end
+return v_u_9

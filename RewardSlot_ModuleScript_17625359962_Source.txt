@@ -1,0 +1,426 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("UserInputService")
+local v_u_3 = game:GetService("GuiService")
+local v_u_4 = game:GetService("RunService")
+local v_u_5 = game:GetService("Players")
+local v_u_6 = require(v1.Modules.CosmeticLibrary)
+local v_u_7 = require(v1.Modules.ItemLibrary)
+local v_u_8 = require(v1.Modules.ShopLibrary)
+local v_u_9 = require(v1.Modules.Utility)
+local v_u_10 = require(v_u_5.LocalPlayer.PlayerScripts.Modules:WaitForChild("WeaponStatusHandler"))
+local v_u_11 = require(v_u_5.LocalPlayer.PlayerScripts.Modules:WaitForChild("CosmeticSlot"))
+local v_u_12 = require(v_u_5.LocalPlayer.PlayerScripts.Modules:WaitForChild("ButtonEffect"))
+local v_u_13 = require(v_u_5.LocalPlayer.PlayerScripts.Modules:WaitForChild("UILibrary"))
+local v_u_14 = v_u_5.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("RewardBubble")
+local v_u_15 = v_u_5.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("RewardSlot")
+local v_u_16 = {}
+v_u_16.__index = v_u_16
+function v_u_16.new(p17, p18, p19) -- name: new
+	-- upvalues: (copy) v_u_16, (copy) v_u_6, (copy) v_u_15
+	local v20 = v_u_16
+	local v21 = setmetatable({}, v20)
+	v21.RewardData = p17
+	v21.CosmeticInfo = v_u_6.Cosmetics[v21.RewardData.Name]
+	v21.RewardInfo = v_u_6.Rewards[v21.RewardData.Name]
+	v21.Frame = v_u_15:Clone()
+	v21.CosmeticSlot = nil
+	v21._ignore_button_effects = p18
+	v21._is_locked = p19
+	v21._key_slot_frame = nil
+	v21._bubble_hash = 0
+	v21._bubble_frame = nil
+	v21._bubble_reward_slot = nil
+	v21._bubble_connections = {}
+	v21._bubble_auto_close_delay = nil
+	v21._on_click_callback = nil
+	v21:_Init()
+	return v21
+end
+function v_u_16.GetRewardBubbleTitle(p22) -- name: GetRewardBubbleTitle
+	-- upvalues: (copy) v_u_9, (copy) v_u_6
+	local v23 = p22.RewardData.Quantity or 1
+	local v24 = p22.RewardInfo and p22.RewardInfo.BubbleTitle
+	if v24 then
+		return v24
+	end
+	if p22.RewardInfo and p22.RewardInfo.Type == "Weapon" then
+		if p22:_IsUnreleasedWeapon() then
+			return "COMING SOON"
+		end
+		v24 = p22.RewardInfo.DisplayName
+		if v24 then
+			return v24
+		end
+		v24 = p22.RewardInfo and (p22.RewardInfo.PrioritizeNameOverQuantity and v23 == 1) and p22.RewardInfo.DisplayName or p22.RewardInfo and "\195\151" .. v_u_9:PrettyNumber(v23) .. " " .. (v23 ~= 1 and p22.RewardInfo.DisplayNamePlural or p22.RewardInfo.DisplayName) or p22.RewardData.Name .. " " .. v_u_6.Cosmetics[p22.RewardData.Name].Type
+	else
+		v24 = p22.RewardInfo and (p22.RewardInfo.PrioritizeNameOverQuantity and v23 == 1) and p22.RewardInfo.DisplayName or p22.RewardInfo and "\195\151" .. v_u_9:PrettyNumber(v23) .. " " .. (v23 ~= 1 and p22.RewardInfo.DisplayNamePlural or p22.RewardInfo.DisplayName) or p22.RewardData.Name .. " " .. v_u_6.Cosmetics[p22.RewardData.Name].Type
+	end
+	return v24
+end
+function v_u_16.GetRewardBubbleDescription(p25) -- name: GetRewardBubbleDescription
+	-- upvalues: (copy) v_u_9, (copy) v_u_8, (copy) v_u_7
+	local v26 = p25.RewardInfo and p25.RewardInfo.BubbleDescription or p25.RewardInfo and p25.RewardInfo.Type == "Lootbox" and (p25.RewardData.Weapon and (p25.RewardData.Weapon ~= "IsRandom" and p25.RewardData.Weapon ~= "IsUniversal") and "Contains special items for " .. p25.RewardData.Weapon .. "!" or p25.RewardInfo.LootboxDescription) or p25.RewardInfo and p25.RewardInfo.Type == "Weapon" and (p25:_IsUnreleasedWeapon() and "in " .. v_u_9:TimeFormat2(v_u_8:GetTimeUntilWeaponRelease(p25.RewardData.Name)) .. "!" or v_u_7.Items[p25.RewardData.Name].Status .. " Weapon")
+	if not v26 then
+		if p25.RewardData.Weapon == "IsUniversal" then
+			return "Given to all weapons forever!"
+		end
+		if p25.RewardData.Weapon == "IsRandom" then
+			return "Given to a random weapon!"
+		end
+		v26 = p25.RewardData.Weapon and "Given to " .. p25.RewardData.Weapon .. "!" or (p25.CosmeticInfo and p25.CosmeticInfo.Description or "???")
+	end
+	return v26
+end
+function v_u_16.SetParent(p27, p28) -- name: SetParent
+	p27.Frame.Parent = p28
+end
+function v_u_16.SetInteractable(p29, p30) -- name: SetInteractable
+	p29.Frame.Reward.Interactable = p30
+	if p29.CosmeticSlot then
+		p29.CosmeticSlot:SetInteractable(p30)
+	end
+end
+function v_u_16.SetWeapon(p31, p32) -- name: SetWeapon
+	-- upvalues: (copy) v_u_7, (copy) v_u_10
+	if p31.CosmeticSlot then
+		return p31.CosmeticSlot:SetWeapon(p32)
+	else
+		if p32 == "IsRandom" and (p31.RewardInfo and p31.RewardInfo.Type == "Lootbox") then
+			p32 = nil
+		end
+		if p32 then
+			local v33 = v_u_7.Items[p32]
+			local v34 = v_u_7.ViewModels[p32]
+			local v35 = p32 == "IsUniversal" and true or p32 == "IsRandom"
+			local v36
+			if p32 == "IsUniversal" then
+				v36 = v_u_7.UNIVERSAL_WEAPON_ICON
+			elseif p32 == "IsRandom" then
+				v36 = v_u_7.RANDOM_WEAPON_ICON
+			else
+				v36 = not v34 and "" or (v34.ImageCentered or v34.Image)
+			end
+			p31.Frame.Reward.Weapon.Visible = true
+			p31.Frame.Reward.Weapon.Container.IconCanvas.Icon.Image = v36
+			p31.Frame.Reward.Weapon.Container.IconCanvas.Icon.ImageTransparency = v35 and 0.25 or 0
+			p31.Frame.Reward.Weapon.Container.IconCanvas.Icon.Size = v35 and UDim2.new(0.7, 0, 0.7, 0) or UDim2.new(4, 0, 4, 0)
+			v_u_10:ApplyItemStatusToBackground(p31.Frame.Reward.Weapon.Container.Background, p31.Frame.Reward.Weapon.Container.Outline.UIStroke, v33 and v33.Status or "Standard")
+		else
+			p31.Frame.Reward.Weapon.Visible = false
+		end
+	end
+end
+function v_u_16.OnClick(p37, p38) -- name: OnClick
+	p37._on_click_callback = p38
+end
+function v_u_16.EnableOwnedLogic(p39, p40) -- name: EnableOwnedLogic
+	if p39.CosmeticSlot then
+		p39.CosmeticSlot:EnableOwnedLogic(p40)
+	end
+end
+function v_u_16.HideWeaponVisual(p41) -- name: HideWeaponVisual
+	p41.Frame.Reward.Weapon.Visible = false
+	if p41.CosmeticSlot then
+		p41.CosmeticSlot.Frame.Button.Weapon.Visible = false
+	end
+end
+function v_u_16.HideBackground(p42) -- name: HideBackground
+	if p42.CosmeticSlot then
+		p42.CosmeticSlot:HideBackground()
+	end
+end
+function v_u_16.ZoomOutViewportFrame(p43) -- name: ZoomOutViewportFrame
+	if p43.CosmeticSlot then
+		p43.CosmeticSlot:ZoomOutViewportFrame()
+	end
+end
+function v_u_16.UseHighResolutionImage(p44) -- name: UseHighResolutionImage
+	if p44.RewardInfo then
+		p44.Frame.Reward.Icon.Image = p44.RewardInfo.ImageHighResolution or p44.RewardInfo.Image
+	end
+	if p44.CosmeticSlot then
+		p44.CosmeticSlot:UseHighResolutionImage()
+	end
+end
+function v_u_16.SetNameText(p45, p46) -- name: SetNameText
+	p45.Frame.Reward.Title.Text = p46
+	if p45.CosmeticSlot then
+		p45.CosmeticSlot.Frame.Button.Title.Text = p46
+	end
+end
+function v_u_16.LockedImage(p47) -- name: LockedImage
+	p47.Frame.Reward.Icon.ImageColor3 = Color3.fromRGB(0, 0, 0)
+	p47.Frame.Reward.Icon.ImageTransparency = 0.5
+	if p47.CosmeticSlot then
+		p47.CosmeticSlot.Frame.Button.Icon.ImageColor3 = Color3.fromRGB(0, 0, 0)
+		p47.CosmeticSlot.Frame.Button.Icon.ImageTransparency = 0.5
+	end
+end
+function v_u_16.InvertNameText(p48) -- name: InvertNameText
+	if p48.RewardInfo and p48.RewardInfo.Type == "Weapon" then
+		p48.Frame.Reward.Title.Visible = false
+	else
+		p48.Frame.Reward.Title.TextColor3 = Color3.fromRGB(0, 0, 0)
+		p48.Frame.Reward.Title.UIStroke.Enabled = false
+	end
+end
+function v_u_16.SetBubbleAutoCloseDelay(p49, p50) -- name: SetBubbleAutoCloseDelay
+	p49._bubble_auto_close_delay = p50
+end
+function v_u_16.CloseBubble(p51) -- name: CloseBubble
+	-- upvalues: (copy) v_u_4
+	p51._bubble_hash = p51._bubble_hash + 1
+	for _, v52 in pairs(p51._bubble_connections) do
+		v52:Disconnect()
+	end
+	p51._bubble_connections = {}
+	p51._open_bubble_upwards = nil
+	if p51._bubble_frame then
+		p51._bubble_frame:Destroy()
+		p51._bubble_frame = nil
+	end
+	if p51._bubble_reward_slot then
+		p51._bubble_reward_slot:Destroy()
+		p51._bubble_reward_slot = nil
+	end
+	v_u_4:UnbindFromRenderStep("RewardSlotOpenBubble")
+end
+function v_u_16.OpenBubble(p_u_53, p54, p55) -- name: OpenBubble
+	-- upvalues: (copy) v_u_14, (copy) v_u_13, (copy) v_u_16, (copy) v_u_7, (copy) v_u_10, (copy) v_u_3, (copy) v_u_2, (copy) v_u_5, (copy) v_u_4
+	p_u_53:CloseBubble()
+	p_u_53._open_bubble_upwards = p54
+	p_u_53._bubble_hash = p_u_53._bubble_hash + 1
+	local v_u_56 = p_u_53._bubble_hash
+	local v57 = p55 or 1
+	local v58 = UDim2.new(v_u_14.Size.X.Scale * v57, v_u_14.Size.X.Offset * v57, v_u_14.Size.Y.Scale * v57, v_u_14.Size.Y.Offset * v57)
+	local v_u_59 = UDim2.new(v58.X.Scale / 2, v58.X.Offset / 2, v58.Y.Scale / 2, v58.Y.Offset / 2)
+	p_u_53._bubble_frame = v_u_14:Clone()
+	p_u_53._bubble_frame.Title.Text = p_u_53:GetRewardBubbleTitle()
+	p_u_53._bubble_frame.Description.Text = p_u_53:GetRewardBubbleDescription()
+	p_u_53._bubble_frame.Size = v_u_59
+	p_u_53._bubble_frame.Parent = v_u_13:GetTo("MainFrame")
+	p_u_53._bubble_frame:TweenSize(v58, "Out", "Back", 0.25, true)
+	p_u_53._bubble_reward_slot = v_u_16.new(p_u_53.RewardData, true)
+	p_u_53._bubble_reward_slot:OnClick(function() end)
+	p_u_53._bubble_reward_slot:InvertNameText()
+	p_u_53._bubble_reward_slot:SetParent(p_u_53._bubble_frame.Reward)
+	if p_u_53:_IsUnreleasedWeapon() then
+		p_u_53._bubble_reward_slot:LockedImage()
+	end
+	if p_u_53.RewardInfo and p_u_53.RewardInfo.Type == "Weapon" then
+		local v60 = v_u_7.Items[p_u_53.RewardInfo.DisplayName]
+		if v60 then
+			v60 = v_u_7.Items[p_u_53.RewardInfo.DisplayName].Status
+		end
+		v_u_10:ApplyItemStatusToText(p_u_53._bubble_frame.Title, v60)
+		v_u_10:ApplyItemStatusToText(p_u_53._bubble_frame.Description, v60)
+	elseif p_u_53.RewardData and p_u_53.RewardData.Weapon then
+		local v61 = v_u_10
+		local v62 = p_u_53._bubble_frame.Description
+		local v63 = v_u_7.Items[p_u_53.RewardData.Weapon]
+		if v63 then
+			v63 = v_u_7.Items[p_u_53.RewardData.Weapon].Status
+		end
+		v61:ApplyItemStatusToText(v62, v63)
+	elseif p_u_53.RewardInfo and p_u_53.RewardInfo.NameStatus then
+		v_u_10:ApplyItemStatusToText(p_u_53._bubble_frame.Title, p_u_53.RewardInfo.NameStatus)
+	end
+	local v64 = p_u_53._bubble_connections
+	local v65 = v_u_3:GetPropertyChangedSignal("MenuIsOpen")
+	local function v66()
+		-- upvalues: (ref) v_u_3, (copy) p_u_53
+		if v_u_3.MenuIsOpen then
+			p_u_53:CloseBubble()
+		end
+	end
+	table.insert(v64, v65:Connect(v66))
+	local v67 = p_u_53._bubble_connections
+	local v68 = v_u_2.InputBegan
+	table.insert(v67, v68:Connect(function(p69)
+		-- upvalues: (copy) p_u_53
+		if p69.UserInputType == Enum.UserInputType.MouseButton1 or (p69.KeyCode == Enum.KeyCode.Return or (p69.UserInputType == Enum.UserInputType.Touch or (p69.KeyCode == Enum.KeyCode.ButtonA or p69.KeyCode == Enum.KeyCode.ButtonB))) then
+			p_u_53:CloseBubble()
+		end
+	end))
+	local v70 = p_u_53._bubble_connections
+	local v71 = p_u_53.Frame.AncestryChanged
+	local function v72()
+		-- upvalues: (copy) p_u_53, (ref) v_u_5
+		if not p_u_53.Frame:IsDescendantOf(workspace) and (v_u_5.LocalPlayer:FindFirstChild("PlayerGui") and not p_u_53.Frame:IsDescendantOf(v_u_5.LocalPlayer.PlayerGui)) then
+			p_u_53:CloseBubble()
+		end
+	end
+	table.insert(v70, v71:Connect(v72))
+	local v73 = p_u_53._bubble_connections
+	local v74 = p_u_53.Frame:GetPropertyChangedSignal("AbsolutePosition")
+	table.insert(v73, v74:Connect(function()
+		-- upvalues: (copy) p_u_53
+		p_u_53:_UpdateBubblePosition()
+	end))
+	local v75 = p_u_53._bubble_connections
+	local v76 = p_u_53.Frame:GetPropertyChangedSignal("AbsoluteSize")
+	table.insert(v75, v76:Connect(function()
+		-- upvalues: (copy) p_u_53
+		p_u_53:_UpdateBubblePosition()
+	end))
+	v_u_4:BindToRenderStep("RewardSlotOpenBubble", Enum.RenderPriority.Camera.Value - 1, function()
+		-- upvalues: (copy) p_u_53
+		p_u_53:_UpdateBubblePosition()
+	end)
+	p_u_53:_UpdateBubblePosition()
+	if p_u_53._bubble_auto_close_delay then
+		task.delay(p_u_53._bubble_auto_close_delay, function()
+			-- upvalues: (copy) p_u_53, (copy) v_u_56, (copy) v_u_59
+			if p_u_53._bubble_hash == v_u_56 then
+				p_u_53._bubble_frame:TweenSize(v_u_59, "In", "Quint", 0.25, true)
+				wait(0.25)
+				if p_u_53._bubble_hash == v_u_56 then
+					p_u_53:CloseBubble()
+				end
+			else
+				return
+			end
+		end)
+	end
+end
+function v_u_16.Destroy(p77) -- name: Destroy
+	p77:CloseBubble()
+	p77.Frame:Destroy()
+	if p77.CosmeticSlot then
+		p77.CosmeticSlot:Destroy()
+	end
+end
+function v_u_16._IsUnreleasedWeapon(p78) -- name: _IsUnreleasedWeapon
+	-- upvalues: (copy) v_u_8
+	local v79 = p78.RewardInfo
+	if v79 then
+		if p78.RewardInfo.Type == "Weapon" then
+			v79 = not table.find(v_u_8:GetReleasedOwnableWeapons(), p78.RewardData.Name)
+		else
+			v79 = false
+		end
+	end
+	return v79
+end
+function v_u_16._OnClick(p80) -- name: _OnClick
+	if p80._on_click_callback then
+		return p80._on_click_callback()
+	end
+	p80:OpenBubble()
+end
+function v_u_16._GetLayerCollector(p81) -- name: _GetLayerCollector
+	local v82 = p81.Frame.Parent
+	while v82 and not v82:IsA("LayerCollector") do
+		v82 = v82.Parent
+	end
+	return v82
+end
+function v_u_16._UpdateBubblePosition(p83) -- name: _UpdateBubblePosition
+	-- upvalues: (copy) v_u_13
+	if p83._bubble_frame.Parent then
+		local v84 = p83:_GetLayerCollector()
+		local v85
+		if v84 then
+			v85 = v84:IsA("SurfaceGui")
+		else
+			v85 = v84
+		end
+		local v86, v87
+		if v85 then
+			local v88 = v84.Adornee or v84.Parent
+			if v88:IsA("BasePart") then
+				local v89 = workspace.CurrentCamera:WorldToScreenPoint(v88.Position)
+				if v89.Z < 0 then
+					v86 = -p83._bubble_frame.AbsoluteSize * 10
+				else
+					v86 = v_u_13:ScreenPointToPosition(v89)
+				end
+			else
+				v86 = Vector2.new()
+			end
+			v87 = Vector2.new()
+		else
+			v86 = p83.Frame.AbsolutePosition
+			v87 = p83.Frame.AbsoluteSize
+		end
+		local v90 = v86 - p83._bubble_frame.Parent.AbsolutePosition
+		local v91
+		if p83._open_bubble_upwards == true then
+			v91 = false
+		else
+			v91 = p83._open_bubble_upwards == false and true or v90.Y + v87.Y / 2 < p83._bubble_frame.Parent.AbsoluteSize.Y / 2
+		end
+		local v92 = p83._bubble_frame
+		local v93 = UDim2.new
+		local v94 = v90.X + v87.X / 2
+		local v95 = p83._bubble_frame.AbsoluteSize.X / 2 + 10
+		local v96 = p83._bubble_frame.Parent.AbsoluteSize.X - p83._bubble_frame.AbsoluteSize.X / 2 - 10
+		v92.Position = v93(0, math.clamp(v94, v95, v96), v85 and 0 or (v91 and 0.02 or -0.02), v90.Y + (not v91 and 0 or v87.Y))
+		local v97 = p83._bubble_frame
+		local v98
+		if v91 then
+			v98 = Vector2.new(0.5, 0)
+		else
+			v98 = Vector2.new(0.5, 1)
+		end
+		v97.AnchorPoint = v98
+		local v99 = p83._bubble_frame.Arrow
+		local v100 = UDim2.new
+		local v101 = v90.X + v87.X / 2 - (p83._bubble_frame.AbsolutePosition.X - p83._bubble_frame.Parent.AbsolutePosition.X)
+		local v102 = p83._bubble_frame.Arrow.AbsoluteSize.X * 0.875 + 10
+		local v103 = p83._bubble_frame.AbsoluteSize.X - p83._bubble_frame.Arrow.AbsoluteSize.X * 0.875 - 10
+		v99.Position = v100(0, math.clamp(v101, v102, v103), v91 and 0 or 1, v91 and 2 or -2)
+	end
+end
+function v_u_16._Setup(p_u_104) -- name: _Setup
+	-- upvalues: (copy) v_u_11, (copy) v_u_7, (copy) v_u_9, (copy) v_u_10, (copy) v_u_12
+	if p_u_104.CosmeticInfo then
+		p_u_104.CosmeticSlot = v_u_11.new(p_u_104.RewardData.Name, p_u_104._is_locked, p_u_104._ignore_button_effects)
+		p_u_104.CosmeticSlot:SetQuantity(p_u_104.RewardData.Quantity)
+		p_u_104.CosmeticSlot.Frame.Parent = p_u_104.Frame
+		p_u_104.CosmeticSlot.Frame.Button.MouseButton1Click:Connect(function()
+			-- upvalues: (copy) p_u_104
+			p_u_104:_OnClick()
+		end)
+	elseif p_u_104.RewardInfo then
+		local v105 = v_u_7.Items[p_u_104.RewardData.Name]
+		local v106 = p_u_104.RewardInfo.Type ~= "Weapon" and p_u_104.RewardInfo.PrioritizeNameOverQuantity
+		if v106 then
+			v106 = (p_u_104.RewardData.Quantity or 1) == 1
+		end
+		p_u_104.Frame.Reward.Visible = true
+		p_u_104.Frame.Reward.Title.Text = v106 and p_u_104.RewardInfo.DisplayName or "\195\151" .. v_u_9:PrettyNumber(p_u_104.RewardData.Quantity or 1)
+		p_u_104.Frame.Reward.Title.Size = v106 and UDim2.new(0.9, 0, 0.2, 0) or UDim2.new(0.9, 0, 0.4, 0)
+		p_u_104.Frame.Reward.Icon.Image = p_u_104.RewardInfo.Image
+		p_u_104.Frame.Reward.Icon.Size = UDim2.new(p_u_104.RewardInfo.ImageScale, 0, p_u_104.RewardInfo.ImageScale, 0)
+		local v107 = v_u_10
+		local v108 = p_u_104.Frame.Reward.Title
+		local v109 = p_u_104.RewardInfo.NameStatus
+		if v109 then
+			v105 = v109
+		elseif v105 then
+			v105 = v105.Status
+		end
+		v107:ApplyItemStatusToText(v108, v105)
+		p_u_104.Frame.Reward.MouseButton1Click:Connect(function()
+			-- upvalues: (copy) p_u_104
+			p_u_104:_OnClick()
+		end)
+		if not p_u_104._ignore_button_effects then
+			v_u_12:Add(p_u_104.Frame.Reward)
+		end
+	else
+		warn("reward_data = {")
+		for v110, v111 in pairs(p_u_104.RewardData) do
+			warn("\t", v110, v111)
+		end
+		warn("}")
+		local v112 = p_u_104.RewardData.Name
+		assert(false, v112)
+	end
+	p_u_104:SetWeapon(p_u_104.RewardData.Weapon)
+end
+function v_u_16._Init(p113) -- name: _Init
+	p113:_Setup()
+end
+return v_u_16

@@ -1,0 +1,71 @@
+game:GetService("TweenService")
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = workspace.CurrentCamera
+local v_u_4 = { 0.086, 0.156, 0.128 }
+local v_u_5 = { 1, 1, 0.639 }
+local v_u_6 = setmetatable({}, v_u_2)
+v_u_6.__index = v_u_6
+function v_u_6.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_6
+	local v7 = v_u_2.new(...)
+	local v8 = v_u_6
+	local v9 = setmetatable(v7, v8)
+	v9._color_objects = {}
+	v9._color_sequence_objects = {}
+	v9._brick_color_objects = {}
+	v9:_Init()
+	return v9
+end
+function v_u_6.Update(p10, _) -- name: Update
+	-- upvalues: (copy) v_u_4, (copy) v_u_5
+	workspace:GetServerTimeNow()
+	local v11 = p10:_GetOffset() % 1
+	for _, v12 in pairs(p10._color_objects) do
+		local v13 = v12:GetAttribute("WrapGroup") or 1
+		v12.Color = Color3.fromHSV(v11, v_u_4[v13], v_u_5[v13])
+	end
+	for _, v14 in pairs(p10._color_sequence_objects) do
+		local v15 = v14:GetAttribute("WrapGroup") or 1
+		v14.Color = ColorSequence.new(Color3.fromHSV(v11, v_u_4[v15], v_u_5[v15]))
+	end
+	for _, v16 in pairs(p10._brick_color_objects) do
+		local v17 = v16:GetAttribute("WrapGroup") or 1
+		v16.Color = BrickColor.new(Color3.fromHSV(v11, v_u_4[v17], v_u_5[v17]))
+	end
+end
+function v_u_6._NormalizeAngle(_, p18) -- name: _NormalizeAngle
+	local v19 = p18 % 6.283185307179586 / 6.283185307179586 * 2 - 1
+	return math.abs(v19)
+end
+function v_u_6._GetOffset(p20) -- name: _GetOffset
+	-- upvalues: (copy) v_u_3
+	local v21 = v_u_3.CFrame.Position
+	local v22, v23, v24 = v_u_3.CFrame:ToEulerAnglesXYZ()
+	local v25 = p20:_NormalizeAngle(v22)
+	local v26 = p20:_NormalizeAngle(v23)
+	return (v21 + Vector3.new(v25, v26, p20:_NormalizeAngle(v24)) * 32).Magnitude / 128
+end
+function v_u_6._Evaluate(p27, p28) -- name: _Evaluate
+	if p28:IsA("BasePart") then
+		local v29 = p27._color_objects
+		table.insert(v29, p28)
+		return
+	elseif p28:IsA("ParticleEmitter") or (p28:IsA("Beam") or p28:IsA("Trail")) then
+		local v30 = p27._color_sequence_objects
+		table.insert(v30, p28)
+	elseif p28:IsA("RopeConstraint") or p28:IsA("RodConstraint") then
+		local v31 = p27._brick_color_objects
+		table.insert(v31, p28)
+	end
+end
+function v_u_6._Setup(p32) -- name: _Setup
+	p32:_Evaluate(p32.Object)
+	for _, v33 in p32.ExtraObjects do
+		p32:_Evaluate(v33)
+	end
+end
+function v_u_6._Init(p34) -- name: _Init
+	p34:_Setup()
+end
+return v_u_6

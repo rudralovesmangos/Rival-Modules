@@ -1,0 +1,71 @@
+local v1 = game:GetService("Players")
+local v_u_2 = require(v1.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6._started = 0
+	v6._clouds = {}
+	v6._slow_clouds = {}
+	v6._rain_1 = {}
+	v6._rain_2 = {}
+	v6._moon_glow = {}
+	v6:_Init()
+	return v6
+end
+function v_u_3.Update(p7, p8) -- name: Update
+	p7._started = p7._started + p8
+	local v9 = p7._started
+	local v10 = -v9 / 10
+	local v11 = v9 / 1.5
+	local v12 = v9 * 1.5
+	for _, v13 in p7._clouds do
+		v13.OffsetStudsU = v10 / 2 % v13.StudsPerTileU
+	end
+	for _, v14 in p7._slow_clouds do
+		v14.OffsetStudsU = v10 / 3.141592653589793 % v14.StudsPerTileU
+	end
+	for _, v15 in p7._rain_1 do
+		v15.OffsetStudsU = v15.StudsPerTileU - v11 % v15.StudsPerTileU
+		v15.OffsetStudsV = v15.StudsPerTileV - v11 * 2 % v15.StudsPerTileV
+	end
+	for _, v16 in p7._rain_2 do
+		v16.OffsetStudsU = v11 % v16.StudsPerTileU
+		v16.OffsetStudsV = v16.StudsPerTileV - v11 * 2 % v16.StudsPerTileV
+	end
+	local v17 = v12 * 2
+	local v18 = math.sin(v17) / 2 + 0.5
+	for _, v19 in p7._moon_glow do
+		v19.Transparency = math.lerp(0.482, 0.262, v18)
+	end
+end
+function v_u_3._Setup(p20) -- name: _Setup
+	for _, v21 in pairs(p20.ExtraObjects) do
+		if v21:IsA("Texture") and v21.Name == "Clouds" then
+			local v22 = p20._clouds
+			table.insert(v22, v21)
+		elseif v21:IsA("Texture") and v21.Name == "SlowClouds" then
+			local v23 = p20._slow_clouds
+			table.insert(v23, v21)
+		elseif v21:IsA("Texture") and v21.Name == "Rain1" then
+			local v24 = p20._rain_1
+			table.insert(v24, v21)
+		elseif v21:IsA("Texture") and v21.Name == "Rain2" then
+			local v25 = p20._rain_2
+			table.insert(v25, v21)
+		else
+			if not v21:IsA("Texture") or v21.Name ~= "MoonGlow" then
+				continue
+			end
+			local v26 = p20._moon_glow
+			table.insert(v26, v21)
+		end
+	end
+end
+function v_u_3._Init(p27) -- name: _Init
+	p27:_Setup()
+end
+return v_u_3

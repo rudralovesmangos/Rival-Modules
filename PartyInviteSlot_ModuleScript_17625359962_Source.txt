@@ -1,0 +1,132 @@
+local v_u_1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("SocialService")
+local v_u_3 = game:GetService("HttpService")
+local v_u_4 = game:GetService("Players")
+local v_u_5 = require(v_u_1.Modules.CONSTANTS)
+local v_u_6 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.ComplianceController)
+local v_u_7 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.QueuePadController)
+local v_u_8 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.FighterController)
+local v_u_9 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.SocialController)
+local v_u_10 = require(v_u_4.LocalPlayer.PlayerScripts.Controllers.PartyController)
+local v_u_11 = require(v_u_4.LocalPlayer.PlayerScripts.Modules.ButtonEffect)
+local v_u_12 = v_u_4.LocalPlayer.PlayerScripts.UserInterface:WaitForChild("PartyInviteSlot")
+local v_u_13 = {}
+v_u_13.__index = v_u_13
+function v_u_13.new(p14, p15, p16, p17) -- name: new
+	-- upvalues: (copy) v_u_13, (copy) v_u_12
+	local v18 = v_u_13
+	local v19 = setmetatable({}, v18)
+	v19.Frame = v_u_12:Clone()
+	v19._destroyed = false
+	v19._player_object = p14
+	if not p15 then
+		if v19._player_object then
+			p15 = v19._player_object.UserId or nil
+		else
+			p15 = nil
+		end
+	end
+	v19._user_id = p15
+	if not p16 then
+		if v19._player_object then
+			p16 = v19._player_object.DisplayName or nil
+		else
+			p16 = nil
+		end
+	end
+	v19._display_name = p16
+	if not p17 then
+		if v19._player_object then
+			p17 = v19._player_object.Name or nil
+		else
+			p17 = nil
+		end
+	end
+	v19._username = p17
+	v19:_Init()
+	return v19
+end
+function v_u_13.StillHere(p20) -- name: StillHere
+	-- upvalues: (copy) v_u_4
+	local v21 = p20._player_object
+	if v21 then
+		v21 = p20._player_object.Parent == v_u_4
+	end
+	return v21
+end
+function v_u_13.GetUserID(p22) -- name: GetUserID
+	return p22._user_id
+end
+function v_u_13.UpdateCooldowns(p23) -- name: UpdateCooldowns
+	-- upvalues: (copy) v_u_7, (copy) v_u_10
+	p23.Frame.Buttons.Challenge.Button.Off.Visible = v_u_7:IsChallengeRequestOnCooldown(p23._player_object)
+	p23.Frame.Buttons.Challenge.Button.On.Visible = not p23.Frame.Buttons.Challenge.Button.Off.Visible
+	p23.Frame.Buttons.Invite.Button.Off.Visible = v_u_10:IsInviteRequestOnCooldown(p23._player_object)
+	p23.Frame.Buttons.Invite.Button.On.Visible = not p23.Frame.Buttons.Invite.Button.Off.Visible
+end
+function v_u_13.Destroy(p24) -- name: Destroy
+	p24._destroyed = true
+	p24.Frame:Destroy()
+end
+function v_u_13._Update(p25) -- name: _Update
+	p25.Frame.DisplayName.Controls.Position = UDim2.new(0, p25.Frame.DisplayName.TextBounds.X, 0.5, 0)
+end
+function v_u_13._CheckFriendsWith(p26) -- name: _CheckFriendsWith
+	-- upvalues: (copy) v_u_9
+	if p26._destroyed then
+		return
+	elseif v_u_9:IsFriendsWith(p26._user_id) then
+		p26.Frame.Name = "Friends"
+		local v27 = p26.Frame
+		v27.LayoutOrder = v27.LayoutOrder + 999999
+	end
+end
+function v_u_13._Setup(p28) -- name: _Setup
+	-- upvalues: (copy) v_u_8, (copy) v_u_7, (copy) v_u_10, (copy) v_u_5, (copy) v_u_6
+	local v29 = v_u_8:GetFighter(p28._player_object)
+	p28.Frame.Buttons.Challenge.Visible = v_u_7:CanChallenge(p28._player_object)
+	p28.Frame.Buttons.Invite.Visible = v_u_10:CanInvitePlayerToParty(p28._player_object)
+	p28.Frame.Buttons.InviteExternal.Visible = not p28._player_object
+	p28.Frame.Icon.Image = string.format(v_u_5.HEADSHOT_IMAGE, p28._user_id)
+	p28.Frame.DisplayName.Controls.Image = v29 and v_u_5.CONTROLS_IMAGES[v29:Get("Controls")] or ""
+	p28.Frame.DisplayName.Text = p28._player_object and v_u_6:GetName(p28._player_object) or (p28._display_name or "")
+	p28.Frame.Username.Text = p28._player_object and "@" .. p28._player_object.Name or (p28._username and ("@" .. p28._username or "") or "")
+	p28.Frame.Name = "Lobby"
+	p28.Frame.LayoutOrder = 0
+end
+function v_u_13._Init(p_u_30) -- name: _Init
+	-- upvalues: (copy) v_u_7, (copy) v_u_10, (copy) v_u_3, (copy) v_u_1, (copy) v_u_2, (copy) v_u_4, (copy) v_u_11
+	p_u_30.Frame.DisplayName:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		-- upvalues: (copy) p_u_30
+		p_u_30:_Update()
+	end)
+	p_u_30.Frame.Buttons.Challenge.Button.MouseButton1Click:Connect(function()
+		-- upvalues: (ref) v_u_7, (copy) p_u_30
+		v_u_7:SendChallengeRequest(p_u_30._player_object)
+	end)
+	p_u_30.Frame.Buttons.Invite.Button.MouseButton1Click:Connect(function()
+		-- upvalues: (ref) v_u_10, (copy) p_u_30
+		v_u_10:SendPartyInvite(p_u_30._player_object)
+	end)
+	p_u_30.Frame.Buttons.InviteExternal.Button.MouseButton1Click:Connect(function()
+		-- upvalues: (copy) p_u_30, (ref) v_u_3, (ref) v_u_1, (ref) v_u_2, (ref) v_u_4
+		local v31 = Instance.new("ExperienceInviteOptions")
+		v31.PromptMessage = "Invite to your party!"
+		v31.InviteMessageId = "466fc19d-8334-514f-80e7-cba27e22bc22"
+		v31.InviteUser = p_u_30._user_id
+		v31.LaunchData = v_u_3:JSONEncode({
+			["PartyInviteHash"] = v_u_1.Remotes.Matchmaking.RequestPartyInviteData:InvokeServer()
+		})
+		v_u_2:PromptGameInvite(v_u_4.LocalPlayer, v31)
+		p_u_30.Frame.Buttons.InviteExternal.Button.On.Visible = false
+		p_u_30.Frame.Buttons.InviteExternal.Button.Off.Visible = true
+	end)
+	p_u_30:_Setup()
+	p_u_30:_Update()
+	p_u_30:UpdateCooldowns()
+	task.defer(p_u_30._CheckFriendsWith, p_u_30)
+	v_u_11:Add(p_u_30.Frame.Buttons.Invite.Button)
+	v_u_11:Add(p_u_30.Frame.Buttons.InviteExternal.Button)
+	v_u_11:Add(p_u_30.Frame.Buttons.Challenge.Button)
+end
+return v_u_13

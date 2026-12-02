@@ -1,0 +1,36 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v1.Modules.Utility)
+local v_u_4 = require(v2.LocalPlayer.PlayerScripts.Modules.ViewModels["Paintball Gun"])
+local v_u_5 = v2.LocalPlayer.PlayerScripts.Assets.Misc:WaitForChild("BalloonExplosionEffect"):WaitForChild("Attachment")
+local v_u_6 = { ColorSequence.new(Color3.fromRGB(61, 90, 255)), ColorSequence.new(Color3.fromRGB(88, 255, 62)), ColorSequence.new(Color3.fromRGB(255, 232, 57)) }
+local v_u_7 = setmetatable({}, v_u_4)
+v_u_7.__index = v_u_7
+function v_u_7.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_7
+	local v8 = v_u_4.new(...)
+	local v9 = v_u_7
+	local v10 = setmetatable(v8, v9)
+	v10:_Init()
+	return v10
+end
+function v_u_7.CustomImpactMarker(_, p11) -- name: CustomImpactMarker
+	-- upvalues: (copy) v_u_6, (copy) v_u_5, (copy) v_u_3
+	local v12 = v_u_6[math.random(#v_u_6)]
+	local v13 = v_u_5:Clone()
+	v13.flash.Color = v12
+	v13.impact1.Color = v12
+	v13.impact2.Color = v12
+	v13.specs2Balloon.Color = v12
+	v13.specs2Balloon2.Color = v12
+	v13.Parent = p11
+	for _, v14 in pairs(v13:GetChildren()) do
+		if not v14:IsA("ParticleEmitter") then
+			continue
+		end
+		v_u_3:ScaleParticleEmitter(v14, 0.16666666666666666)
+	end
+	v_u_3:PlayParticles(v13)
+end
+function v_u_7._Init(_) -- name: _Init end
+return v_u_7

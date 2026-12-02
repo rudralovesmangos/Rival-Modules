@@ -1,0 +1,106 @@
+local v_u_1 = game:GetService("TweenService")
+local v2 = game:GetService("Players")
+local v_u_3 = require(v2.LocalPlayer.PlayerScripts.Modules.WrapGroupObject)
+local v_u_4 = TweenInfo.new(0.05, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+local v_u_5 = TweenInfo.new(0, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+local v_u_6 = NumberRange.new(0.3, 0.5)
+local v_u_7 = NumberRange.new(0.25, 0.3)
+local v_u_8 = NumberRange.new(1, 3)
+local v_u_9 = NumberRange.new(0, 5)
+local v_u_10 = setmetatable({}, v_u_3)
+v_u_10.__index = v_u_10
+function v_u_10.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_10
+	local v11 = v_u_3.new(...)
+	local v12 = v_u_10
+	local v13 = setmetatable(v11, v12)
+	v13._flashes1 = {}
+	v13._flashes2 = {}
+	v13._flashes3 = {}
+	v13._flashes4 = {}
+	v13._flashes_large = {}
+	v13._started = 0
+	v13._next_flash = 0
+	v13._last_index = 0
+	v13:_Init()
+	return v13
+end
+function v_u_10.Update(p_u_14, p15) -- name: Update
+	-- upvalues: (copy) v_u_6, (copy) v_u_7, (copy) v_u_9, (copy) v_u_8, (copy) v_u_1, (copy) v_u_4, (copy) v_u_5
+	p_u_14._started = p_u_14._started + p15
+	if p_u_14._started >= p_u_14._next_flash then
+		p_u_14._next_flash = p_u_14._started + Random.new():NextNumber(v_u_6.Min, v_u_6.Max)
+		local v16 = {}
+		if p_u_14._last_index ~= 1 then
+			table.insert(v16, 1)
+		end
+		if p_u_14._last_index ~= 2 then
+			table.insert(v16, 2)
+		end
+		if p_u_14._last_index ~= 3 then
+			table.insert(v16, 3)
+		end
+		if p_u_14._last_index ~= 4 then
+			table.insert(v16, 4)
+		end
+		p_u_14._last_index = v16[Random.new():NextInteger(1, #v16)]
+		local v_u_17 = Random.new():NextNumber(v_u_7.Min, v_u_7.Max)
+		local v18 = Random.new():NextNumber(v_u_9.Min, v_u_9.Max)
+		local v19 = Random.new():NextNumber(v_u_9.Min, v_u_9.Max)
+		local v_u_20 = Random.new():NextInteger(v_u_8.Min, v_u_8.Max)
+		for _, v_u_21 in pairs(p_u_14[("_flashes%*"):format(p_u_14._last_index)]) do
+			v_u_21.OffsetStudsU = v18
+			v_u_21.OffsetStudsV = v19
+			task.spawn(function()
+				-- upvalues: (copy) v_u_20, (ref) v_u_1, (copy) v_u_21, (ref) v_u_4, (copy) p_u_14, (copy) v_u_17, (ref) v_u_5
+				for _ = 1, v_u_20 do
+					local v22 = v_u_1:Create(v_u_21, v_u_4, {
+						["Transparency"] = 0.1
+					})
+					v22:Play()
+					local v23 = p_u_14._tweens
+					table.insert(v23, v22)
+					task.wait(v_u_4.Time)
+					local v24 = v_u_1:Create(v_u_21, TweenInfo.new(v_u_17, v_u_5.EasingStyle, v_u_5.EasingDirection), {
+						["Transparency"] = 1
+					})
+					v24:Play()
+					local v25 = p_u_14._tweens
+					table.insert(v25, v24)
+					task.wait(v_u_17 / 1.5)
+				end
+			end)
+		end
+		for _, v26 in pairs(p_u_14._flashes_large) do
+			v26.Transparency = 0.85
+			local v27 = v_u_1:Create(v26, TweenInfo.new(v_u_17 + 0.5, v_u_5.EasingStyle, v_u_5.EasingDirection), {
+				["Transparency"] = 1
+			})
+			v27:Play()
+			local v28 = p_u_14._tweens
+			table.insert(v28, v27)
+		end
+	end
+end
+function v_u_10._Setup(p29) -- name: _Setup
+	for _, v30 in pairs(p29.ExtraObjects) do
+		if v30.Name == "FlashesBackground" then
+			local v31 = p29._flashes_large
+			table.insert(v31, v30)
+		else
+			for v32 = 1, 4 do
+				if v30.Name ~= ("Flashes%*"):format(v32) then
+					continue
+				end
+				local v33 = p29[("_flashes%*"):format(v32)]
+				table.insert(v33, v30)
+				v30.Transparency = 1
+			end
+		end
+	end
+	p29._started = workspace:GetServerTimeNow()
+end
+function v_u_10._Init(p34) -- name: _Init
+	p34:_Setup()
+end
+return v_u_10
