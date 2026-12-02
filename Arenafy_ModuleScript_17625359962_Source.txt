@@ -1,0 +1,41 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayClient(p7, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayClient(p7, ...)
+	for _, v8 in pairs(p7:_GetObjects(true)) do
+		if v8:IsA("BasePart") then
+			v8.Color = Color3.fromRGB(163, 162, 165)
+			v8.Material = Enum.Material.SmoothPlastic
+			v8.MaterialVariant = ""
+			v8.Reflectance = 0.02
+			if v8:IsA("MeshPart") then
+				v8.TextureID = ""
+			end
+			for _, v9 in pairs(script.Textures:GetChildren()) do
+				local v10 = v9:Clone()
+				v10.LocalTransparencyModifier = v8.Transparency
+				v10.Parent = v8
+				local v11 = p7._destroy_these
+				table.insert(v11, v10)
+			end
+		else
+			if not (v8:IsA("ParticleEmitter") or (v8:IsA("Beam") or (v8:IsA("Trail") or (v8:IsA("Texture") or (v8:IsA("Decal") or (v8:IsA("Clothing") or v8:IsA("ShirtGraphic"))))))) then
+				continue
+			end
+			v8:Destroy()
+		end
+	end
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

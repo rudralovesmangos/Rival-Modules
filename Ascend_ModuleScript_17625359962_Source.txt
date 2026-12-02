@@ -1,0 +1,57 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.Finisher)
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9) -- name: PlayServer
+	(p9._is_humanoid and p9._subject.RootPart or p9._subject).Anchored = true
+end
+function v_u_5.PlayClient(p10) -- name: PlayClient
+	-- upvalues: (copy) v_u_4, (copy) v_u_2
+	if p10._is_humanoid then
+		local v11 = Instance.new("Animation")
+		v11.AnimationId = "rbxassetid://134648473605383"
+		local v12 = p10._subject.LoadAnimation
+		local v13 = p10._subject
+		local v14, v15 = pcall(v12, v13, v11)
+		if v14 then
+			v15:Play(0)
+		end
+	end
+	local v16 = p10._is_humanoid and p10._subject.RootPart or p10._subject
+	local v17 = script.Explosion.Attachment:Clone()
+	v17.Parent = v16
+	v_u_4:PlayParticles(v17)
+	script.Idle.Attachment:Clone().Parent = p10._is_humanoid and p10._subject.Parent.UpperTorso or p10._subject
+	p10:CreateSound("rbxassetid://86210336908274", 1, 1, nil, true, 5)
+	p10:CreateSound("rbxassetid://112056531317514", 1, 1, nil, true, 5)
+	wait(1)
+	local v18 = {}
+	for _, v19 in pairs(p10:_GetObjects(true)) do
+		if not (v19:IsA("BasePart") or (v19:IsA("Decal") or (v19:IsA("Texture") or (v19:IsA("Beam") or (v19:IsA("ParticleEmitter") or v19:IsA("Trail")))))) then
+			continue
+		end
+		v18[v19] = true
+	end
+	local v20 = tick()
+	while tick() < v20 + 0.3333333333333333 do
+		local v21 = (tick() - v20) / 0.3333333333333333
+		local v22 = 1 - (1 - math.clamp(v21, 0, 1)) ^ 3
+		for v23 in pairs(v18) do
+			v23.LocalTransparencyModifier = v22
+		end
+		v_u_2.RenderStepped:Wait()
+	end
+	p10:_HideBody()
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

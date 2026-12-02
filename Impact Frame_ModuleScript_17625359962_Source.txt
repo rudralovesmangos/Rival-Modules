@@ -1,0 +1,86 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.BetterDebris)
+local v_u_3 = require(v1.Modules.Finisher)
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9) -- name: PlayServer
+	-- upvalues: (copy) v_u_2
+	if p9._is_humanoid then
+		local v10 = p9._subject.RootPart
+		local v11 = Instance.new("BodyVelocity")
+		v11.Velocity = Vector3.new(0, 0, 0)
+		v11.MaxForce = Vector3.new(10000, 0, 10000)
+		v11.Parent = v10
+		local v12 = p9._destroy_these
+		table.insert(v12, v11)
+		v_u_2:AddItem(v11, 0.5)
+		local v13 = Instance.new("BodyGyro")
+		v13.CFrame = CFrame.new(Vector3.new(0, 0, 0), v10.CFrame.LookVector * Vector3.new(1, 0, 1))
+		v13.MaxTorque = Vector3.new(100000, 100000, 100000)
+		v13.Parent = v10
+		local v14 = p9._destroy_these
+		table.insert(v14, v13)
+		v_u_2:AddItem(v13, 0.5)
+		wait(0.5)
+		v11:Destroy()
+		v13:Destroy()
+		p9:_Ragdoll()
+		p9:_AnchorModel()
+		local v15 = Instance.new("BodyVelocity")
+		v15.MaxForce = Vector3.new(100000, 100000, 100000)
+		v15.Velocity = v10.CFrame.RightVector * 64
+		v15.Parent = v10
+		local v16 = p9._destroy_these
+		table.insert(v16, v15)
+		v_u_2:AddItem(v15, 0.2)
+	end
+end
+function v_u_5.PlayClient(p17) -- name: PlayClient
+	-- upvalues: (copy) v_u_4
+	if p17._is_humanoid then
+		local v18 = Instance.new("Animation")
+		v18.AnimationId = "rbxassetid://101848673881346"
+		local v19 = p17._subject.LoadAnimation
+		local v20 = p17._subject
+		local v21, v22 = pcall(v19, v20, v18)
+		if v21 then
+			v22:Play(0)
+		end
+		wait(0.25)
+		local v23 = script.Particles:Clone()
+		v23.Parent = workspace
+		v23.CFrame = (p17._is_humanoid and p17._subject.RootPart or p17._subject).CFrame
+		local v24 = p17._destroy_these
+		table.insert(v24, v23)
+		v_u_4:PlayParticles(v23)
+		p17:CreateSound("rbxassetid://79427627396361", 1.5, 0.95 + 0.1 * math.random(), nil, true, 5)
+		local v25 = Instance.new("Highlight")
+		v25.FillColor = Color3.fromRGB(255, 255, 255)
+		v25.OutlineColor = Color3.fromRGB(0, 0, 0)
+		v25.OutlineTransparency = 0
+		v25.FillTransparency = 0
+		v25.DepthMode = Enum.HighlightDepthMode.Occluded
+		v25.Parent = p17._subject.Parent
+		local v26 = p17._destroy_these
+		table.insert(v26, v25)
+		wait(0.05)
+		v25.FillColor = Color3.fromRGB(0, 0, 0)
+		v25.OutlineColor = Color3.fromRGB(255, 255, 255)
+		wait(0.05)
+		v25.FillColor = Color3.fromRGB(255, 255, 255)
+		v25.OutlineColor = Color3.fromRGB(0, 0, 0)
+		wait(0.05)
+		v25:Destroy()
+	end
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

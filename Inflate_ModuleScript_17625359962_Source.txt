@@ -1,0 +1,89 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.Finisher)
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9) -- name: PlayServer
+	p9:_AnchorModel(0)
+	wait(2)
+	p9:_HideBody()
+end
+function v_u_5.PlayClient(p_u_10) -- name: PlayClient
+	-- upvalues: (copy) v_u_2, (copy) v_u_4
+	local v11 = Color3.fromHSV(math.random(), 1, 1)
+	local v_u_12 = {}
+	for _, v13 in pairs(p_u_10:_GetObjects(true)) do
+		if not v13:IsA("BasePart") then
+			continue
+		end
+		v13.Color = v11
+		v13.Material = Enum.Material.Glass
+		if v13:IsA("MeshPart") then
+			v13.TextureID = ""
+		end
+		table.insert(v_u_12, v13)
+	end
+	local v_u_14
+	if p_u_10._is_humanoid then
+		v_u_14 = p_u_10._subject.Parent or nil
+	else
+		v_u_14 = nil
+	end
+	local v_u_15
+	if v_u_14 then
+		v_u_15 = v_u_14:GetScale()
+	else
+		v_u_15 = v_u_14
+	end
+	local v_u_16 = tick()
+	local v23 = v_u_2.RenderStepped:Connect(function()
+		-- upvalues: (copy) v_u_16, (copy) v_u_14, (copy) v_u_15, (copy) v_u_12
+		local v17 = ((tick() - v_u_16) / 2) ^ 1.5
+		local v18 = 15.707963267948966 * v17
+		local v19 = ((1 - math.cos(v18)) / 4 + 4 * v17) / 4.5
+		local v20 = 0.5 + 2.5 * v19
+		if v_u_14 then
+			v_u_14:ScaleTo(v_u_15 * v20)
+		end
+		local v21 = v19 < 0.15 and 0 or (v19 ^ 4 - 0.15) / 0.75 * 0.5
+		for _, v22 in pairs(v_u_12) do
+			v22.LocalTransparencyModifier = v21
+		end
+	end)
+	local v24 = p_u_10._connections
+	table.insert(v24, v23)
+	p_u_10:_InternalThread(task.defer, function()
+		-- upvalues: (copy) p_u_10
+		p_u_10:CreateSound("rbxassetid://135921915396785", 1, 1, nil, true, 5)
+		wait(0.78)
+		p_u_10:CreateSound("rbxassetid://135921915396785", 1, 1, nil, true, 5)
+		wait(0.8)
+		p_u_10:CreateSound("rbxassetid://135921915396785", 1, 1, nil, true, 5)
+	end)
+	wait(2)
+	v23:Disconnect()
+	local v25 = script.Particles:Clone()
+	v25.Parent = workspace
+	v25.CFrame = (p_u_10._is_humanoid and p_u_10._subject.RootPart or p_u_10._subject).CFrame
+	local v26 = p_u_10._destroy_these
+	table.insert(v26, v25)
+	v_u_4:PlayParticles(v25)
+	for _, v27 in pairs(v25:GetDescendants()) do
+		if not v27:IsA("ParticleEmitter") then
+			continue
+		end
+		v27.Color = ColorSequence.new(v11)
+	end
+	p_u_10:CreateSound("rbxassetid://94915446476512", 1, 1, v25, true, 5)
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

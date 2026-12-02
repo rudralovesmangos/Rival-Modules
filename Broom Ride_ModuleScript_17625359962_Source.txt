@@ -1,0 +1,78 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Finisher)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayServer(p7) -- name: PlayServer
+	local v8 = p7._is_humanoid and p7._subject.RootPart or p7._subject
+	v8.Anchored = true
+	if p7._is_humanoid then
+		local v9 = Instance.new("Animation")
+		v9.AnimationId = "rbxassetid://4769412289"
+		local v10 = p7._subject.LoadAnimation
+		local v11 = p7._subject
+		local v12, v13 = pcall(v10, v11, v9)
+		if v12 then
+			v13:Play(0)
+			v13:AdjustSpeed(0.16666666666666666)
+		end
+	end
+	local v14 = Instance.new("Attachment")
+	v14.Parent = v8
+	local v15 = p7._destroy_these
+	table.insert(v15, v14)
+	local v16 = script.Model:Clone()
+	v16:PivotTo(CFrame.new(v8.Position) * CFrame.Angles(0, math.random() * 3.141592653589793 * 2, 0))
+	v16.Parent = workspace
+	local v17 = p7._destroy_these
+	table.insert(v17, v16)
+	local v18 = v16.AnimationController.LoadAnimation
+	local v19 = v16.AnimationController
+	local v20 = v16.Animation
+	local v21, v22 = pcall(v18, v19, v20)
+	if v21 then
+		v22:Play(0)
+		p7:CreateSound("rbxassetid://11169683785", 0.5, 1.25 + 0.25 * math.random(), v8, true, 10)
+		wait(0.3)
+		local v23 = {}
+		for _, v24 in pairs(p7:_GetObjects(true)) do
+			if not v24:IsA("BasePart") then
+				continue
+			end
+			v23[v24] = v24.CollisionGroup
+			v24.CollisionGroup = "Noclip"
+		end
+		v8.Anchored = false
+		p7:_Ragdoll()
+		local v25 = Instance.new("AlignPosition")
+		v25.RigidityEnabled = true
+		v25.ApplyAtCenterOfMass = true
+		v25.Attachment1 = v16.Broomm.Attachment
+		v25.Attachment0 = v14
+		v25.Parent = v16
+		local v26 = p7._destroy_these
+		table.insert(v26, v25)
+		wait(1.9)
+		p7:CreateSound("rbxassetid://11169686206", 1, 1.5, v8, true, 10)
+		wait(0.75)
+		v25:Destroy()
+		p7:_AnchorModel()
+		for v27, v28 in pairs(v23) do
+			v27.CollisionGroup = v28
+		end
+		if v22.IsPlaying then
+			v22.Stopped:Wait()
+		end
+		v16:Destroy()
+		wait(3)
+	end
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

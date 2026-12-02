@@ -1,0 +1,66 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("TweenService")
+local v_u_3 = game:GetService("RunService")
+local v_u_4 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_5 = setmetatable({}, v_u_4)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_5
+	local v6 = v_u_4.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayClient(p9, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_4, (copy) v_u_3, (copy) v_u_2
+	v_u_4.PlayClient(p9, ...)
+	local v_u_10 = p9._is_humanoid and p9._subject.RootPart or p9._subject
+	local v_u_11 = script.Model:Clone()
+	v_u_11.Parent = workspace
+	local v12 = p9._destroy_these
+	table.insert(v12, v_u_11)
+	local v_u_13 = tick()
+	local v16 = v_u_3.RenderStepped:Connect(function()
+		-- upvalues: (copy) v_u_13, (copy) v_u_11, (copy) v_u_10
+		local v14 = (tick() - v_u_13) / 1
+		local v15 = 1 - (1 - math.clamp(v14, 0, 1)) ^ 5
+		v_u_11:PivotTo(CFrame.new(v_u_10.Position, workspace.CurrentCamera.CFrame.Position) * CFrame.Angles(0, 3.141592653589793, 0) * CFrame.new(0, v15 * 8 + -8, 0))
+	end)
+	local v17 = p9._connections
+	table.insert(v17, v16)
+	local function v18() -- name: reposition
+		-- upvalues: (copy) v_u_11
+		v_u_11.LeftCurtain.CFrame = v_u_11.Main.LeftAttachment.WorldCFrame * CFrame.new(0, 0, -v_u_11.LeftCurtain.Size.Z / 2)
+		v_u_11.RightCurtain.CFrame = v_u_11.Main.RightAttachment.WorldCFrame * CFrame.new(0, 0, v_u_11.RightCurtain.Size.Z / 2)
+	end
+	v_u_11.LeftCurtain:GetPropertyChangedSignal("Size"):Connect(v18)
+	v_u_11.RightCurtain:GetPropertyChangedSignal("Size"):Connect(v18)
+	v_u_2:Create(v_u_11.LeftCurtain, TweenInfo.new(1, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		["Size"] = Vector3.new(0.865, 6.719, 5.066)
+	}):Play()
+	v_u_2:Create(v_u_11.RightCurtain, TweenInfo.new(1, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		["Size"] = Vector3.new(0.865, 6.719, 5.066)
+	}):Play()
+	p9:CreateSound("rbxassetid://129997046680336", 0.75, 0.75 + 0.1 * math.random(), v_u_10, true, 10)
+	wait(1.5)
+	p9:_HideBody()
+	v_u_2:Create(v_u_11.LeftCurtain, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+		["Size"] = Vector3.new(0.865, 6.719, 2.066)
+	}):Play()
+	v_u_2:Create(v_u_11.RightCurtain, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+		["Size"] = Vector3.new(0.865, 6.719, 2.066)
+	}):Play()
+	p9:CreateSound("rbxassetid://129997046680336", 1, 0.9 + 0.1 * math.random(), v_u_10, true, 10)
+	wait(1.5)
+	for _, v19 in pairs(v_u_11:GetDescendants()) do
+		if not v19:IsA("BasePart") then
+			continue
+		end
+		v19.Anchored = false
+	end
+	v16:Disconnect()
+	wait(0.5)
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

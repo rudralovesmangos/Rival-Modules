@@ -1,0 +1,43 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayServer(p7, ...) -- name: PlayServer
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayServer(p7, ...)
+	if p7._is_humanoid then
+		p7._subject.Parent:ScaleTo(p7._subject.Parent:GetScale() * 0.5)
+	end
+end
+function v_u_3.PlayClient(p8, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayClient(p8, ...)
+	p8:CreateSound("rbxassetid://84840803158340", 1.5, 1 + 0.1 * math.random(), nil, true, 5)
+	local v9 = p8._is_humanoid
+	if v9 then
+		v9 = p8._subject.Parent:FindFirstChild("Head")
+	end
+	if v9 then
+		local v10 = script.Model:Clone()
+		v10.PrimaryPart = v10.Primary
+		v10:PivotTo(v9.CFrame)
+		v10:ScaleTo(v10:GetScale() * v9.Size.Y / 1)
+		v10.Parent = v9
+		local v11 = p8._destroy_these
+		table.insert(v11, v10)
+		local v12 = Instance.new("WeldConstraint")
+		v12.Part0 = v9
+		v12.Part1 = v10.Primary
+		v12.Parent = v10
+	end
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

@@ -1,0 +1,46 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayServer(p7, ...) -- name: PlayServer
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayServer(p7, ...)
+	if p7._is_humanoid then
+		p7._subject.Parent:ScaleTo(p7._subject.Parent:GetScale() * 0.75)
+		local v8 = p7._is_humanoid
+		if v8 then
+			v8 = p7._subject.Parent:FindFirstChild("Head")
+		end
+		if v8 then
+			v8.Size = v8.Size * 2
+			for _, v9 in pairs(v8.Parent:GetChildren()) do
+				if not v9:IsA("Accessory") then
+					continue
+				end
+				for _, v10 in pairs(v9:GetChildren()) do
+					if not v10:IsA("BasePart") then
+						continue
+					end
+					v10.Size = v10.Size * 2
+				end
+			end
+		end
+	else
+		return
+	end
+end
+function v_u_3.PlayClient(p11, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayClient(p11, ...)
+	p11:CreateSound("rbxassetid://83739663458999", 1.5, 1 + 0.1 * math.random(), nil, true, 5)
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

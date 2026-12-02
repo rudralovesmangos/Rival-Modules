@@ -1,0 +1,71 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v2 = game:GetService("ServerStorage")
+local v3 = require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_5 = v3.IS_SERVER
+if v_u_5 then
+	v_u_5 = require(v2.Services.CollisionsService)
+end
+local v_u_6 = setmetatable({}, v_u_4)
+v_u_6.__index = v_u_6
+function v_u_6.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_6
+	local v7 = v_u_4.new(...)
+	local v8 = v_u_6
+	local v9 = setmetatable(v7, v8)
+	v9:_Init()
+	return v9
+end
+function v_u_6.PlayServer(p10, ...) -- name: PlayServer
+	-- upvalues: (copy) v_u_4, (copy) v_u_5
+	v_u_4.PlayServer(p10, ...)
+	p10:_AnchorModel(0, false)
+	if p10._is_humanoid then
+		local v11 = script.Model:Clone()
+		v11.Hitbox.CanCollide = false
+		v11.Hitbox.Anchored = true
+		v11:PivotTo(p10._subject.RootPart.CFrame * CFrame.Angles(math.random() * 3.141592653589793 * 2, math.random() * 3.141592653589793 * 2, math.random() * 3.141592653589793 * 2))
+		v11.Parent = p10._subject
+		local v12 = p10._destroy_these
+		table.insert(v12, v11)
+		for _, v13 in pairs({
+			"RightHand",
+			"RightFoot",
+			"LeftHand",
+			"LeftFoot"
+		}) do
+			local v14 = p10._subject.Parent
+			if v14 then
+				v14 = p10._subject.Parent:FindFirstChild(v13)
+			end
+			if not v14 then
+				continue
+			end
+			local v15 = Instance.new("Attachment")
+			v15.Parent = v14
+			local v16 = Instance.new("AlignPosition")
+			v16.MaxForce = 100000
+			v16.Responsiveness = 25
+			v16.Attachment0 = v15
+			v16.Attachment1 = v11.Hitbox[v13]
+			v16.Parent = v15
+			local v17 = Instance.new("AlignOrientation")
+			v17.Mode = Enum.OrientationAlignmentMode.OneAttachment
+			v17.Attachment0 = v15
+			v17.CFrame = v14.CFrame
+			v17.Parent = v15
+		end
+		v_u_5:SetDescendants(p10._subject.Parent, "OnlyMap")
+		v11.Hitbox.CanCollide = true
+		v11.Hitbox.Anchored = false
+		v11.Hitbox:SetNetworkOwner(nil)
+		v11.Hitbox.AssemblyLinearVelocity = Random.new():NextUnitVector() * (24 + 8 * math.random())
+	end
+end
+function v_u_6.PlayClient(p18, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_4
+	v_u_4.PlayClient(p18, ...)
+	p18:CreateSound("rbxassetid://70645035845566", 1, 1 + 0.1 * math.random(), p18._is_humanoid and p18._subject.RootPart or p18._subject, true, 10)
+end
+function v_u_6._Init(_) -- name: _Init end
+return v_u_6

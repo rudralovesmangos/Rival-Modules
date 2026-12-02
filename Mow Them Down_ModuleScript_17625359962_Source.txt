@@ -1,0 +1,110 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = game:GetService("Players")
+local v_u_4 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = setmetatable({}, v_u_4)
+v_u_6.__index = v_u_6
+function v_u_6.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_6
+	local v7 = v_u_4.new(...)
+	local v8 = v_u_6
+	local v9 = setmetatable(v7, v8)
+	v9:_Init()
+	return v9
+end
+function v_u_6.PlayServer(p10, ...) -- name: PlayServer
+	-- upvalues: (copy) v_u_4
+	v_u_4.PlayServer(p10, ...)
+	local v11 = p10._is_humanoid and p10._subject.RootPart or p10._subject
+	wait(0.794)
+	p10:_HideBody({ v11 })
+end
+function v_u_6.PlayClient(p12, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_4, (copy) v_u_2, (copy) v_u_5, (copy) v_u_3
+	v_u_4.PlayClient(p12, ...)
+	local v13 = p12._is_humanoid and p12._subject.Parent or p12._subject
+	v13.Archivable = true
+	local v14 = v13:Clone()
+	local v15 = p12._destroy_these
+	table.insert(v15, v14)
+	local v_u_16 = p12._is_humanoid and p12._subject.RootPart or p12._subject
+	local v_u_17 = p12:_GetGroundPosition(v_u_16.Position, p12:_GetObjects(true))
+	local v_u_18 = script.Model:Clone()
+	v_u_18.Parent = workspace
+	local v19 = p12._destroy_these
+	table.insert(v19, v_u_18)
+	local v_u_20 = {}
+	for _, v21 in pairs(v_u_18:GetDescendants()) do
+		if not (v21:IsA("BasePart") or (v21:IsA("ParticleEmitter") or v21:IsA("Beam"))) then
+			continue
+		end
+		table.insert(v_u_20, v21)
+	end
+	local v_u_22 = nil
+	local v_u_23 = (Random.new():NextUnitVector() * Vector3.new(1, 0, 1)).Unit
+	local v_u_24 = tick()
+	local v30 = v_u_2.RenderStepped:Connect(function()
+		-- upvalues: (copy) v_u_24, (ref) v_u_22, (copy) v_u_16, (copy) v_u_18, (copy) v_u_17, (copy) v_u_23, (copy) v_u_20
+		local v25 = (tick() - v_u_24) / 1
+		local v26 = math.clamp(v25, 0, 1) ^ 3
+		local v27 = 3.141592653589793 * v26
+		local v28 = (1 - math.sin(v27)) ^ 10
+		if not v_u_22 or v26 < 0.4 then
+			v_u_22 = v_u_16.Position
+		end
+		v_u_18:PivotTo(CFrame.new(v_u_22.X, v_u_17.Y, v_u_22.Z) * CFrame.new(Vector3.new(0, 0, 0), -v_u_23).Rotation * CFrame.new(0, 0, v26 * 32 + -16) * CFrame.Angles(0, -1.5707963267948966, 0))
+		for _, v29 in pairs(v_u_20) do
+			v29.LocalTransparencyModifier = v28
+		end
+	end)
+	local v31 = p12._connections
+	table.insert(v31, v30)
+	p12:CreateSound("rbxassetid://70481114201477", 1, 1 + 0.25 * math.random(), v_u_18:GetChildren()[1], true, 10)
+	p12:CreateSound("rbxassetid://96644061235295", 1, 1 + 0.25 * math.random(), v_u_18:GetChildren()[1], true, 10)
+	wait(0.5940000000000001)
+	p12:CreateSound("rbxassetid://88391131441060", 1, 1 + 0.25 * math.random(), v_u_18:GetChildren()[1], true, 10)
+	wait(0.2)
+	local v32 = Instance.new("Camera")
+	local v33 = script.Flattened:Clone()
+	v33.CFrame = CFrame.new(p12:_GetGroundPosition(v_u_16.Position, p12:_GetObjects(true)))
+	v33.Parent = workspace
+	local v34 = p12._destroy_these
+	table.insert(v34, v33)
+	for _, v35 in pairs({ v_u_18:GetDescendants(), p12:_GetObjects(true) }) do
+		for _, v36 in pairs(v35) do
+			if not v36:IsA("BasePart") then
+				continue
+			end
+			local v37 = Instance.new("NoCollisionConstraint")
+			v37.Part0 = v36
+			v37.Part1 = v33
+			v37.Parent = v33
+		end
+	end
+	for _, v38 in pairs(v33:GetDescendants()) do
+		if not v38:IsA("ParticleEmitter") then
+			continue
+		end
+		v_u_5:ScaleParticleEmitter(v38, 2)
+	end
+	v_u_5:PlayParticles(v33)
+	local v39 = v33.SurfaceGui
+	v39.ViewportFrame.CurrentCamera = v32
+	v39.Adornee = v33
+	v39.Parent = v_u_3.LocalPlayer.PlayerGui
+	local v40 = p12._destroy_these
+	table.insert(v40, v39)
+	local v41 = v14:Clone()
+	v41:PivotTo(v41:GetPivot().Rotation)
+	v41.Parent = v39.ViewportFrame
+	v32.CFrame = CFrame.new(Vector3.new(0, 15, 0), Vector3.new(0, 0, 0)) * CFrame.Angles(0, 0, 3.141592653589793)
+	v32.FieldOfView = 30
+	v32.Parent = v39.ViewportFrame
+	wait(0.20599999999999996)
+	v30:Disconnect()
+	wait(3)
+	v_u_18:Destroy()
+end
+function v_u_6._Init(_) -- name: _Init end
+return v_u_6

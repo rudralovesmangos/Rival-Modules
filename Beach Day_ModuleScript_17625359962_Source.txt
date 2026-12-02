@@ -1,0 +1,49 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Finisher)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayServer(p7) -- name: PlayServer
+	if p7._is_humanoid then
+		p7:_AnchorModel(false, 0)
+		local v8 = script.Model:Clone()
+		v8:SetPrimaryPartCFrame(p7._subject.RootPart.CFrame)
+		v8.PrimaryPart.Anchored = true
+		v8.Parent = p7._subject
+		local v9 = p7._destroy_these
+		table.insert(v9, v8)
+		local v10 = Instance.new("WeldConstraint")
+		v10.Part0 = v8.PrimaryPart
+		v10.Part1 = p7._subject.RootPart
+		v10.Parent = v8
+		v8.PrimaryPart.Anchored = false
+		local v11 = Instance.new("Animation")
+		v11.AnimationId = "rbxassetid://72904319869602"
+		local v12 = p7._destroy_these
+		table.insert(v12, v11)
+		local v13 = p7._subject.LoadAnimation
+		local v14 = p7._subject
+		local v15, v16 = pcall(v13, v14, v11)
+		if v15 then
+			local v17 = p7._destroy_these
+			table.insert(v17, v16)
+			v16:Play(0)
+		end
+		p7._subject.RootPart.Velocity = Random.new():NextUnitVector() * (24 + 8 * math.random())
+		p7._subject.RootPart.RotVelocity = Vector3.new(0, 1, 0) * (0 + 36 * math.random())
+	end
+end
+function v_u_3.PlayClient(p18) -- name: PlayClient
+	if p18._is_humanoid then
+		p18:CreateSound("rbxassetid://88366458741976", 1, 1 + 0.25 * math.random(), p18._subject.RootPart, true, 10)
+	end
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

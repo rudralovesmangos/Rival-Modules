@@ -1,0 +1,76 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = Color3.fromRGB(221, 221, 221)
+local v_u_4 = Color3.fromRGB(27, 42, 53)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_7 = setmetatable({}, v_u_6)
+v_u_7.__index = v_u_7
+function v_u_7.new(...) -- name: new
+	-- upvalues: (copy) v_u_6, (copy) v_u_7
+	local v8 = v_u_6.new(...)
+	local v9 = v_u_7
+	local v10 = setmetatable(v8, v9)
+	v10:_Init()
+	return v10
+end
+function v_u_7.PlayClient(p_u_11, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_6, (copy) v_u_2, (copy) v_u_5, (copy) v_u_3, (copy) v_u_4
+	v_u_6.PlayClient(p_u_11, ...)
+	local v_u_12 = script.Model:Clone()
+	v_u_12.Parent = workspace
+	local v13 = p_u_11._destroy_these
+	table.insert(v13, v_u_12)
+	local v_u_14 = p_u_11._is_humanoid and p_u_11._subject.RootPart or p_u_11._subject
+	local v_u_15 = CFrame.Angles(0, math.random() * 3.141592653589793 * 2, 0)
+	local v16 = v_u_2.Heartbeat:Connect(function()
+		-- upvalues: (copy) v_u_12, (copy) v_u_14, (copy) v_u_15
+		v_u_12:PivotTo(CFrame.new(v_u_14.Position) * v_u_15)
+	end)
+	local v17 = p_u_11._connections
+	table.insert(v17, v16)
+	local v18 = v_u_12.AnimationController.LoadAnimation
+	local v19 = v_u_12.AnimationController
+	local v20 = v_u_12.Animation
+	local v21, v22 = pcall(v18, v19, v20)
+	if v21 then
+		v22:Play(0)
+		wait(1.375)
+		v_u_12.Cloud.vfx.water1.Enabled = true
+		v_u_12.Cloud.vfx2.water2.Enabled = true
+		v_u_12.Cloud.ground.ring1.Enabled = true
+		v_u_12.Cloud.ground.splash1.Enabled = true
+		p_u_11:_InternalThread(task.spawn, v_u_5.RenderstepForLoop, v_u_5, 0, 100, 2, function(p23)
+			-- upvalues: (copy) v_u_12, (ref) v_u_3, (ref) v_u_4
+			local v24 = 1 - (1 - p23 / 100) ^ 2
+			v_u_12.Cloud.Color = v_u_3:Lerp(v_u_4, v24)
+		end)
+		p_u_11:_InternalThread(task.defer, function()
+			-- upvalues: (ref) v_u_5, (copy) v_u_12, (copy) p_u_11
+			wait(0.5)
+			v_u_5:PlayParticles(v_u_12.Cloud.Thunder)
+			p_u_11:CreateSound("rbxassetid://79197041664081", 1.5, 0.75 + 0.25 * math.random(), nil, true, 5)
+			wait(1)
+			v_u_5:PlayParticles(v_u_12.Cloud.Thunder)
+			p_u_11:CreateSound("rbxassetid://79197041664081", 1.5, 0.75 + 0.25 * math.random(), nil, true, 5)
+			wait(0.3)
+			v_u_5:PlayParticles(v_u_12.Cloud.Thunder)
+			p_u_11:CreateSound("rbxassetid://79197041664081", 1.5, 0.75 + 0.25 * math.random(), nil, true, 5)
+		end)
+		p_u_11:CreateSound("rbxassetid://114760171297145", 2, 1, nil, true, 5)
+		wait(2.75)
+		v_u_12.Cloud.vfx.water1.Enabled = false
+		v_u_12.Cloud.vfx2.water2.Enabled = false
+		v_u_12.Cloud.ground.ring1.Enabled = false
+		v_u_12.Cloud.ground.splash1.Enabled = false
+		p_u_11:_InternalThread(task.spawn, v_u_5.RenderstepForLoop, v_u_5, 0, 100, 2, function(p25)
+			-- upvalues: (copy) v_u_12, (ref) v_u_4, (ref) v_u_3
+			local v26 = (p25 / 100) ^ 2
+			v_u_12.Cloud.Color = v_u_4:Lerp(v_u_3, v26)
+		end)
+		wait(1)
+	end
+	v_u_12:Destroy()
+end
+function v_u_7._Init(_) -- name: _Init end
+return v_u_7

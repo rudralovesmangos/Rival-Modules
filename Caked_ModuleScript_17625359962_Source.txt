@@ -1,0 +1,55 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.BetterDebris)
+local v_u_3 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_4 = require(v1.Modules.Utility)
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9, ...) -- name: PlayServer
+	-- upvalues: (copy) v_u_3, (copy) v_u_2
+	v_u_3.PlayServer(p9, ...)
+	local v10 = p9._is_humanoid and p9._subject.RootPart or p9._subject
+	local v11 = Instance.new("BodyVelocity")
+	v11.MaxForce = Vector3.new(100000, 100000, 100000)
+	v11.Velocity = Random.new():NextUnitVector() * Vector3.new(1, 0, 1) * 24
+	v11.Parent = v10
+	local v12 = p9._destroy_these
+	table.insert(v12, v11)
+	v_u_2:AddItem(v11, 0.2)
+end
+function v_u_5.PlayClient(p13, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	v_u_3.PlayClient(p13, ...)
+	local v14 = p13._is_humanoid
+	if v14 then
+		v14 = p13._subject.Parent:FindFirstChild("Head")
+	end
+	if v14 then
+		local v15 = script.Model:Clone()
+		v15.PrimaryPart = v15.Primary
+		v15:PivotTo(v14.CFrame)
+		v15.Parent = v14
+		local v16 = p13._destroy_these
+		table.insert(v16, v15)
+		local v17 = Instance.new("WeldConstraint")
+		v17.Part0 = v14
+		v17.Part1 = v15.Primary
+		v17.Parent = v15
+		local v18 = script.Particles.Attachment:Clone()
+		v18.Parent = v14
+		local v19 = p13._destroy_these
+		table.insert(v19, v18)
+		v_u_4:PlayParticles(v18)
+		p13:CreateSound("rbxassetid://106768039815049", 1.25, 1 + 0.1 * math.random(), nil, true, 5)
+		p13:CreateSound("rbxassetid://113457984699397", 1.75, 1 + 0.1 * math.random(), nil, true, 5)
+	end
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

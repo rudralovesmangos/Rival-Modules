@@ -1,0 +1,75 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.BetterDebris)
+local v_u_4 = require(v1.Modules.Finisher)
+local v_u_5 = setmetatable({}, v_u_4)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_5
+	local v6 = v_u_4.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9) -- name: PlayServer
+	-- upvalues: (copy) v_u_3
+	if p9._is_humanoid then
+		local v10 = p9._subject.RootPart
+		local v11 = Instance.new("BodyGyro")
+		v11.CFrame = CFrame.new(Vector3.new(0, 0, 0), v10.CFrame.LookVector * Vector3.new(1, 0, 1))
+		v11.MaxTorque = Vector3.new(100000, 100000, 100000)
+		v11.Parent = v10
+		local v12 = p9._destroy_these
+		table.insert(v12, v11)
+		v_u_3:AddItem(v11, 0.9)
+		local v13 = Instance.new("Animation")
+		v13.AnimationId = "rbxassetid://101421209862049"
+		local v14 = p9._subject.LoadAnimation
+		local v15 = p9._subject
+		local v16, v17 = pcall(v14, v15, v13)
+		if v16 then
+			v17:Play(0)
+		end
+		wait(0.9)
+		v11:Destroy()
+		p9:_Ragdoll()
+		p9:_AnchorModel()
+	end
+end
+function v_u_5.PlayClient(p_u_18) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_2
+	if p_u_18._is_humanoid then
+		local v19 = Instance.new("Animation")
+		v19.AnimationId = "rbxassetid://101421209862049"
+		local v_u_20 = script.Model:Clone()
+		v_u_20.PrimaryPart = v_u_20.HumanoidRootPart
+		v_u_20.Parent = workspace
+		local v21 = p_u_18._destroy_these
+		table.insert(v21, v_u_20)
+		v_u_3:AddItem(v_u_20, 2)
+		local v22 = p_u_18._connections
+		local v23 = v_u_2.RenderStepped
+		table.insert(v22, v23:Connect(function()
+			-- upvalues: (copy) v_u_20, (copy) p_u_18
+			v_u_20:PivotTo(CFrame.new(p_u_18._subject.RootPart.Position))
+		end))
+		for _, v24 in pairs(v_u_20:GetDescendants()) do
+			if not v24:IsA("BasePart") then
+				continue
+			end
+			v24.CollisionGroup = "Noclip"
+		end
+		local v25 = v_u_20.AnimationController.LoadAnimation
+		local v26 = v_u_20.AnimationController
+		local v27, v28 = pcall(v25, v26, v19)
+		if v27 then
+			v28:Play(0)
+		end
+		p_u_18:CreateSound("rbxassetid://116201731188517", 1.5, 1 + 0.1 * math.random(), nil, true, 5)
+		wait(0.9)
+		p_u_18:CreateSound("rbxassetid://120888397045170", 1, 0.9 + 0.2 * math.random(), nil, true, 5)
+	end
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

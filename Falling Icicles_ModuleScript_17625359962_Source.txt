@@ -1,0 +1,73 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("TweenService")
+local v_u_3 = game:GetService("RunService")
+local v_u_4 = require(v1.Modules.Finishers.Ragdoll)
+require(v1.Modules.BetterDebris)
+require(v1.Modules.Utility)
+local v_u_5 = TweenInfo.new(0.1, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local v_u_6 = setmetatable({}, v_u_4)
+v_u_6.__index = v_u_6
+function v_u_6.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_6
+	local v7 = v_u_4.new(...)
+	local v8 = v_u_6
+	local v9 = setmetatable(v7, v8)
+	v9:_Init()
+	return v9
+end
+function v_u_6.PlayClient(p10, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_4, (copy) v_u_3, (copy) v_u_2, (copy) v_u_5
+	v_u_4.PlayClient(p10, ...)
+	local v_u_11 = p10._is_humanoid and p10._subject.RootPart or p10._subject
+	local v_u_12 = CFrame.Angles(0, math.random() * 3.141592653589793 * 2, 0)
+	local v_u_13 = script.Model:Clone()
+	v_u_13.Parent = workspace
+	local v14 = p10._destroy_these
+	table.insert(v14, v_u_13)
+	local v15 = v_u_3.RenderStepped:Connect(function()
+		-- upvalues: (copy) v_u_13, (copy) v_u_11, (copy) v_u_12
+		v_u_13:PivotTo(CFrame.new(v_u_11.Position) * v_u_12)
+	end)
+	local v16 = p10._connections
+	table.insert(v16, v15)
+	local v17 = v_u_13.AnimationController.LoadAnimation
+	local v18 = v_u_13.AnimationController
+	local v19 = v_u_13.Animation
+	local v20, v21 = pcall(v17, v18, v19)
+	if v20 then
+		v21:Play(0)
+		v21:AdjustSpeed(2)
+		p10:_InternalThread(task.defer, function()
+			-- upvalues: (copy) v_u_13, (ref) v_u_2, (ref) v_u_5
+			local v22 = {}
+			for v23 = 1, 16 do
+				local v24 = v_u_13["Icicles" .. v23]
+				table.insert(v22, v24)
+			end
+			local v25 = {}
+			for _, v26 in pairs(v22) do
+				v25[v26] = v26.Size
+				v26.Size = Vector3.new(0, 0, 0)
+			end
+			for _, v27 in pairs(v22) do
+				v_u_2:Create(v27, v_u_5, {
+					["Size"] = v25[v27]
+				}):Play()
+				wait(0.05)
+			end
+		end)
+		p10:CreateSound("rbxassetid://93583856628897", 1, 1.5 + 0.2 * math.random(), nil, true, 5)
+		wait(0.55)
+		for _ = 1, 6 do
+			p10:CreateSound("rbxassetid://99261833097954", 0.8 + 0.2 * math.random(), 1 + 0.2 * math.random(), nil, true, 10)
+			wait(0.05 + 0.1 * math.random())
+		end
+		if v21.IsPlaying then
+			v21.Stopped:Wait()
+		end
+	end
+	v_u_13:Destroy()
+	v15:Disconnect()
+end
+function v_u_6._Init(_) -- name: _Init end
+return v_u_6

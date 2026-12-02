@@ -1,0 +1,111 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+require(v1.Modules.BetterDebris)
+local v_u_3 = require(v1.Modules.Finisher)
+local v_u_4 = {
+	"rbxassetid://91261888651237",
+	"rbxassetid://116627376811943",
+	"rbxassetid://131046967935934",
+	"rbxassetid://98510973512946",
+	"rbxassetid://102276174123211",
+	"rbxassetid://119206791261589",
+	"rbxassetid://85250994493837",
+	"rbxassetid://80578622827590",
+	"rbxassetid://108990615121442",
+	"rbxassetid://123917383226893"
+}
+local v_u_5 = setmetatable({}, v_u_3)
+v_u_5.__index = v_u_5
+function v_u_5.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_5
+	local v6 = v_u_3.new(...)
+	local v7 = v_u_5
+	local v8 = setmetatable(v6, v7)
+	v8:_Init()
+	return v8
+end
+function v_u_5.PlayServer(p9) -- name: PlayServer
+	if p9._is_humanoid then
+		local v10 = p9._subject
+		v10.HipHeight = v10.HipHeight + 1.5
+		local v11 = p9._subject.RootPart
+		local v12 = Instance.new("BodyGyro")
+		v12.CFrame = CFrame.new(Vector3.new(0, 0, 0), v11.CFrame.LookVector * Vector3.new(1, 0, 1))
+		v12.MaxTorque = Vector3.new(100000, 100000, 100000)
+		v12.Parent = v11
+		local v13 = p9._destroy_these
+		table.insert(v13, v12)
+		local v14 = Instance.new("Animation")
+		v14.AnimationId = p9:_GetAnimationID()
+		local v15 = p9._subject.LoadAnimation
+		local v16 = p9._subject
+		local v17, v18 = pcall(v15, v16, v14)
+		if v17 then
+			v18:Play(0)
+		end
+		wait(1.5)
+		p9:_AnchorModel(0)
+	end
+end
+function v_u_5.PlayClient(p_u_19) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	if p_u_19._is_humanoid then
+		for _, v20 in pairs(p_u_19:_GetObjects(true)) do
+			if v20:IsA("BasePart") then
+				v20.Color = Color3.fromRGB(105, 104, 106)
+				v20.Material = Enum.Material.SmoothPlastic
+				v20.MaterialVariant = ""
+				if not v20:IsA("MeshPart") then
+					continue
+				end
+				v20.TextureID = ""
+			else
+				if not (v20:IsA("ParticleEmitter") or (v20:IsA("Beam") or (v20:IsA("Trail") or (v20:IsA("Texture") or (v20:IsA("Decal") or (v20:IsA("Clothing") or v20:IsA("ShirtGraphic"))))))) then
+					continue
+				end
+				v20:Destroy()
+			end
+		end
+		local v21 = Instance.new("Animation")
+		v21.AnimationId = p_u_19:_GetAnimationID()
+		local v_u_22 = script.Model:Clone()
+		v_u_22.PrimaryPart = v_u_22.HumanoidRootPart
+		v_u_22:PivotTo(p_u_19._subject.RootPart.CFrame)
+		v_u_22.Parent = workspace
+		local v23 = p_u_19._destroy_these
+		table.insert(v23, v_u_22)
+		for _, v24 in pairs(v_u_22:GetDescendants()) do
+			if not v24:IsA("BasePart") then
+				continue
+			end
+			v24.CollisionGroup = "Noclip"
+		end
+		local v25 = v_u_22.AnimationController.LoadAnimation
+		local v26 = v_u_22.AnimationController
+		local v27, v28 = pcall(v25, v26, v21)
+		if v27 then
+			v28:Play(0)
+		end
+		local v29 = v_u_2.RenderStepped:Connect(function()
+			-- upvalues: (copy) v_u_22, (copy) p_u_19
+			v_u_22:PivotTo(p_u_19._subject.RootPart.CFrame * CFrame.new(0, 2.25, 0))
+		end)
+		local v30 = p_u_19._connections
+		table.insert(v30, v29)
+		p_u_19:CreateSound("rbxassetid://90323515241815", 1, 1 + 0.1 * math.random(), nil, true, 5)
+		wait(1.5)
+		v29:Disconnect()
+		for _, v31 in pairs(v_u_22:GetDescendants()) do
+			if not v31:IsA("BasePart") then
+				continue
+			end
+			v31.Anchored = true
+		end
+	end
+end
+function v_u_5._GetAnimationID(p32) -- name: _GetAnimationID
+	-- upvalues: (copy) v_u_4
+	return v_u_4[Random.new(p32._serial and p32._serial.Seed or p32._seed):NextInteger(1, #v_u_4)]
+end
+function v_u_5._Init(_) -- name: _Init end
+return v_u_5

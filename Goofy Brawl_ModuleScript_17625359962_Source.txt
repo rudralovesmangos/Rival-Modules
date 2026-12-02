@@ -1,0 +1,62 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = require(v1.Modules.Finishers.Ragdoll)
+local v_u_3 = setmetatable({}, v_u_2)
+v_u_3.__index = v_u_3
+function v_u_3.new(...) -- name: new
+	-- upvalues: (copy) v_u_2, (copy) v_u_3
+	local v4 = v_u_2.new(...)
+	local v5 = v_u_3
+	local v6 = setmetatable(v4, v5)
+	v6:_Init()
+	return v6
+end
+function v_u_3.PlayClient(p_u_7, ...) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	v_u_2.PlayClient(p_u_7, ...)
+	local v8 = p_u_7._is_humanoid and p_u_7._subject.RootPart or p_u_7._subject
+	local v_u_9 = script.Particles:Clone()
+	v_u_9.CFrame = v8.CFrame
+	v_u_9.Parent = workspace
+	local v10 = p_u_7._destroy_these
+	table.insert(v10, v_u_9)
+	local v11 = Instance.new("WeldConstraint")
+	v11.Part0 = v8
+	v11.Part1 = v_u_9
+	v11.Parent = v_u_9
+	p_u_7:CreateSound("rbxassetid://110334213997451", 0.75, 0.95 + 0.1 * math.random(), nil, true, 10)
+	p_u_7:CreateSound("rbxassetid://85939220046386", 1, 0.95 + 0.1 * math.random(), nil, true, 10)
+	local v_u_12 = true
+	p_u_7:_InternalThread(task.spawn, function()
+		-- upvalues: (ref) v_u_12, (copy) v_u_9, (copy) p_u_7
+		while v_u_12 do
+			local v13 = script.Props:GetChildren()[math.random(#script.Props:GetChildren())]:Clone()
+			v13:PivotTo(v_u_9.CFrame * CFrame.Angles(math.random() * 3.141592653589793 * 2, math.random() * 3.141592653589793 * 2, math.random() * 3.141592653589793 * 2))
+			v13:ScaleTo(v13:GetScale() * (1 + 2 * math.random()))
+			for _, v14 in pairs(v13:GetChildren()) do
+				if v14 == v13.Primary then
+					continue
+				end
+				local v15 = Instance.new("WeldConstraint")
+				v15.Part0 = v14
+				v15.Part1 = v13.Primary
+				v15.Parent = v13.Primary
+			end
+			v13.Primary.Velocity = (Random.new():NextUnitVector() + Vector3.new(0, 2, 0)).Unit * (40 + 60 * math.random())
+			v13.Primary.RotVelocity = Random.new():NextUnitVector() * (5 + 20 * math.random())
+			v13.Parent = v_u_9
+			local v16 = p_u_7._destroy_these
+			table.insert(v16, v13)
+			wait(0.1 + 0.6 * math.random())
+		end
+	end)
+	wait(7.5)
+	v_u_12 = false
+	for _, v17 in pairs(v_u_9:GetDescendants()) do
+		if not v17:IsA("ParticleEmitter") then
+			continue
+		end
+		v17.Enabled = false
+	end
+end
+function v_u_3._Init(_) -- name: _Init end
+return v_u_3

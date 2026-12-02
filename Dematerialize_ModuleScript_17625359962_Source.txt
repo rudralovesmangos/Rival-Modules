@@ -1,0 +1,66 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.Finisher)
+require(v1.Modules.Utility)
+local v_u_4 = setmetatable({}, v_u_3)
+v_u_4.__index = v_u_4
+function v_u_4.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	local v5 = v_u_3.new(...)
+	local v6 = v_u_4
+	local v7 = setmetatable(v5, v6)
+	v7:_Init()
+	return v7
+end
+function v_u_4.PlayServer(p8) -- name: PlayServer
+	p8:_AnchorModel(0)
+	wait(2.8)
+	p8:_HideBody()
+end
+function v_u_4.PlayClient(p9) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	local v10 = p9._subject.RootPart
+	local v_u_11 = {}
+	for _, v12 in pairs(p9:_GetObjects(true)) do
+		if not v12:IsA("BasePart") or v12.Transparency > 0.99 then
+			continue
+		end
+		v_u_11[v12] = {
+			["Exponent"] = 1 + 4 * math.random(),
+			["OriginalTransparency"] = v12.Transparency
+		}
+		if v12.Parent ~= v10.Parent then
+			continue
+		end
+		local v13 = Instance.new("SelectionBox")
+		v13.Adornee = v12
+		v13.Color = BrickColor.new("Toothpaste")
+		v13.Parent = v12
+		v_u_11[v13] = {
+			["Exponent"] = 1 + 4 * math.random(),
+			["OriginalTransparency"] = v13.Transparency
+		}
+	end
+	local v_u_14 = tick()
+	local function v_u_18(p15) -- name: set
+		-- upvalues: (copy) v_u_11
+		for v16, v17 in pairs(v_u_11) do
+			v16.Transparency = v17.OriginalTransparency + (1 - v17.OriginalTransparency) * p15 ^ v17.Exponent
+		end
+	end
+	local v21 = v_u_2.RenderStepped:Connect(function()
+		-- upvalues: (copy) v_u_18, (copy) v_u_14
+		local v19 = v_u_18
+		local v20 = (tick() - (v_u_14 + 1.8)) / 1
+		v19((math.clamp(v20, 0, 1)))
+	end)
+	local v22 = p9._connections
+	table.insert(v22, v21)
+	p9:CreateSound("rbxassetid://130113415", 1, 1, v10, true, 5)
+	wait(2.8)
+	v21:Disconnect()
+	v_u_18(1)
+	p9:_HideBody()
+end
+function v_u_4._Init(_) -- name: _Init end
+return v_u_4

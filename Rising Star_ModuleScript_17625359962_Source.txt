@@ -1,0 +1,55 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = game:GetService("Players")
+require(v1.Modules.CONSTANTS)
+local v_u_4 = require(v1.Modules.Finisher)
+local v_u_5 = require(v1.Modules.Utility)
+local v_u_6 = require(v1.Modules.Spring)
+local v_u_7 = setmetatable({}, v_u_4)
+v_u_7.__index = v_u_7
+function v_u_7.new(...) -- name: new
+	-- upvalues: (copy) v_u_4, (copy) v_u_7
+	local v8 = v_u_4.new(...)
+	local v9 = v_u_7
+	local v10 = setmetatable(v8, v9)
+	v10:_Init()
+	return v10
+end
+function v_u_7.PlayClient(p_u_11) -- name: PlayClient
+	-- upvalues: (copy) v_u_3, (copy) v_u_5, (copy) v_u_6, (copy) v_u_2
+	for _, v12 in pairs(p_u_11:_GetObjects(true)) do
+		if v12:IsA("BasePart") then
+			v12.LocalTransparencyModifier = 1
+		else
+			if not (v12:IsA("Decal") or (v12:IsA("Texture") or (v12:IsA("Beam") or (v12:IsA("ParticleEmitter") or (v12:IsA("Trail") or v12:IsA("SurfaceAppearance")))))) then
+				continue
+			end
+			v12:Destroy()
+		end
+	end
+	local v_u_13 = p_u_11._is_humanoid and p_u_11._subject.RootPart or p_u_11._subject
+	local v_u_14 = CFrame.Angles(0, math.random() * 3.141592653589793 * 2, 0)
+	local v15 = p_u_11._is_humanoid
+	if v15 then
+		v15 = v_u_3:GetPlayerFromCharacter(p_u_11._subject.Parent)
+	end
+	local v_u_16 = script.Model:Clone()
+	v_u_16.Extra.Screen.SurfaceGui.TextLabel.Text = v15 and v15.DisplayName or "RIP"
+	v_u_16.Parent = p_u_11._subject
+	v_u_5:PlayParticles(v_u_16.Extra.Particles)
+	local v_u_17 = p_u_11:_GetObjects(true)
+	local v_u_18 = v_u_6.new(v_u_13.Position, 1, 2)
+	local v19 = v_u_2.RenderStepped:Connect(function()
+		-- upvalues: (copy) v_u_18, (copy) p_u_11, (copy) v_u_13, (copy) v_u_17, (copy) v_u_16, (copy) v_u_14
+		v_u_18.Target = p_u_11:_GetGroundPosition(v_u_13.Position, v_u_17)
+		v_u_16:PivotTo(CFrame.new(v_u_18.Value.X, v_u_18.Target.Y, v_u_18.Value.Z) * v_u_14)
+	end)
+	local v20 = p_u_11._connections
+	table.insert(v20, v19)
+	p_u_11:CreateSound("rbxassetid://123329322643049", 1, 0.95 + 0.1 * math.random(), v_u_13, true, 10)
+	wait(3)
+	v19:Disconnect()
+	wait(7)
+end
+function v_u_7._Init(_) -- name: _Init end
+return v_u_7

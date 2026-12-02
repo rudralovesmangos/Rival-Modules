@@ -1,0 +1,69 @@
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("RunService")
+local v_u_3 = require(v1.Modules.Finisher)
+local v_u_4 = setmetatable({}, v_u_3)
+v_u_4.__index = v_u_4
+function v_u_4.new(...) -- name: new
+	-- upvalues: (copy) v_u_3, (copy) v_u_4
+	local v5 = v_u_3.new(...)
+	local v6 = v_u_4
+	local v7 = setmetatable(v5, v6)
+	v7:_Init()
+	return v7
+end
+function v_u_4.PlayServer(p8) -- name: PlayServer
+	local v9 = p8._is_humanoid and p8._subject.RootPart or p8._subject
+	v9.Anchored = true
+	if p8._is_humanoid then
+		local v10 = Instance.new("Animation")
+		v10.AnimationId = "rbxassetid://90573604180891"
+		local v11 = p8._subject.LoadAnimation
+		local v12 = p8._subject
+		local v13, v14 = pcall(v11, v12, v10)
+		if v13 then
+			v14:Play(0)
+		end
+	end
+	wait(1.8)
+	v9.Anchored = false
+	p8:_Ragdoll()
+	p8:_AnchorModel()
+end
+function v_u_4.PlayClient(p15) -- name: PlayClient
+	-- upvalues: (copy) v_u_2
+	if p15._is_humanoid then
+		local v_u_16 = p15._subject.Parent.Head
+		local v_u_17 = v_u_16:Clone()
+		v_u_17.CanCollide = false
+		v_u_17.CanTouch = false
+		v_u_17.CanQuery = false
+		v_u_17.Anchored = true
+		v_u_17.Parent = v_u_16
+		for _, v18 in pairs(v_u_17:GetChildren()) do
+			if v18:IsA("Decal") then
+				continue
+			end
+			v18:Destroy()
+		end
+		for _, v19 in pairs(v_u_16:GetChildren()) do
+			if not v19:IsA("Decal") then
+				continue
+			end
+			v19.LocalTransparencyModifier = 1
+		end
+		v_u_16.LocalTransparencyModifier = 1
+		local v_u_20 = tick()
+		local v21 = p15._connections
+		local v22 = v_u_2.RenderStepped
+		table.insert(v21, v22:Connect(function(_)
+			-- upvalues: (copy) v_u_20, (copy) v_u_17, (copy) v_u_16
+			local v23 = (tick() - v_u_20) / 1.8
+			local v24 = math.clamp(v23, 0, 1)
+			v_u_17.Size = v_u_16.Size * (v24 * 2 + 1)
+			v_u_17.CFrame = v_u_16.CFrame * CFrame.new(0, -v_u_16.Size.Y / 2 + v_u_17.Size.Y / 2, 0)
+		end))
+		p15:CreateSound("rbxassetid://102780719481956", 1, 1, nil, true, 5)
+	end
+end
+function v_u_4._Init(_) -- name: _Init end
+return v_u_4
